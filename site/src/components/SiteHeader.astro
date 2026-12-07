@@ -9,7 +9,7 @@ const current = currentSection(Astro.url.pathname);
 ---
 <header class="ub-header" data-site-header>
   <div class="ub-header__inner">
-    <a class="ub-wordmark" href="/" aria-label="L’Univers du Billard, accueil"><span>L’Univers</span><span>du Billard</span></a>
+    <a class="ub-logo" href="/"><img src="/logo.png" alt="Pro Billard, accueil" width="241" height="160" /></a>
     <nav class="ub-nav" aria-label="Navigation principale">
       {MAIN_NAV.map((it) => <a href={it.href} class="ub-nav__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
     </nav>

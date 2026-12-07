@@ -1,5 +1,5 @@
 /* Generated from design-system/project/components/bundle.css by scripts/sync-design-system.mjs. Do not edit. */
-/* L'Univers du Billard — component styles. Values come from tokens.css; logical properties throughout so dir="rtl" mirrors. */
+/* Pro Billard — component styles. Values come from tokens.css; logical properties throughout so dir="rtl" mirrors. */
 
 body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--font-sans); font-size: 17px; line-height: 28px; -webkit-font-smoothing: antialiased; }
 .ub-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -7,7 +7,7 @@ body { margin: 0; background: var(--surface); color: var(--ink); font-family: va
 [dir="rtl"] .ub-icon--arrow { transform: scaleX(-1); }
 
 /* Focus: a 2px gap in surface, then a solid 2px ring */
-.ub-btn:focus-visible, .ub-nav__link:focus-visible, .ub-menu__link:focus-visible, .ub-menu__more a:focus-visible, .ub-header__toggle:focus-visible, .ub-wordmark:focus-visible, .ub-link:focus-visible, .ub-form__summary:focus-visible, .ub-form__summary a:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
+.ub-btn:focus-visible, .ub-nav__link:focus-visible, .ub-menu__link:focus-visible, .ub-menu__more a:focus-visible, .ub-header__toggle:focus-visible, .ub-logo:focus-visible, .ub-link:focus-visible, .ub-form__summary:focus-visible, .ub-form__summary a:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
 .ub-chip input:focus-visible + .ub-chip__face { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
 .ub-card:has(.ub-card__link:focus-visible), .ub-ref:has(.ub-card__link:focus-visible) { border-radius: var(--radius-md); box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px var(--focus); }
 .ub-card__link:focus-visible { outline: none; }
@@ -64,7 +64,9 @@ body { margin: 0; background: var(--surface); color: var(--ink); font-family: va
 /* SiteHeader */
 .ub-header { position: sticky; top: 0; z-index: 10; background: var(--surface); border-block-end: 1px solid var(--line); container-type: inline-size; }
 .ub-header__inner { display: flex; align-items: center; gap: var(--space-8); max-width: var(--container); min-height: var(--header-height); margin-inline: auto; padding-inline: var(--space-8); box-sizing: border-box; }
-.ub-wordmark { display: inline-flex; flex-direction: column; color: var(--ink); text-decoration: none; font: 600 24px/21px var(--font-serif); white-space: nowrap; border-radius: var(--radius-sm); }
+/* The logo is artwork, not type: black lettering with a white outline, so the same file reads on Salle and Jour. */
+.ub-logo { display: block; flex: none; line-height: 0; border-radius: var(--radius-sm); }
+.ub-logo img { display: block; block-size: 48px; inline-size: auto; }
 .ub-nav { display: flex; gap: var(--space-1); margin-inline: auto; }
 .ub-nav__link { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-3); color: var(--ink); text-decoration: none; font: 500 14px/20px var(--font-sans); letter-spacing: .02em; border-radius: var(--radius-sm); white-space: nowrap; transition: color 200ms; }
 .ub-nav__link:hover { color: var(--brass-text); }
@@ -79,7 +81,7 @@ body { margin: 0; background: var(--surface); color: var(--ink); font-family: va
   .ub-header__actions { margin-inline-start: auto; }
   .ub-header__toggle { display: inline-flex; }
   .ub-header__inner { min-height: 64px; padding-inline: var(--space-4); gap: var(--space-3); }
-  .ub-wordmark { font-size: 21px; line-height: 19px; }
+  .ub-logo img { block-size: 40px; }
   .ub-menu:not([hidden]) { display: flex; flex-direction: column; position: absolute; inset-inline: 0; top: 100%; height: calc(100dvh - 64px); overflow-y: auto; box-sizing: border-box; padding: var(--space-6) var(--space-4) var(--space-8); background: var(--surface); }
   .ub-menu__list { display: flex; flex-direction: column; padding-block-end: var(--space-8); }
   .ub-menu__link { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); padding-inline: var(--space-1); color: var(--ink); text-decoration: none; font: 500 32px/40px var(--font-serif); border-radius: var(--radius-sm); }
@@ -178,7 +180,7 @@ textarea.ub-input { min-height: 104px; resize: vertical; }
 @media (max-width: 600px) { .ub-form__title { font-size: 36px; line-height: 40px; } }
 
 /* Serif figures. Cormorant draws old-style numerals by default ("9" drops below the line); names and measurements set in the serif use lining figures. Kept last: the font shorthand above resets font-variant. */
-.display, .title, .heading, .range, .figure, .ub-wordmark, .ub-tag, .ub-photo__note, .ub-menu__link, .ub-card__title, .ub-spec__title, .ub-spec__model, .ub-spec__group th, .ub-ref__venue, .ub-form__title { font-variant-numeric: lining-nums; }
+.display, .title, .heading, .range, .figure, .ub-tag, .ub-photo__note, .ub-menu__link, .ub-card__title, .ub-spec__title, .ub-spec__model, .ub-spec__group th, .ub-ref__venue, .ub-form__title { font-variant-numeric: lining-nums; }
 .figure { font-variant-numeric: lining-nums tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) { .ub-btn, .ub-chip__face, .ub-input, .ub-card__link, .ub-nav__link, .ub-icon, .ub-photo__frame img { transition: none !important; } .ub-card:hover .ub-photo__frame img, .ub-ref:hover .ub-photo__frame img { transform: none; } .ub-btn__busy i { animation: none; opacity: .6; } }

@@ -1,4 +1,4 @@
-/* L'Univers du Billard — generated from tokens.json by scripts/sync-design-system.mjs. Do not edit: change the design system, then run npm run sync:ds. */
+/* Pro Billard — generated from tokens.json by scripts/sync-design-system.mjs. Do not edit: change the design system, then run npm run sync:ds. */
 :root, [data-theme="dark"] {
   --surface: #100e0b;
   --surface-alt: #18150f;

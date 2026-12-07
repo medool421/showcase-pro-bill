@@ -13,7 +13,7 @@ export const COMPANY = company as {
 };
 export const PHONE = COMPANY.phone;
 
-export const SITE_NAME = 'L’Univers du Billard';
+export const SITE_NAME = 'Pro Billard';
 
 export interface NavItem { label: string; href: string }
 

@@ -1,4 +1,4 @@
-L'Univers du Billard supplies professional billiard tables and game-room equipment to hotels, salles de jeux, cafés and clubs, from Casablanca. The site sells to professionals only, by proof and by quote: real tables, real venues, one short form. Everything here serves that. The look is a hotel bar after dark: a warm near-black room (`surface` in Salle), the tables lit from above, brushed `brass` fittings for the one action that matters, solid `walnut` and deep cloth green (`baize`) as materials, and an elegant serif for every title.
+Pro Billard supplies professional billiard tables and game-room equipment to hotels, salles de jeux, cafés and clubs, from Casablanca. The site sells to professionals only, by proof and by quote: real tables, real venues, one short form. Everything here serves that. The look is a hotel bar after dark: a warm near-black room (`surface` in Salle), the tables lit from above, brushed `brass` fittings for the one action that matters, solid `walnut` and deep cloth green (`baize`) as materials, and an elegant serif for every title.
 
 ## Content fundamentals
 
@@ -73,12 +73,15 @@ Real photography is the main proof of quality, and stock images are banned. The 
 
 ## Logo and iconography
 
-- **No logo has been supplied yet.** Until it arrives, set the name as a wordmark in Cormorant Garamond 600, “L'Univers du Billard”, in `ink`. In the header it stacks on two lines, “L'Univers” over “du Billard”, at 24px. Never draw or imitate a mark.
+- **The logo** (Logos group): “Pro” over “Billard” in heavy black lettering, an 8-ball for the “o” and a yellow star behind it. The lettering carries a white outline, so the same file reads on Salle and on Jour: never recolour it, add a plate behind it, or set the name in type in its place. In the header it is 48px high (40px under 1040px), with at least `space-4` clear around it.
+- **The logo's yellow and black belong to the logo.** They are not interface colours: buttons, links and accents keep `brass`, and nothing else on the page picks up the star's yellow.
+- **Small sizes** (favicon, home-screen icon) use the icon: the 8-ball and star cropped from the logo, as the name is unreadable under 32px. The home-screen version sits on the Jour surface, because iOS fills transparency with black.
+- **Files:** use the 1600px PNG as the master. The company's original SVG wraps two PNG images rather than vector shapes; ask for a true vector version before print or signage.
 - **No icon set has been supplied.** The components draw seven 24px stroke glyphs inline (menu, close, arrow, chevron, download, check, alert) at a 1.5px stroke in `currentColor`. For more, use Lucide at the same stroke and size. This is a stand-in until the brand has its own set. No emoji.
 
 ## Page patterns
 
-- **Header** (`SiteHeader`): two-line serif wordmark, the six main sections in Jost, the brass Demander un devis button, a hairline underneath. It stays sticky and the button stays visible at every width; under 1040px the sections move into a full-screen menu set in large serif, with Marques, FAQ, Contact and the phone number at its foot.
+- **Header** (`SiteHeader`): the logo, the six main sections in Jost, the brass Demander un devis button, a hairline underneath. It stays sticky and the button stays visible at every width; under 1040px the sections move into a full-screen menu set in large serif, with Marques, FAQ, Contact and the phone number at its foot.
 - **Home**: a full-bleed hero photograph with the `display` title in its quiet corner, then the three billiard ranges, then Réalisations, then equipment, then the quote form.
 - **Product page**: `display` title, a 4:3 `PhotoFrame`, the key `figure`, a `SpecTable` in a Jour section with the datasheet download, and a closing section with the quote button.
 - **Range page** (Tables, Équipements): a grid of `ProductCard`, three columns on laptops, two at 720px, one on phones. Billiards first; equipment is a separate, quieter section below.

@@ -5,7 +5,7 @@
     "v": 1,
     "at": "2026-12-07T10:05:36Z"
   },
-  "title": "L'Univers du Billard — Design System",
+  "title": "Pro Billard — Design System",
   "namespace": "UB",
   "libraries": [
     {
@@ -18,8 +18,19 @@
     }
   ],
   "sections": {},
-  "groups": [],
-  "assetGroups": {},
+  "groups": ["Logos"],
+  "assetGroups": {
+    "Logos": {
+      "name": "Logos",
+      "tile": "l",
+      "order": ["pro-billard-logo-1600.png", "pro-billard-logo.png", "pro-billard-icon.png"],
+      "files": {
+        "pro-billard-logo-1600.png": { "name": "pro-billard-logo-1600.png", "blob": "6c33aba67d5cedba4d7dfd556b7623bc", "size": 105022, "type": "image/png" },
+        "pro-billard-logo.png": { "name": "pro-billard-logo.png", "blob": "4ac59e0ab6979999d8b9b269ee80a5f9", "size": 7879, "type": "image/png" },
+        "pro-billard-icon.png": { "name": "pro-billard-icon.png", "blob": "b75c66ed5b11fb006e3200d498868c99", "size": 7509, "type": "image/png" }
+      }
+    }
+  },
   "blobs": {},
   "docs": {
     "readme": "project/README.md",
@@ -27,8 +38,8 @@
   },
   "lastChange": {
     "by": "Claude",
-    "at": "2026-12-07T11:57:34Z",
+    "at": "2026-12-07T15:04:00Z",
     "via": "Claude Code",
-    "note": "Refinements: lining figures in the serif, token-step paddings, ivory focus ring, busy button, viewfinder photo slot, lighter card specs, diamond-sight nav marker, mobile menu footer, cover refit."
+    "note": "Renamed to Pro Billard; the company logo replaces the serif wordmark in SiteHeader and on the cover; Logos asset group with the master, web logo and icon."
   }
 }
