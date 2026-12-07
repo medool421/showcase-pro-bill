@@ -1,0 +1,26 @@
+---
+// The technical sheet. Shown on a Jour (light) surface on product pages: easier to read, and to print.
+import Button from './Button.astro';
+interface Row { label: string; value: string }
+interface Props { sections: { title?: string; rows: Row[] }[]; model?: string; title?: string; download?: { href: string; meta?: string; label?: string } }
+const { sections, model, title = 'Fiche technique', download } = Astro.props;
+---
+<section class="ub-spec" aria-label={title}>
+  <div class="ub-spec__head">
+    <h2 class="ub-spec__title">{title}</h2>
+    {model && <span class="ub-spec__model">{model}</span>}
+  </div>
+  <table class="ub-spec__table">
+    {sections.map((s) => (
+      <tbody>
+        {s.title && <tr class="ub-spec__group"><th colspan="2" scope="rowgroup">{s.title}</th></tr>}
+        {s.rows.map((r) => <tr><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}
+      </tbody>
+    ))}
+  </table>
+  {download && (
+    <Button variant="ghost" href={download.href} download="" icon="download" iconPosition="start">
+      {download.label ?? 'Télécharger la fiche technique'}{download.meta && <span class="ub-btn__meta"> ({download.meta})</span>}
+    </Button>
+  )}
+</section>

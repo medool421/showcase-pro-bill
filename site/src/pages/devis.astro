@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import QuoteForm from '../components/QuoteForm.tsx';
+import { DEMO, PHONE, QUOTE_ENDPOINT, telHref } from '../lib/site';
+---
+<Base title="Demander un devis" description="Décrivez votre projet en quatre champs : un conseiller vous rappelle pour préciser le reste et vous envoie un devis.">
+  <section class="section">
+    <div class="container">
+      <div class="quote-layout">
+        <QuoteForm client:load headingLevel={1} endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
+        <aside class="quote-aside" aria-labelledby="apres-title">
+          <h2 id="apres-title" class="heading">Après votre demande</h2>
+          <ol class="quote-steps">
+            <li>Un conseiller vous rappelle pour préciser le projet : nombre de tables, surface de la salle, délai.</li>
+            <li>Nous vous proposons les modèles adaptés et un devis détaillé.</li>
+            <li>Livraison et installation sur place, à la date convenue.</li>
+          </ol>
+          <p>Vos coordonnées servent uniquement à vous rappeler au sujet de cette demande.</p>
+          {PHONE && <p>Vous préférez appeler ? <a class="ub-link" href={telHref(PHONE)}>{PHONE}</a></p>}
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>

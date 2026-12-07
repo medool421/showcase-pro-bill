@@ -1,0 +1,41 @@
+<!-- @dsCard group="Catalogue" height=760 width=720 subtitle="Fiche technique in a Jour section, with its download" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SpecTable</title>
+<style>
+  .demo { padding: 40px; background: var(--surface); color: var(--ink); }
+  .demo > * { max-width: 640px; }
+  .note { margin: 24px 0 0; font-size: 13px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var U = window.UB, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div', { className: 'demo', 'data-theme': 'light' },
+      h(U.SpecTable, {
+        model: 'Club 9 pieds',
+        sections: [
+          { title: 'Dimensions', rows: [
+            { label: 'Surface de jeu', value: '2,54 × 1,27 m' },
+            { label: 'Encombrement', value: '2,84 × 1,57 m' },
+            { label: 'Hauteur', value: '79 cm' },
+            { label: 'Poids', value: 'environ 450 kg' }] },
+          { title: 'Plateau', rows: [
+            { label: 'Ardoise', value: '3 pièces, 25 mm, rectifiée' },
+            { label: 'Drap', value: 'Laine peignée, coloris au choix' },
+            { label: 'Bandes', value: 'Caoutchouc, profil K66' }] },
+          { title: 'Finitions', rows: [
+            { label: 'Structure', value: 'Bois massif, teinte noyer' },
+            { label: 'Poches', value: 'Filets ou retour de billes' },
+            { label: 'Pieds', value: 'Vérins de mise à niveau' }] }
+        ],
+        download: { href: '#', meta: 'PDF, 240 Ko' }
+      }),
+      h('p', { className: 'note' }, 'Exemple de contenu : valeurs indicatives à remplacer par la fiche réelle.')));
+</script>
+</body>
+</html>

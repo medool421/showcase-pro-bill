@@ -1,0 +1,62 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L'Univers du Billard</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--surface); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .baize { fill: var(--baize); }
+  .walnut { fill: var(--walnut); }
+  .brass { fill: var(--brass); }
+  .black { fill: var(--on-brass); }
+  .ivory { fill: var(--on-baize); }
+  .rail, .bed { rx: var(--radius-sm); }
+  .words { position: absolute; left: var(--space-8); bottom: var(--space-8); max-width: 440px; }
+  .name { margin: 0; font-family: var(--font-serif); font-size: 80px; line-height: .95; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+  .name span { display: block; }
+  .tag { margin: var(--space-3) 0 0 3px; font-size: 14px; line-height: 20px; letter-spacing: .02em; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      baize bed 416x248 bleeding off the top and right (the largest field); walnut rails space-12 wide, an L that runs off the top and the bottom; brass pocket rims (corner diameter space-16, side space-12) around on-brass pockets (space-12, space-8); an on-baize cue ball and a brass ball, diameter space-8. About half of 960x288.
+  arrangement the corner of a 9-foot table seen from above, from the corner pocket along the long rail to the side pocket; the rails leave the frame on three edges so the table carries on past it, and the next corner pocket just shows at the top.
+  pattern     brass diamond sights inlaid in the walnut at a real table's pitch, one eighth of the bed (space-16): three on the short rail, two either side of the side pocket on the long rail. From the README's "brushed brass fittings" and its sights; the balls sit where two sight lines cross.
+  scales      rails space-12; sight pitch space-16; pockets space-16 and space-12; balls space-8; rail and bed corners radius-sm; balls, rims and pockets radius-full.
+-->
+<rect class="baize bed" x="72" y="-8" width="416" height="248" rx="2"/>
+<rect class="walnut rail" x="24" y="-8" width="48" height="304" rx="2"/>
+<rect class="walnut rail" x="24" y="240" width="464" height="56" rx="2"/>
+<circle class="brass" cx="72" cy="-16" r="32"/>
+<circle class="black" cx="72" cy="-16" r="24"/>
+<circle class="brass" cx="72" cy="240" r="32"/>
+<circle class="black" cx="72" cy="240" r="24"/>
+<circle class="brass" cx="328" cy="240" r="24"/>
+<circle class="black" cx="328" cy="240" r="16"/>
+<circle class="ivory" cx="200" cy="112" r="16"/>
+<circle class="brass" cx="392" cy="48" r="16"/>
+<path class="brass" d="M48 169L55 176L48 183L41 176Z"/>
+<path class="brass" d="M48 105L55 112L48 119L41 112Z"/>
+<path class="brass" d="M48 41L55 48L48 55L41 48Z"/>
+<path class="brass" d="M136 257L143 264L136 271L129 264Z"/>
+<path class="brass" d="M200 257L207 264L200 271L193 264Z"/>
+<path class="brass" d="M264 257L271 264L264 271L257 264Z"/>
+<path class="brass" d="M392 257L399 264L392 271L385 264Z"/>
+<path class="brass" d="M456 257L463 264L456 271L449 264Z"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name"><span>L'Univers</span><span>du Billard</span></h1>
+<p class="tag">Billards et salles de jeux pour les professionnels</p>
+</div>
+</div>
+</body>
+</html>

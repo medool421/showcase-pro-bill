@@ -1,0 +1,76 @@
+---
+// The design system's SiteHeader, rendered on the server. A small script below opens the menu under 1040px;
+// without JavaScript the footer still lists every page.
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { MAIN_NAV, SUPPORT_NAV, PHONE, QUOTE_HREF, currentSection, telHref } from '../lib/site';
+const current = currentSection(Astro.url.pathname);
+---
+<header class="ub-header" data-site-header>
+  <div class="ub-header__inner">
+    <a class="ub-wordmark" href="/" aria-label="L’Univers du Billard, accueil"><span>L’Univers</span><span>du Billard</span></a>
+    <nav class="ub-nav" aria-label="Navigation principale">
+      {MAIN_NAV.map((it) => <a href={it.href} class="ub-nav__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
+    </nav>
+    <div class="ub-header__actions">
+      <Button variant="primary" href={QUOTE_HREF} aria-label="Demander un devis" aria-current={current === QUOTE_HREF ? 'page' : undefined}>
+        <span class="ub-long">Demander un devis</span><span class="ub-short">Devis</span>
+      </Button>
+      <button type="button" class="ub-header__toggle" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+        <Icon name="menu" size={24} /><Icon name="close" size={24} />
+        <span class="ub-sr" data-menu-label>Ouvrir le menu</span>
+      </button>
+    </div>
+  </div>
+  <nav id="site-menu" class="ub-menu" aria-label="Menu" hidden>
+    <div class="ub-menu__list">
+      {MAIN_NAV.map((it) => <a href={it.href} class="ub-menu__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
+    </div>
+    <div class="ub-menu__foot">
+      <div class="ub-menu__more">
+        {SUPPORT_NAV.map((it) => <a href={it.href} aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
+      </div>
+      {PHONE && <p class="ub-menu__phone">Par téléphone : <a class="ub-link" href={telHref(PHONE)}>{PHONE}</a></p>}
+    </div>
+  </nav>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const label = header?.querySelector<HTMLElement>('[data-menu-label]');
+  const menu = document.getElementById('site-menu');
+
+  if (header && toggle && label && menu) {
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean, moveFocus = false) => {
+      // The menu fills the screen under the header: bring the header to the top first (the work-in-progress notice sits above it).
+      const offset = header.getBoundingClientRect().top;
+      if (open && offset > 0) scrollBy({ top: offset, behavior: 'instant' });
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Fermer le menu' : 'Ouvrir le menu';
+      menu.hidden = !open;
+      document.documentElement.classList.toggle('ub-menu-open', open);
+      // Opened from the toggle: focus moves to the first section.
+      if (open && moveFocus) menu.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen(), !isOpen()));
+    menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setOpen(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      const inside = header.contains(document.activeElement);
+      setOpen(false);
+      if (inside) toggle.focus({ preventScroll: true });
+    });
+    // Focus leaving the header (Tab past the last link) closes the menu, so nothing is focused under it.
+    header.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (isOpen() && next && !header.contains(next)) setOpen(false);
+    });
+    // The menu only exists under 1040px: widening the window closes it.
+    matchMedia('(min-width: 1040px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+    // Coming back through the history cache must not restore an open menu.
+    addEventListener('pageshow', () => setOpen(false));
+  }
+</script>

@@ -1,0 +1,6 @@
+---
+// Baize marks a billiard range; neutral marks equipment.
+interface Props { tone?: 'baize' | 'neutral'; class?: string }
+const { tone = 'baize', class: cls } = Astro.props;
+---
+<span class:list={['ub-tag', `ub-tag--${tone}`, cls]}><slot /></span>

@@ -1,0 +1,46 @@
+---
+import { SITE_NAME, PHONE, QUOTE_HREF, telHref } from '../lib/site';
+const year = new Date().getFullYear();
+const columns = [
+  { title: 'Catalogue', links: [
+    { label: 'Tables de billard', href: '/tables' },
+    { label: 'Équipements de salle', href: '/tables#equipements' },
+    { label: 'Sur-mesure', href: '/sur-mesure' },
+    { label: 'Solutions', href: '/solutions' },
+  ] },
+  { title: 'L’entreprise', links: [
+    { label: 'Services', href: '/services' },
+    { label: 'Réalisations', href: '/realisations' },
+    { label: 'À propos', href: '/a-propos' },
+    { label: 'Marques', href: '/marques' },
+  ] },
+  { title: 'Nous joindre', links: [
+    { label: 'Demander un devis', href: QUOTE_HREF },
+    { label: 'Contact', href: '/contact' },
+    { label: 'Questions fréquentes', href: '/faq' },
+  ] },
+];
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <p class="site-footer__name">{SITE_NAME}</p>
+        <p>Tables de billard et équipements de salle de jeux pour les hôtels, les salles de jeux, les cafés et les clubs.</p>
+        {PHONE && <p>Par téléphone : <a class="ub-link" href={telHref(PHONE)}>{PHONE}</a></p>}
+      </div>
+      <div class="site-footer__cols">
+        {columns.map((col) => (
+          <nav aria-label={col.title}>
+            <h2>{col.title}</h2>
+            <ul>{col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+          </nav>
+        ))}
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p>© {year} {SITE_NAME}</p>
+      <p>Prix sur devis, selon le projet.</p>
+    </div>
+  </div>
+</footer>

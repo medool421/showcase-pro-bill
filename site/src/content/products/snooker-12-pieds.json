@@ -1,0 +1,53 @@
+{
+  "name": "Snooker 12 pieds",
+  "range": "competition-snooker",
+  "order": 1,
+  "summary": "Une table de snooker aux cotes de compétition, pour les clubs et les salles qui accueillent des tournois.",
+  "keyFigure": {
+    "label": "Surface de jeu",
+    "value": "3,57 × 1,78 m"
+  },
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "3,57 × 1,78 m"
+    },
+    {
+      "label": "Ardoise",
+      "value": "5 pièces, 45 mm"
+    },
+    {
+      "label": "Plateau chauffant",
+      "value": "En option"
+    }
+  ],
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "3,57 × 1,78 m"
+        },
+        {
+          "label": "Hauteur",
+          "value": "85 cm"
+        }
+      ]
+    },
+    {
+      "title": "Plateau",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "5 pièces, 45 mm"
+        },
+        {
+          "label": "Chauffage",
+          "value": "En option"
+        }
+      ]
+    }
+  ],
+  "sample": true
+}

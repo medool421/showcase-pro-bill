@@ -1,0 +1,26 @@
+{
+  "name": "Table sur-mesure",
+  "range": "sur-mesure-professionnel",
+  "order": 1,
+  "summary": "Format, essence de bois, drap et finitions définis avec vous, à partir des plans de votre salle.",
+  "keyFigure": {
+    "label": "Dimensions",
+    "value": "Selon votre salle"
+  },
+  "keySpecs": [
+    {
+      "label": "Format",
+      "value": "7 à 12 pieds"
+    },
+    {
+      "label": "Bois",
+      "value": "Essence au choix"
+    },
+    {
+      "label": "Drap",
+      "value": "Coloris au choix"
+    }
+  ],
+  "specSections": [],
+  "sample": true
+}

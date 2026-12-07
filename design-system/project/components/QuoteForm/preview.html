@@ -1,0 +1,23 @@
+<!-- @dsCard group="Forms" height=1000 width=800 subtitle="Try sending it empty, then filled" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>QuoteForm</title>
+<style>
+  .demo { padding: 48px; background: var(--surface-alt); color: var(--ink); }
+  .note { margin: 32px 0 0; font-size: 13px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var U = window.UB, h = React.createElement;
+  function send() { return new Promise(function (resolve) { setTimeout(resolve, 700); }); }
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div', { className: 'demo' },
+      h(U.QuoteForm, { onSubmit: send, phone: '+212 5 22 00 00 00', initialValues: { type: 'hotel', projets: ['tables', 'amenagement'] } }),
+      h('p', { className: 'note' }, 'Exemple : le numéro est fictif et l’envoi est simulé.')));
+</script>
+</body>
+</html>

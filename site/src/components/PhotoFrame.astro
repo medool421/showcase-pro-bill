@@ -1,0 +1,25 @@
+---
+// Real photographs only. Until one exists, the frame shows an empty slot that says what to shoot.
+import TableDrawing from './TableDrawing.astro';
+export interface Photo { src: string; alt: string; width: number; height: number; srcset?: string; sizes?: string }
+interface Props { image?: Photo; alt?: string; ratio?: string; hint?: string; caption?: string; priority?: boolean; class?: string }
+const { image, alt, ratio = '4/3', hint, caption, priority = false, class: cls } = Astro.props;
+const label = image?.alt ?? alt;
+---
+<figure class:list={['ub-photo', cls]}>
+  <div class="ub-photo__frame" style={`aspect-ratio: ${ratio.replace('/', ' / ')}`}>
+    {image ? (
+      <img src={image.src} srcset={image.srcset} sizes={image.sizes} alt={image.alt} width={image.width} height={image.height}
+        loading={priority ? 'eager' : 'lazy'} decoding="async" fetchpriority={priority ? 'high' : undefined} />
+    ) : (
+      <div class="ub-photo__empty" role="img" aria-label={'Emplacement photo' + (label ? ' : ' + label : '')}>
+        {['ss', 'se', 'es', 'ee'].map((m) => <i class={`ub-photo__mark ub-photo__mark--${m}`} />)}
+        <TableDrawing />
+        <span class="ub-photo__note">Photo réelle à fournir</span>
+        <span class="ub-photo__hint">{hint ?? 'Atelier, table ou salle installée. Pas d’image de stock.'}</span>
+        <span class="ub-photo__format">Format {ratio.replace('/', ':')}</span>
+      </div>
+    )}
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

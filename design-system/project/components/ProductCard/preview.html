@@ -1,0 +1,29 @@
+<!-- @dsCard group="Catalogue" height=640 width=1080 subtitle="Billiard ranges in brass, equipment muted" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ProductCard</title>
+<style>
+  .demo { padding: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
+  .note { margin: 32px 0 0; font-size: 13px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var U = window.UB, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div', { className: 'demo' },
+      h('div', { className: 'grid' },
+        h(U.ProductCard, { name: 'Club 9 pieds', range: 'Club & Pool', href: '#club-9',
+          specs: [{ label: 'Surface de jeu', value: '2,54 × 1,27 m' }, { label: 'Ardoise', value: '3 pièces, 25 mm' }, { label: 'Bandes', value: 'Profil K66' }] }),
+        h(U.ProductCard, { name: 'Snooker 12 pieds', range: 'Compétition & Snooker', href: '#snooker-12',
+          specs: [{ label: 'Surface de jeu', value: '3,57 × 1,78 m' }, { label: 'Ardoise', value: '5 pièces, 45 mm' }, { label: 'Plateau chauffant', value: 'En option' }] }),
+        h(U.ProductCard, { name: 'Baby-foot professionnel', range: 'Baby-foot', href: '#baby-foot',
+          specs: [{ label: 'Terrain', value: '120 × 70 cm' }, { label: 'Barres', value: 'Rentrantes, acier' }, { label: 'Usage', value: 'Lieux publics' }] })),
+      h('p', { className: 'note' }, 'Exemple de contenu : noms et mesures à remplacer par le catalogue réel.')));
+</script>
+</body>
+</html>

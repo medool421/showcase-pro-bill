@@ -1,0 +1,17 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# Local settings and secrets: only the example file is shared
+.env
+.env.*
+!.env.example
+
+# Claude Code session settings (machine-specific paths)
+.claude/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getCatalogue, productHref } from '../../lib/catalogue';
+import { QUOTE_HREF } from '../../lib/site';
+
+const { ranges, byRange } = await getCatalogue();
+const billard = ranges.filter((r) => r.data.kind === 'billard');
+const equipement = ranges.filter((r) => r.data.kind === 'equipement');
+const withProducts = equipement.filter((r) => byRange(r.id).length > 0);
+const onRequest = equipement.filter((r) => byRange(r.id).length === 0);
+---
+<Base title="Tables de billard" description="Tables de billard Club & Pool, Compétition & Snooker et sur-mesure, et équipements de salle de jeux. Prix sur devis.">
+  <header class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Tables de billard</h1>
+        <p class="lead">Trois gammes pour les salles professionnelles, et les équipements qui les accompagnent. Chaque modèle se décline en plusieurs finitions : le devis précise la vôtre.</p>
+      </div>
+      <nav aria-label="Gammes">
+        <ul class="range-index">
+          {billard.map((r) => <li><a href={`#${r.id}`}>{r.data.name}</a></li>)}
+          <li class="range-index--muted"><a href="#equipements">Équipements</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container section section--after-head">
+    {billard.map((r) => {
+      const items = byRange(r.id);
+      return (
+        <section class="range-block" id={r.id} aria-labelledby={`${r.id}-title`}>
+          <div class="range-block__head">
+            <h2 id={`${r.id}-title`} class="title">{r.data.name}</h2>
+            <p class="lead">{r.data.intro}</p>
+          </div>
+          {items.length > 0 ? (
+            <div class="grid grid--3">
+              {items.map((p) => (
+                <ProductCard name={p.data.name} href={productHref(p, r)} summary={p.data.summary} specs={p.data.keySpecs} image={p.data.images[0]}
+                  hint="La table montée, vue de trois quarts." />
+              ))}
+            </div>
+          ) : (
+            <p class="empty-note">Les modèles de cette gamme arrivent sur le site. <a class="ub-link" href={`${QUOTE_HREF}?projet=tables`}>Demandez un devis</a> pour les connaître dès maintenant.</p>
+          )}
+        </section>
+      );
+    })}
+  </div>
+
+  <section class="section section--alt" id="equipements" aria-labelledby="equipements-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="equipements-title" class="title">Équipements de salle de jeux</h2>
+        <p class="lead">Pour compléter les tables, ou équiper une salle entière.</p>
+      </div>
+      {withProducts.length > 0 && (<div class="grid grid--3">
+        {withProducts.flatMap((r) => byRange(r.id).map((p, i) => (
+          <ProductCard id={i === 0 ? r.id : undefined} name={p.data.name} href={productHref(p, r)} range={r.data.name} tone="neutral"
+            summary={p.data.summary} specs={p.data.keySpecs} image={p.data.images[0]} hint="L’équipement en situation, dans une salle." />
+        )))}
+      </div>)}
+      {onRequest.length > 0 && (
+        <div class:list={['on-request', withProducts.length === 0 && 'on-request--first']}>
+          <h3 class="heading">{withProducts.length > 0 ? 'Aussi sur demande' : 'Sur demande'}</h3>
+          <ul class="cat-list">
+            {onRequest.map((r) => <li id={r.id}><a href={`${QUOTE_HREF}?projet=equipements`}>{r.data.name}</a></li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="mesure-title">
+    <div class="container">
+      <div class="band__inner">
+        <h2 id="mesure-title" class="title">Un format qui n’existe pas au catalogue ?</h2>
+        <p class="lead">Dimensions, bois, drap : nous dessinons la table à partir des plans de votre salle.</p>
+        <div class="hero__actions">
+          <Button variant="primary" href={QUOTE_HREF}>Demander un devis</Button>
+          <Button variant="ghost" href="/sur-mesure" icon="arrow">Le sur-mesure</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,40 @@
+---
+// Pages planned for the next milestone. Each says what it will hold, so the navigation can be tested end to end.
+import type { GetStaticPaths } from 'astro';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import { QUOTE_HREF } from '../lib/site';
+
+export const getStaticPaths = (() => {
+  // getStaticPaths runs on its own, so the page list lives inside it.
+  const PAGES: Record<string, { title: string; text: string }> = {
+    solutions: { title: 'Solutions', text: 'L’aménagement complet d’une salle, par type d’établissement : hôtel, salle de jeux, café, club.' },
+    'sur-mesure': { title: 'Sur-mesure', text: 'Les tables dessinées pour une salle : formats, bois, draps, et les étapes du projet.' },
+    services: { title: 'Services', text: 'Livraison, installation, réglage et entretien des tables.' },
+    realisations: { title: 'Réalisations', text: 'Les salles équipées, avec l’accord de leurs exploitants : photos, ville, année et ce qui a été installé.' },
+    'a-propos': { title: 'À propos', text: 'L’entreprise, l’atelier et l’équipe.' },
+    marques: { title: 'Marques', text: 'Les marques distribuées et ce que chacune apporte.' },
+    faq: { title: 'Questions fréquentes', text: 'Délais, livraison, installation, entretien : les réponses aux questions que l’on nous pose le plus.' },
+    contact: { title: 'Contact', text: 'Les coordonnées de l’entreprise et le formulaire de contact.' },
+  };
+  return Object.entries(PAGES).map(([page, props]) => ({ params: { page }, props }));
+}) satisfies GetStaticPaths;
+
+interface Props { title: string; text: string }
+const { title, text } = Astro.props;
+---
+<Base title={title} description={text}>
+  <section class="page-head">
+    <div class="container">
+      <div class="page-head__inner stub">
+        <h1 class="display">{title}</h1>
+        <p class="lead">{text}</p>
+        <p class="stub__note">Cette page sera construite à l’étape suivante.</p>
+        <div class="hero__actions">
+          <Button variant="primary" href={QUOTE_HREF}>Demander un devis</Button>
+          <Button variant="ghost" href="/tables" icon="arrow">Voir les tables</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

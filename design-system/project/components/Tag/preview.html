@@ -1,0 +1,30 @@
+<!-- @dsCard group="Labels" height=240 width=960 subtitle="Italic serif labels for ranges, equipment and client types" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tag</title>
+<style>
+  .demo { display: grid; gap: 0; padding: 24px 32px; }
+  .set { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: baseline; padding-block: 16px; border-block-end: 1px solid var(--line); }
+  .set:last-child { border-block-end: 0; }
+  .set p { margin: 0; font-size: 15px; line-height: 24px; color: var(--ink-muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var U = window.UB, h = React.createElement;
+  function set(label, tone, words) {
+    return h('div', { className: 'set' }, h('p', null, label),
+      h('div', { className: 'row' }, words.map(function (w) { return h(U.Tag, { key: w, tone: tone }, w); })));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div', { className: 'demo' },
+      set('Gammes billard', 'baize', ['Club & Pool', 'Compétition & Snooker', 'Sur-mesure professionnel']),
+      set('Équipements', 'neutral', ['Baby-foot', 'Air hockey', 'Tennis de table', 'Shuffleboard', 'Bornes d’arcade']),
+      set('Types de clients', 'baize', ['Hôtel', 'Salle de jeux', 'Café', 'Club'])));
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!-- @dsCard group="Actions" height=300 width=960 subtitle="Brass always means Demander un devis" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Button</title>
+<style>
+  .demo { display: grid; gap: 24px; padding: 32px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  .band { display: grid; gap: 16px; padding: 32px; background: var(--surface); color: var(--ink); }
+  .cap { margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var U = window.UB, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div', null,
+      h('div', { className: 'demo' },
+        h('div', { className: 'row' },
+          h(U.Button, { variant: 'primary', size: 'lg' }, 'Demander un devis'),
+          h(U.Button, { variant: 'secondary', size: 'lg' }, 'Découvrir la gamme Club & Pool'),
+          h(U.Button, { variant: 'ghost', icon: 'arrow' }, 'Voir les réalisations')),
+        h('div', { className: 'row' },
+          h(U.Button, { variant: 'primary' }, 'Demander un devis'),
+          h(U.Button, null, 'Voir la fiche'),
+          h(U.Button, { variant: 'ghost', icon: 'download', iconPosition: 'start' }, 'Télécharger la fiche technique'),
+          h(U.Button, { variant: 'primary', busy: true }, 'Envoi en cours'))),
+      h('div', { className: 'band', 'data-theme': 'light' },
+        h('p', { className: 'cap' }, 'Dans une section Jour (data-theme="light")'),
+        h('div', { className: 'row' },
+          h(U.Button, { variant: 'primary' }, 'Demander un devis'),
+          h(U.Button, null, 'Voir la fiche'),
+          h(U.Button, { variant: 'ghost', icon: 'arrow' }, 'Nous contacter')))));
+</script>
+</body>
+</html>

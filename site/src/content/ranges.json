@@ -1,0 +1,13 @@
+[
+  { "id": "club-pool", "name": "Club & Pool", "kind": "billard", "order": 1,
+    "intro": "Tables 8 et 9 pieds pour les cafés, les hôtels et les salles de jeux. Faites pour jouer tous les jours, toute la journée." },
+  { "id": "competition-snooker", "name": "Compétition & Snooker", "kind": "billard", "order": 2,
+    "intro": "Tables aux cotes de compétition, du pool 9 pieds au snooker 12 pieds, pour les clubs et les salles qui accueillent des tournois." },
+  { "id": "sur-mesure-professionnel", "name": "Sur-mesure professionnel", "kind": "billard", "order": 3,
+    "intro": "Dimensions, essence de bois, coloris du drap : une table dessinée pour votre salle, livrée et réglée sur place." },
+  { "id": "baby-foot", "name": "Baby-foot", "kind": "equipement", "order": 10, "intro": "Baby-foot pour lieux publics, barres rentrantes." },
+  { "id": "air-hockey", "name": "Air hockey", "kind": "equipement", "order": 11, "intro": "Tables d’air hockey pour salles de jeux et espaces loisirs." },
+  { "id": "tennis-de-table", "name": "Tennis de table", "kind": "equipement", "order": 12, "intro": "Tables de tennis de table d’intérieur." },
+  { "id": "shuffleboard", "name": "Shuffleboard", "kind": "equipement", "order": 13, "intro": "Tables de shuffleboard pour bars et hôtels." },
+  { "id": "bornes-arcade", "name": "Bornes d’arcade", "kind": "equipement", "order": 14, "intro": "Bornes d’arcade pour salles de jeux." }
+]

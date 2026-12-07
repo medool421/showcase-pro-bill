@@ -1,0 +1,27 @@
+<!-- @dsCard group="Proof" height=640 width=1080 subtitle="Réalisations, photo first" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ReferenceCard</title>
+<style>
+  .band { padding: 40px; background: var(--surface); color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+  .note { margin: 32px 0 0; font-size: 13px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var U = window.UB, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('section', { className: 'band' },
+      h('div', { className: 'grid' },
+        h(U.ReferenceCard, { venue: 'Salle de jeux (exemple)', clientType: 'Salle de jeux', city: 'Casablanca', year: 2025, href: '#ref-1',
+          installed: '8 tables Club 9 pieds, 4 bornes d’arcade, 2 air hockey' }),
+        h(U.ReferenceCard, { venue: 'Hôtel (exemple)', clientType: 'Hôtel', city: 'Marrakech', year: 2024, href: '#ref-2',
+          installed: '2 tables Club 8 pieds, 1 table de snooker, 2 baby-foot' })),
+      h('p', { className: 'note' }, 'Exemple de mise en page : à remplacer par des références confirmées par les clients.')));
+</script>
+</body>
+</html>

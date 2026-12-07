@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import PhotoFrame from '../components/PhotoFrame.astro';
+import ProductCard from '../components/ProductCard.astro';
+import ReferenceCard from '../components/ReferenceCard.astro';
+import QuoteForm from '../components/QuoteForm.tsx';
+import { DEMO, PHONE, QUOTE_ENDPOINT, QUOTE_HREF, published } from '../lib/site';
+
+const ranges = (await getCollection('ranges')).sort((a, b) => a.data.order - b.data.order);
+const billard = ranges.filter((r) => r.data.kind === 'billard');
+const equipement = ranges.filter((r) => r.data.kind === 'equipement');
+const references = published(await getCollection('references')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base description="Tables de billard et équipements de salle de jeux pour les hôtels, les salles de jeux, les cafés et les clubs. Prix sur devis.">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__text">
+      <h1 id="hero-title" class="display">Tables de billard professionnelles</h1>
+      <div class="hero__aside">
+        <p class="lead">Pour les hôtels, les salles de jeux, les cafés et les clubs : des tables faites pour jouer tous les jours, et tout l’équipement de la salle autour.</p>
+        <div class="hero__actions">
+          <Button variant="primary" size="lg" href={QUOTE_HREF}>Demander un devis</Button>
+          <Button variant="ghost" href="/tables" icon="arrow">Voir les tables</Button>
+        </div>
+      </div>
+    </div>
+    <PhotoFrame class="hero__photo" ratio="16/9" alt="Une salle de billard équipée" priority
+      hint="Une salle installée, tables éclairées, prise en hauteur. Pas d’image de stock." />
+  </section>
+
+  <section class="section" aria-labelledby="gammes-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="gammes-title" class="title">Trois gammes de tables</h2>
+        <p class="lead">Du café à la salle de tournoi : choisissez la gamme, nous vous conseillons sur le format.</p>
+      </div>
+      <div class="grid grid--3">
+        {billard.map((r) => (
+          <ProductCard name={r.data.name} href={`/tables#${r.id}`} summary={r.data.intro} image={r.data.image}
+            priceNote={false} moreLabel="Voir la gamme" hint="Une table de la gamme, installée en salle." />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {references.length > 0 && (
+    <section class="section section--alt" aria-labelledby="realisations-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 id="realisations-title" class="title">Réalisations</h2>
+          <p class="lead">Des salles équipées, présentées avec l’accord de leurs exploitants.</p>
+        </div>
+        <div class="grid grid--2">
+          {references.map((r) => (
+            <ReferenceCard venue={r.data.venue} clientType={r.data.clientType} city={r.data.city} year={r.data.year}
+              installed={r.data.installed} image={r.data.images[0]} />
+          ))}
+        </div>
+        <div class="section__foot"><Button variant="secondary" href="/realisations">Toutes les réalisations</Button></div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="equipements-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="equipements-title" class="title">Équipements de salle de jeux</h2>
+        <p class="lead">Pour compléter les tables, ou équiper une salle entière.</p>
+      </div>
+      <ul class="cat-list">
+        {equipement.map((r) => <li><a href={`/tables#${r.id}`}>{r.data.name}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band--baize" aria-labelledby="amenagement-title">
+    <div class="container">
+      <div class="band__inner">
+        <h2 id="amenagement-title" class="title">Aménagement complet</h2>
+        <p class="lead">Tables, équipements et mise en place : un seul interlocuteur pour équiper toute la salle, du plan à l’ouverture.</p>
+        <Button variant="secondary" href="/solutions">Voir les solutions</Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="devis">
+    <div class="container">
+      <div class="quote-layout">
+        <QuoteForm client:visible endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
+        <aside class="quote-aside" aria-labelledby="apres-title">
+          <h2 id="apres-title" class="heading">Après votre demande</h2>
+          <ol class="quote-steps">
+            <li>Un conseiller vous rappelle pour préciser le projet : nombre de tables, surface de la salle, délai.</li>
+            <li>Nous vous proposons les modèles adaptés et un devis détaillé.</li>
+            <li>Livraison et installation sur place, à la date convenue.</li>
+          </ol>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,21 @@
+<!-- @dsCard group="Media" height=420 width=960 subtitle="Real photography only: the empty slot until one exists" -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PhotoFrame</title>
+<style>
+  .demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; padding: 24px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var U = window.UB, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div', { className: 'demo' },
+      h(U.PhotoFrame, { ratio: '4/3', alt: 'Table Club 9 pieds, finition noyer', caption: 'Produit, 4:3. Légende en ink-muted.' }),
+      h(U.PhotoFrame, { ratio: '3/2', alt: 'Salle de jeux équipée', hint: 'Vue d’ensemble de la salle, prise depuis l’entrée.', caption: 'Réalisation, 3:2.' })));
+</script>
+</body>
+</html>

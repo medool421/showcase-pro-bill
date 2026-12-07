@@ -1,0 +1,26 @@
+{
+  "name": "Air hockey 8 pieds",
+  "range": "air-hockey",
+  "order": 1,
+  "summary": "Une table d’air hockey pour les salles de jeux, avec soufflerie et comptage des points.",
+  "keyFigure": {
+    "label": "Surface de jeu",
+    "value": "2,24 × 1,12 m"
+  },
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "2,24 × 1,12 m"
+    },
+    {
+      "label": "Comptage",
+      "value": "Électronique"
+    },
+    {
+      "label": "Usage",
+      "value": "Salles de jeux"
+    }
+  ],
+  "specSections": [],
+  "sample": true
+}

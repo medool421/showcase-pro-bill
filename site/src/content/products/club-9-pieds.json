@@ -1,0 +1,82 @@
+{
+  "name": "Club 9 pieds",
+  "range": "club-pool",
+  "order": 1,
+  "summary": "La table des salles de pool : ardoise trois pièces, structure en bois massif, montée et réglée sur place.",
+  "keyFigure": {
+    "label": "Surface de jeu",
+    "value": "2,54 × 1,27 m"
+  },
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "2,54 × 1,27 m"
+    },
+    {
+      "label": "Ardoise",
+      "value": "3 pièces, 25 mm"
+    },
+    {
+      "label": "Bandes",
+      "value": "Profil K66"
+    }
+  ],
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "2,54 × 1,27 m"
+        },
+        {
+          "label": "Encombrement",
+          "value": "2,84 × 1,57 m"
+        },
+        {
+          "label": "Hauteur",
+          "value": "79 cm"
+        },
+        {
+          "label": "Poids",
+          "value": "environ 450 kg"
+        }
+      ]
+    },
+    {
+      "title": "Plateau",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "3 pièces, 25 mm, rectifiée"
+        },
+        {
+          "label": "Drap",
+          "value": "Laine peignée, coloris au choix"
+        },
+        {
+          "label": "Bandes",
+          "value": "Caoutchouc, profil K66"
+        }
+      ]
+    },
+    {
+      "title": "Finitions",
+      "rows": [
+        {
+          "label": "Structure",
+          "value": "Bois massif, teinte noyer"
+        },
+        {
+          "label": "Poches",
+          "value": "Filets ou retour de billes"
+        },
+        {
+          "label": "Pieds",
+          "value": "Vérins de mise à niveau"
+        }
+      ]
+    }
+  ],
+  "sample": true
+}

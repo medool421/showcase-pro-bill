@@ -1,0 +1,86 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import PhotoFrame from '../../components/PhotoFrame.astro';
+import SpecTable from '../../components/SpecTable.astro';
+import Tag from '../../components/Tag.astro';
+import QuoteForm from '../../components/QuoteForm.tsx';
+import { getCatalogue, type Product, type Range } from '../../lib/catalogue';
+import { DEMO, PHONE, QUOTE_ENDPOINT } from '../../lib/site';
+
+export const getStaticPaths = (async () => {
+  const { products, rangeOf } = await getCatalogue();
+  return products.map((product) => {
+    const range = rangeOf(product);
+    return { params: { kind: range.data.kind === 'billard' ? 'tables' : 'equipements', slug: product.id }, props: { product, range } };
+  });
+}) satisfies GetStaticPaths;
+
+interface Props { product: Product; range: Range }
+const { product, range } = Astro.props;
+const p = product.data;
+const isTable = range.data.kind === 'billard';
+const specs = p.keySpecs.filter((s) => s.label !== p.keyFigure?.label);
+---
+<Base title={p.name} description={`${p.name}, ${range.data.name}. ${p.summary} Prix sur devis.`}>
+  <article>
+    <div class="container product">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li><a href="/tables">Tables</a></li>
+          <li><a href={`/tables#${isTable ? range.id : 'equipements'}`}>{isTable ? range.data.name : 'Équipements'}</a></li>
+          <li aria-current="page">{p.name}</li>
+        </ol>
+      </nav>
+      <div class="product__head">
+        <Tag tone={isTable ? 'baize' : 'neutral'}>{range.data.name}</Tag>
+        <h1 class="display">{p.name}</h1>
+        <p class="lead">{p.summary}</p>
+      </div>
+      <div class="product__body">
+        <PhotoFrame image={p.images[0]} alt={p.name} ratio="4/3" priority
+          hint={isTable ? 'La table montée, vue de trois quarts, en lumière de salle.' : 'L’équipement en situation, dans une salle.'} />
+        <div class="product__aside">
+          {p.keyFigure && (
+            <dl class="keyfig">
+              <dt>{p.keyFigure.label}</dt>
+              <dd class="figure">{p.keyFigure.value}</dd>
+            </dl>
+          )}
+          {specs.length > 0 && (
+            <dl class="ub-specs">
+              {specs.map((s) => <div class="ub-specs__row"><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+            </dl>
+          )}
+          <p class="ub-card__price">Sur devis, selon la finition et la quantité</p>
+          <div class="product__actions">
+            <Button variant="primary" href="#devis">Demander un devis</Button>
+            {p.specSections.length > 0 && <Button variant="ghost" href="#fiche">Fiche technique</Button>}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {p.specSections.length > 0 && (
+      <section class="section section--jour" data-theme="light" id="fiche">
+        <div class="container">
+          <div class="spec-wrap">
+            <SpecTable model={p.name} sections={p.specSections} download={p.datasheet} />
+          </div>
+        </div>
+      </section>
+    )}
+  </article>
+
+  <section class="section" id="devis">
+    <div class="container">
+      <div class="quote-layout">
+        <QuoteForm client:visible model={p.name} projects={[isTable ? 'tables' : 'equipements']}
+          intro="Indiquez combien il vous en faut et pour quelle salle : un conseiller vous rappelle avec un devis."
+          endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,17 @@
+---
+// A 9-foot table seen from above. The bed is 214 × 106 (2:1). Diamond sights sit on the rails at the real pitch,
+// an eighth of the bed's length, which on a 2:1 table is also a quarter of its width; the head string and the
+// foot spot fall on the second and sixth sights.
+const pockets = [[13, 13], [120, 11], [227, 13], [13, 119], [120, 121], [227, 119]];
+const sights: number[][] = [];
+[39.75, 66.5, 93.25, 146.75, 173.5, 200.25].forEach((x) => sights.push([x, 7], [x, 125]));
+[39.5, 66, 92.5].forEach((y) => sights.push([7, y], [233, y]));
+---
+<svg class="ub-photo__drawing" viewBox="0 0 240 132" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true" focusable="false">
+  <rect x="1" y="1" width="238" height="130" rx="8" />
+  <rect x="13" y="13" width="214" height="106" rx="1" />
+  <path d="M66.5 13v106" stroke-dasharray="3 4" />
+  {pockets.map(([cx, cy]) => <circle cx={cx} cy={cy} r="6" />)}
+  <circle cx="173.5" cy="66" r="2.5" fill="currentColor" stroke="none" />
+  {sights.map(([x, y]) => <path class="ub-photo__sight" stroke="none" d={`M${x} ${y - 3}l3 3-3 3-3-3z`} />)}
+</svg>
