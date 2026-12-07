@@ -118,7 +118,6 @@ img { max-width: 100%; }
 
 /* Header toggle shows the glyph for what it will do */
 .ub-header__toggle[aria-expanded="true"] .ub-icon--menu, .ub-header__toggle[aria-expanded="false"] .ub-icon--close { display: none; }
-main:focus { outline: none; }
 .quote-model { margin-block-start: var(--space-6); font-size: 15px; line-height: 24px; color: var(--ink-muted); }
 .quote-model span { font: italic 500 20px/26px var(--font-serif); font-variant-numeric: lining-nums; color: var(--ink); }
 .quote-demo { font-size: 15px; line-height: 24px; color: var(--ink-muted); }
@@ -247,3 +246,14 @@ main { flex: 1 0 auto; }
 .contact__details { display: grid; gap: var(--space-8); align-content: start; }
 .contact__list { font-size: 17px; line-height: 28px; }
 .contact__line { display: block; }
+
+/* Theme: tell the browser which scheme each part uses (form controls, scrollbars) */
+:root, [data-theme="dark"] { color-scheme: dark; }
+[data-theme="light"] { color-scheme: light; }
+
+/* Theme switch in the header: same footprint and colour as the menu toggle; shows the glyph of the theme it switches to */
+.theme-switch { display: none; align-items: center; justify-content: center; flex: none; inline-size: var(--tap); block-size: var(--tap); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); cursor: pointer; transition: color 200ms; }
+.js .theme-switch { display: inline-flex; }
+.theme-switch:hover { color: var(--brass-text); }
+html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="light"]) .theme-switch .ub-icon--moon { display: none; }
+@media (prefers-reduced-motion: reduce) { .theme-switch { transition: none; } }

@@ -3,6 +3,7 @@
 // without JavaScript the footer still lists every page.
 import Button from './Button.astro';
 import Icon from './Icon.astro';
+import ThemeSwitch from './ThemeSwitch.astro';
 import { MAIN_NAV, SUPPORT_NAV, PHONE, QUOTE_HREF, currentSection, telHref } from '../lib/site';
 const current = currentSection(Astro.url.pathname);
 ---
@@ -13,6 +14,7 @@ const current = currentSection(Astro.url.pathname);
       {MAIN_NAV.map((it) => <a href={it.href} class="ub-nav__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
     </nav>
     <div class="ub-header__actions">
+      <ThemeSwitch />
       <Button variant="primary" href={QUOTE_HREF} aria-label="Demander un devis" aria-current={current === QUOTE_HREF ? 'page' : undefined}>
         <span class="ub-long">Demander un devis</span><span class="ub-short">Devis</span>
       </Button>
