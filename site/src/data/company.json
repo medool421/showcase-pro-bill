@@ -1,0 +1,10 @@
+{
+  "_note": "Company details shown on Contact, in the footer and in the mobile menu. Leave a field empty until the company confirms it: empty fields are not shown. Later this moves to the CMS as site settings.",
+  "city": "Casablanca",
+  "phone": "",
+  "whatsapp": "",
+  "email": "",
+  "address": [],
+  "hours": [],
+  "mapUrl": ""
+}

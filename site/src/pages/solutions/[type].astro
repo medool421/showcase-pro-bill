@@ -1,0 +1,85 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PhotoFrame from '../../components/PhotoFrame.astro';
+import ReferenceCard from '../../components/ReferenceCard.astro';
+import QuoteForm from '../../components/QuoteForm.tsx';
+import { DEMO, PHONE, QUOTE_ENDPOINT, published } from '../../lib/site';
+
+export const getStaticPaths = (async () => {
+  const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
+  return solutions.map((solution) => ({ params: { type: solution.id }, props: { solution, all: solutions } }));
+}) satisfies GetStaticPaths;
+
+interface Props { solution: CollectionEntry<'solutions'>; all: CollectionEntry<'solutions'>[] }
+const { solution, all } = Astro.props;
+const s = solution.data;
+const references = published(await getCollection('references'))
+  .filter((r) => r.data.clientType === s.clientType)
+  .sort((a, b) => a.data.order - b.data.order);
+const others = all.filter((o) => o.id !== solution.id);
+---
+<Base title={`Solutions pour les ${s.name.toLowerCase()}`} description={`${s.intro} Aménagement complet, sur devis.`}>
+  <div class="container product">
+    <nav class="crumbs" aria-label="Fil d’Ariane">
+      <ol>
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/solutions">Solutions</a></li>
+        <li aria-current="page">{s.name}</li>
+      </ol>
+    </nav>
+    <div class="product__head">
+      <p class="ub-tag">Aménagement complet</p>
+      <h1 class="display">{s.name}</h1>
+      <p class="lead">{s.intro}</p>
+    </div>
+    <div class="product__body">
+      <PhotoFrame image={s.image} alt={`Salle équipée, ${s.clientType.toLowerCase()}`} ratio="3/2" priority
+        hint="La salle équipée, vue d’ensemble. Avec l’accord du client." />
+      <div class="product__aside">
+        <h2 class="heading">Ce qui compte</h2>
+        <dl class="needs">
+          {s.needs.map((n) => <div><dt>{n.title}</dt><dd>{n.text}</dd></div>)}
+        </dl>
+        <dl class="keyfig typical">
+          <dt>Configuration courante</dt>
+          <dd>{s.typical}</dd>
+        </dl>
+        <p class="planner-link"><a class="ub-link" href="/solutions#surface">Calculer la surface à prévoir</a></p>
+      </div>
+    </div>
+  </div>
+
+  {references.length > 0 && (
+    <section class="section" aria-labelledby="refs-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 id="refs-title" class="title">Réalisations</h2>
+        </div>
+        <div class="grid grid--2">
+          {references.map((r) => (
+            <ReferenceCard venue={r.data.venue} clientType={r.data.clientType} city={r.data.city} year={r.data.year}
+              installed={r.data.installed} image={r.data.images[0]} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--alt" id="devis">
+    <div class="container">
+      <div class="quote-layout">
+        <QuoteForm client:visible clientType={s.formType} projects={['amenagement']}
+          intro="Décrivez votre établissement en quatre champs : un conseiller vous rappelle pour préparer l’implantation."
+          endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
+        <nav class="quote-aside" aria-labelledby="autres-title">
+          <h2 id="autres-title" class="heading">Autres établissements</h2>
+          <ul class="range-index range-index--stack">
+            {others.map((o) => <li><a href={`/solutions/${o.id}`}>{o.data.name}</a></li>)}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </section>
+</Base>

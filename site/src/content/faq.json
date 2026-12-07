@@ -1,0 +1,95 @@
+[
+  {
+    "id": "prix",
+    "group": "Projet et devis",
+    "order": 1,
+    "question": "Pourquoi les prix ne sont-ils pas affichés ?",
+    "answer": "Le prix d’une table dépend de son format, de ses finitions, de la quantité et de l’installation. Chaque demande reçoit un devis détaillé."
+  },
+  {
+    "id": "devis",
+    "group": "Projet et devis",
+    "order": 2,
+    "question": "Comment se passe une demande de devis ?",
+    "answer": "Vous remplissez le formulaire : quatre champs suffisent. Un conseiller vous rappelle pour préciser le projet, puis vous envoie le devis.",
+    "link": {
+      "label": "Demander un devis",
+      "href": "/devis"
+    }
+  },
+  {
+    "id": "surface",
+    "group": "Projet et devis",
+    "order": 3,
+    "question": "Quelle surface faut-il pour une table ?",
+    "answer": "Comptez la surface de jeu, plus une longueur de queue (environ 1,47 m) tout autour. Pour une table 9 pieds, cela fait environ 5,48 × 4,21 m.",
+    "link": {
+      "label": "Calculer pour votre format",
+      "href": "/solutions#surface"
+    }
+  },
+  {
+    "id": "sur-mesure",
+    "group": "Projet et devis",
+    "order": 4,
+    "question": "Peut-on commander une table aux dimensions de sa salle ?",
+    "answer": "Oui : le format, le bois, le drap et les finitions se définissent avec vous, à partir des plans de la salle.",
+    "link": {
+      "label": "Le sur-mesure",
+      "href": "/sur-mesure"
+    }
+  },
+  {
+    "id": "installation",
+    "group": "Livraison et installation",
+    "order": 1,
+    "question": "Installez-vous les tables ?",
+    "answer": "Oui : la livraison, le montage et le réglage sur place font partie du projet."
+  },
+  {
+    "id": "delai",
+    "group": "Livraison et installation",
+    "order": 2,
+    "question": "Quel est le délai de livraison ?",
+    "answer": "Il dépend du modèle, des finitions et des quantités. Il est indiqué dans le devis."
+  },
+  {
+    "id": "zone",
+    "group": "Livraison et installation",
+    "order": 3,
+    "question": "Intervenez-vous en dehors de Casablanca ?",
+    "pending": true
+  },
+  {
+    "id": "entretien",
+    "group": "Entretien",
+    "order": 1,
+    "question": "Comment entretenir une table ?",
+    "answer": "Brossez le drap dans le sens de la longueur, couvrez la table quand la salle est fermée, et tenez-la à l’écart du soleil direct et de l’humidité."
+  },
+  {
+    "id": "niveau",
+    "group": "Entretien",
+    "order": 2,
+    "question": "Faut-il régler la table après l’installation ?",
+    "answer": "Une table bien posée garde son niveau. Après un déplacement ou des travaux au sol, une nouvelle mise à niveau est nécessaire."
+  },
+  {
+    "id": "drap",
+    "group": "Entretien",
+    "order": 3,
+    "question": "Quand faut-il changer le drap ?",
+    "answer": "Quand il est usé, troué ou lustré : les billes ralentissent et les rebonds deviennent irréguliers. Une salle très fréquentée le change plus souvent qu’un hôtel.",
+    "link": {
+      "label": "Les services",
+      "href": "/services"
+    }
+  },
+  {
+    "id": "garantie",
+    "group": "Entretien",
+    "order": 4,
+    "question": "Les tables sont-elles garanties ?",
+    "pending": true
+  }
+]

@@ -1,5 +1,5 @@
 ---
-import { SITE_NAME, PHONE, QUOTE_HREF, telHref } from '../lib/site';
+import { SITE_NAME, COMPANY, PHONE, QUOTE_HREF, telHref } from '../lib/site';
 const year = new Date().getFullYear();
 const columns = [
   { title: 'Catalogue', links: [
@@ -28,6 +28,8 @@ const columns = [
         <p class="site-footer__name">{SITE_NAME}</p>
         <p>Tables de billard et équipements de salle de jeux pour les hôtels, les salles de jeux, les cafés et les clubs.</p>
         {PHONE && <p>Par téléphone : <a class="ub-link" href={telHref(PHONE)}>{PHONE}</a></p>}
+        {COMPANY.email && <p>Par e-mail : <a class="ub-link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>}
+        {COMPANY.address.length > 0 ? <p>{COMPANY.address.join(', ')}</p> : COMPANY.city && <p>{COMPANY.city}, Maroc</p>}
       </div>
       <div class="site-footer__cols">
         {columns.map((col) => (

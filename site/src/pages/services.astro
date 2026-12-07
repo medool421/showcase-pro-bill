@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import PhotoFrame from '../components/PhotoFrame.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import ToProvide from '../components/ToProvide.astro';
+import { quoteHref } from '../lib/site';
+
+const services = [
+  { id: 'conseil', title: 'Conseil et implantation', text: 'Le choix des formats et du nombre de tables selon la surface et la clientèle, et la place de chaque table dans la salle.', link: { label: 'Calculer la surface à prévoir', href: '/solutions#surface' } },
+  { id: 'installation', title: 'Livraison et installation', text: 'La table est livrée, montée et réglée sur place. L’ardoise est posée et jointée, le drap tendu, la table mise de niveau.' },
+  { id: 'reglage', title: 'Mise à niveau', text: 'Après un déplacement, des travaux ou un tassement du sol, la table est remise de niveau pour retrouver un jeu juste.' },
+  { id: 'drap', title: 'Remplacement du drap', text: 'Quand le drap est usé, troué ou lustré, il est remplacé et retendu, avec les bandes si nécessaire.' },
+  { id: 'entretien', title: 'Entretien', text: 'Le contrôle régulier des tables d’une salle : niveau, drap, bandes, poches.' },
+];
+---
+<Base title="Services" description="Conseil, livraison, installation, mise à niveau, remplacement du drap et entretien des tables de billard. Sur devis.">
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Services</h1>
+        <p class="lead">Une table ne se joue juste que si elle est bien posée et bien entretenue. Voici ce qui accompagne chaque projet.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-label="Liste des services">
+    <div class="container service-list">
+      {services.map((s) => (
+        <section class="service" id={s.id} aria-labelledby={`${s.id}-title`}>
+          <h2 id={`${s.id}-title`} class="heading">{s.title}</h2>
+          <div class="service__text">
+            <p>{s.text}</p>
+            {s.link && <p><a class="ub-link" href={s.link.href}>{s.link.label}</a></p>}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="atelier-title">
+    <div class="container product__body">
+      <PhotoFrame alt="Pose d’une ardoise de billard" ratio="4/3" hint="Une pose en cours : ardoise, mise à niveau, drap tendu." />
+      <div class="product__aside">
+        <h2 id="atelier-title" class="heading">Réglée là où elle jouera</h2>
+        <p class="lead">Une table se règle sur le sol de la salle où elle sera jouée : c’est pourquoi le montage et la mise à niveau se font sur place.</p>
+        <ToProvide items={['La liste des services réellement proposés', 'La zone d’intervention', 'Les délais habituels d’intervention', 'Un éventuel contrat d’entretien']} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock title="Une table à installer ou à remettre en état ?" text="Décrivez la table et la salle : un conseiller vous rappelle avec un devis." href={quoteHref('tables')} />
+</Base>

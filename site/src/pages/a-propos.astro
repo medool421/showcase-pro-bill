@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import PhotoFrame from '../components/PhotoFrame.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import ToProvide from '../components/ToProvide.astro';
+import { COMPANY, SITE_NAME, quoteHref } from '../lib/site';
+
+const offer = [
+  { title: 'Tables de billard', text: 'Trois gammes : Club & Pool, Compétition & Snooker, Sur-mesure professionnel.', href: '/tables', link: 'Voir les tables' },
+  { title: 'Équipements de salle de jeux', text: 'Baby-foot, air hockey, tennis de table, shuffleboard, bornes d’arcade.', href: '/tables#equipements', link: 'Voir les équipements' },
+  { title: 'Aménagement complet', text: 'Le choix, l’implantation et l’installation de tout ce que la salle accueille.', href: '/solutions', link: 'Voir les solutions' },
+];
+const principles = [
+  { title: 'Pour les professionnels', text: 'Nos conseils s’adressent aux établissements : hôtels, salles de jeux, cafés et clubs, avec leurs contraintes d’usage et de place.' },
+  { title: 'Sur devis', text: 'Chaque projet est chiffré après un échange sur votre salle, poste par poste. Aucun prix affiché qui ne correspondrait pas à votre projet.' },
+  { title: 'Des preuves', text: 'Les réalisations présentées sont de vraies salles, publiées avec l’accord de leurs exploitants. Les photos sont prises sur place.' },
+];
+---
+<Base title="À propos" description={`${SITE_NAME} fournit des tables de billard et des équipements de salle de jeux aux hôtels, salles de jeux, cafés et clubs, depuis ${COMPANY.city}.`}>
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">À propos</h1>
+        <p class="lead">{SITE_NAME} fournit des tables de billard et des équipements de salle de jeux aux hôtels, aux salles de jeux, aux cafés et aux clubs, depuis {COMPANY.city}.</p>
+      </div>
+    </div>
+  </div>
+
+  <PhotoFrame class="hero__photo" ratio="16/9" alt={`L’équipe au travail, ${COMPANY.city}`} priority
+    hint={`L’équipe ou l’atelier au travail, à ${COMPANY.city}. Pas d’image de stock.`} />
+
+  <section class="section" aria-labelledby="offre-title">
+    <div class="container split">
+      <div class="split__head">
+        <h2 id="offre-title" class="title">Ce que nous faisons</h2>
+      </div>
+      <ul class="offer">
+        {offer.map((o) => (
+          <li>
+            <h3 class="heading">{o.title}</h3>
+            <p>{o.text}</p>
+            <a class="ub-link" href={o.href}>{o.link}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="facon-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="facon-title" class="title">Notre façon de travailler</h2>
+      </div>
+      <div class="grid grid--3 principles">
+        {principles.map((p) => <div><h3 class="heading">{p.title}</h3><p>{p.text}</p></div>)}
+      </div>
+      <div class="section__foot">
+        <ToProvide items={['L’histoire de l’entreprise : année de création, fondateurs, étapes', 'L’équipe : effectif, métiers (conseil, pose, atelier)', 'L’atelier ou le showroom : adresse, possibilité de visite', 'Des chiffres vérifiables, seulement s’ils sont exacts (salles équipées, années d’expérience)']} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock title="Parlons de votre salle" text="Un conseiller vous rappelle pour préciser votre projet." href={quoteHref()}
+    secondary={{ label: 'Nous contacter', href: '/contact' }} />
+</Base>

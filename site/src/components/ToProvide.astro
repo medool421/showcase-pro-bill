@@ -1,0 +1,13 @@
+---
+// Marks a fact the company has not supplied yet (history, address, delivery area…). Shown in demo mode only,
+// like the empty photo slot: the live site never shows "à fournir", it simply leaves the fact out until it exists.
+import { DEMO } from '../lib/site';
+interface Props { items: string[]; title?: string }
+const { items, title = 'À fournir par l’entreprise' } = Astro.props;
+---
+{DEMO && (
+  <aside class="to-provide" aria-label={title}>
+    <p class="to-provide__title">{title}</p>
+    <ul>{items.map((i) => <li>{i}</li>)}</ul>
+  </aside>
+)}

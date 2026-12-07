@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import ToProvide from '../components/ToProvide.astro';
+import { COMPANY, QUOTE_HREF, telHref, whatsappHref } from '../lib/site';
+
+const c = COMPANY;
+const missing = [
+  !c.phone && 'Le numéro de téléphone',
+  !c.whatsapp && 'Un numéro WhatsApp, s’il est utilisé pour les clients',
+  !c.email && 'L’adresse e-mail de contact',
+  c.address.length === 0 && 'L’adresse de l’atelier ou du showroom, si les clients peuvent venir',
+  c.hours.length === 0 && 'Les horaires d’ouverture',
+].filter((x): x is string => !!x);
+---
+<Base title="Contact" description={`Joindre L’Univers du Billard, à ${c.city} : demande de devis, téléphone, e-mail.`}>
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Contact</h1>
+        <p class="lead">Pour un projet, le formulaire de devis est le plus rapide : un conseiller vous rappelle. Pour le reste, voici comment nous joindre.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head">
+    <div class="container split">
+      <div class="split__head contact__project">
+        <h2 class="heading">Un projet ?</h2>
+        <p>Quatre champs suffisent : société, type d’établissement, nom et téléphone.</p>
+        <div><Button variant="primary" href={QUOTE_HREF}>Demander un devis</Button></div>
+      </div>
+      <div class="contact__details">
+        <dl class="ub-specs contact__list">
+          {c.phone && <div class="ub-specs__row"><dt>Téléphone</dt><dd><a class="ub-link" href={telHref(c.phone)}>{c.phone}</a></dd></div>}
+          {c.whatsapp && <div class="ub-specs__row"><dt>WhatsApp</dt><dd><a class="ub-link" href={whatsappHref(c.whatsapp)} rel="noopener">{c.whatsapp}</a></dd></div>}
+          {c.email && <div class="ub-specs__row"><dt>E-mail</dt><dd><a class="ub-link" href={`mailto:${c.email}`}>{c.email}</a></dd></div>}
+          {c.address.length > 0
+            ? <div class="ub-specs__row"><dt>Adresse</dt><dd>{c.address.map((l) => <span class="contact__line">{l}</span>)}{c.mapUrl && <a class="ub-link contact__line" href={c.mapUrl} rel="noopener">Voir sur la carte</a>}</dd></div>
+            : <div class="ub-specs__row"><dt>Ville</dt><dd>{c.city}, Maroc</dd></div>}
+          {c.hours.length > 0 && <div class="ub-specs__row"><dt>Horaires</dt><dd>{c.hours.map((h) => <span class="contact__line">{h.days} : {h.time}</span>)}</dd></div>}
+        </dl>
+        {missing.length > 0 && <ToProvide items={missing} />}
+      </div>
+    </div>
+  </section>
+</Base>

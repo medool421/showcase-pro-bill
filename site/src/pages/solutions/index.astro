@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import RoomPlanner from '../../components/RoomPlanner.astro';
+import CtaBlock from '../../components/CtaBlock.astro';
+import { quoteHref } from '../../lib/site';
+
+const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Solutions" description="Aménagement complet de salles de jeux pour les hôtels, les salles de jeux, les cafés et les clubs : tables, équipements, implantation et installation.">
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Solutions</h1>
+        <p class="lead">L’aménagement complet d’une salle : le choix des tables et des équipements, leur implantation, la livraison et l’installation, avec un seul interlocuteur.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-labelledby="types-title">
+    <div class="container">
+      <h2 id="types-title" class="ub-sr">Par type d’établissement</h2>
+      <div class="grid grid--2">
+        {solutions.map((s) => (
+          <ProductCard name={s.data.name} href={`/solutions/${s.id}`} summary={s.data.intro} image={s.data.image} ratio="3/2"
+            priceNote={false} moreLabel="Voir la solution" hint={`Une salle équipée : ${s.data.clientType.toLowerCase()}, vue d’ensemble.`} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <RoomPlanner />
+
+  <section class="section" aria-labelledby="etapes-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="etapes-title" class="title">Les étapes d’un aménagement</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>La salle</h3><p>Vous décrivez le lieu : surface, accès, clientèle, nombre de joueurs attendus.</p></li>
+        <li><h3>L’implantation</h3><p>Le choix des tables et des équipements, et la place de chacun dans la salle.</p></li>
+        <li><h3>Le devis</h3><p>Un devis détaillé, poste par poste, avant toute commande.</p></li>
+        <li><h3>L’installation</h3><p>Livraison, montage et réglage de chaque table sur place.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <CtaBlock title="Un projet d’aménagement ?" text="Décrivez votre salle en quatre champs : un conseiller vous rappelle pour préparer l’implantation."
+    href={quoteHref('amenagement')} />
+</Base>

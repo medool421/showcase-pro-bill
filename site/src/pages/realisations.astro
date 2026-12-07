@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ReferenceCard from '../components/ReferenceCard.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import { published, quoteHref } from '../lib/site';
+
+const references = published(await getCollection('references')).sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order);
+const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
+const types = solutions
+  .map((s) => ({ value: s.data.clientType, label: s.data.name, count: references.filter((r) => r.data.clientType === s.data.clientType).length }))
+  .filter((t) => t.count > 0);
+---
+<Base title="Réalisations" description="Des salles équipées par L’Univers du Billard : hôtels, salles de jeux, cafés et clubs, présentés avec l’accord de leurs exploitants.">
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Réalisations</h1>
+        <p class="lead">Des salles équipées, présentées avec l’accord de leurs exploitants : le lieu, la ville, l’année et ce qui a été installé.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-label="Liste des réalisations">
+    <div class="container">
+      {references.length > 0 ? (
+        <>
+          {types.length > 1 && (
+            <form class="ref-filter" data-ref-filter hidden>
+              <fieldset>
+                <legend class="ub-field__label">Type d’établissement</legend>
+                <div class="ub-chips__list">
+                  <label class="ub-chip"><input type="radio" class="ub-sr" name="type" value="" checked /><span class="ub-chip__face">Toutes ({references.length})</span></label>
+                  {types.map((t) => (
+                    <label class="ub-chip"><input type="radio" class="ub-sr" name="type" value={t.value} /><span class="ub-chip__face">{t.label} ({t.count})</span></label>
+                  ))}
+                </div>
+              </fieldset>
+            </form>
+          )}
+          <p class="ub-sr" aria-live="polite" data-ref-count></p>
+          <div class="grid grid--2">
+            {references.map((r) => (
+              <div data-ref-type={r.data.clientType}>
+                <ReferenceCard venue={r.data.venue} clientType={r.data.clientType} city={r.data.city} year={r.data.year}
+                  installed={r.data.installed} image={r.data.images[0]} />
+              </div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p class="empty-note">Les premières réalisations seront publiées ici, avec l’accord des établissements équipés.</p>
+      )}
+    </div>
+  </section>
+
+  <CtaBlock title="Votre salle, la prochaine ?" text="Décrivez votre projet : un conseiller vous rappelle." href={quoteHref('amenagement')}
+    secondary={{ label: 'Les solutions par établissement', href: '/solutions' }} />
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-ref-filter]');
+  const count = document.querySelector<HTMLElement>('[data-ref-count]');
+  if (form && count) {
+    const items = [...document.querySelectorAll<HTMLElement>('[data-ref-type]')];
+    form.hidden = false;
+    const apply = () => {
+      const type = String(new FormData(form).get('type') ?? '');
+      let shown = 0;
+      for (const el of items) { el.hidden = !!type && el.dataset.refType !== type; if (!el.hidden) shown++; }
+      count.textContent = `${shown} ${shown > 1 ? 'réalisations affichées' : 'réalisation affichée'}`;
+    };
+    form.addEventListener('change', apply);
+    addEventListener('pageshow', apply);
+  }
+</script>

@@ -1,0 +1,94 @@
+---
+// "Quelle surface prévoir ?": minimum room size for a format, a number of tables and a cue length, with a plan
+// drawn from above. Rendered on the server for the default choice; the script below redraws it on change.
+import { CUES, DEFAULT_PLAN, FORMATS, MAX_TABLES, computePlan, labelPositions, planLabel, planSvg, roomSize, squareMetres, viewBox } from '../lib/room';
+const plan = computePlan(DEFAULT_PLAN);
+const pos = labelPositions(plan);
+const counts = Array.from({ length: MAX_TABLES }, (_, i) => i + 1);
+---
+<section class="section section--alt" id="surface" aria-labelledby="surface-title">
+  <div class="container planner" data-planner>
+    <div class="planner__intro">
+      <h2 id="surface-title" class="title">Quelle surface prévoir ?</h2>
+      <p class="lead">Une table se joue de tous les côtés : il faut la place de reculer la queue depuis chaque bande.</p>
+      <form class="planner__controls" data-planner-form>
+        <fieldset>
+          <legend class="ub-field__label">Format de table</legend>
+          <div class="ub-chips__list">
+            {Object.entries(FORMATS).map(([id, f]) => (
+              <label class="ub-chip"><input type="radio" class="ub-sr" name="format" value={id} checked={id === DEFAULT_PLAN.format} /><span class="ub-chip__face">{f.label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="ub-field__label">Nombre de tables</legend>
+          <div class="ub-chips__list">
+            {counts.map((n) => (
+              <label class="ub-chip"><input type="radio" class="ub-sr" name="count" value={n} checked={n === DEFAULT_PLAN.count} /><span class="ub-chip__face planner__count">{n}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="ub-field__label">Longueur de queue</legend>
+          <div class="ub-chips__list">
+            {Object.entries(CUES).map(([id, c]) => (
+              <label class="ub-chip"><input type="radio" class="ub-sr" name="cue" value={id} checked={id === DEFAULT_PLAN.cue} /><span class="ub-chip__face">{c.label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+      </form>
+    </div>
+
+    <div class="planner__result">
+      <dl class="keyfig" aria-live="polite" aria-atomic="true">
+        <dt>Surface minimale de la salle</dt>
+        <dd class="figure" data-out-size>{roomSize(plan)}</dd>
+        <dd class="planner__area" data-out-area>soit environ {squareMetres(plan.area)}</dd>
+      </dl>
+      <div class="plan" style={`aspect-ratio: ${pos.ratio}`} data-plan>
+        <svg viewBox={viewBox(plan)} role="img" aria-label={planLabel(DEFAULT_PLAN, plan)} data-plan-svg set:html={planSvg(plan)} />
+        <span class="plan__label" style={`left: ${pos.x.left}%; top: ${pos.x.top}%`} data-label-x aria-hidden="true">{pos.x.text}</span>
+        <span class="plan__label plan__label--y" style={`left: ${pos.y.left}%; top: ${pos.y.top}%`} data-label-y aria-hidden="true">{pos.y.text}</span>
+      </div>
+      <p class="planner__note">
+        Calcul indicatif : la surface de jeu, plus une longueur de queue tout autour (en pointillés). Entre deux tables, cet espace est partagé.
+        Piliers, portes et mobilier se vérifient sur le plan de votre salle avec votre conseiller. Au-delà de {MAX_TABLES} tables, l’implantation se fait sur plan.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { computePlan, labelPositions, planLabel, planSvg, roomSize, squareMetres, viewBox, type CueId, type FormatId } from '../lib/room';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-planner]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-planner-form]')!;
+    const svg = root.querySelector<SVGSVGElement>('[data-plan-svg]')!;
+    const box = root.querySelector<HTMLElement>('[data-plan]')!;
+    const size = root.querySelector<HTMLElement>('[data-out-size]')!;
+    const area = root.querySelector<HTMLElement>('[data-out-area]')!;
+    const lx = root.querySelector<HTMLElement>('[data-label-x]')!;
+    const ly = root.querySelector<HTMLElement>('[data-label-y]')!;
+
+    const update = () => {
+      const data = new FormData(form);
+      const input = { format: String(data.get('format')) as FormatId, count: Number(data.get('count')), cue: String(data.get('cue')) as CueId };
+      const plan = computePlan(input);
+      const pos = labelPositions(plan);
+      svg.setAttribute('viewBox', viewBox(plan));
+      svg.setAttribute('aria-label', planLabel(input, plan));
+      svg.innerHTML = planSvg(plan);
+      box.style.aspectRatio = pos.ratio;
+      size.textContent = roomSize(plan);
+      area.textContent = `soit environ ${squareMetres(plan.area)}`;
+      Object.assign(lx.style, { left: `${pos.x.left}%`, top: `${pos.x.top}%` });
+      Object.assign(ly.style, { left: `${pos.y.left}%`, top: `${pos.y.top}%` });
+      lx.textContent = pos.x.text;
+      ly.textContent = pos.y.text;
+    };
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    // A browser restoring the form after "back" keeps the old choice: draw what is checked.
+    addEventListener('pageshow', update);
+  }
+</script>

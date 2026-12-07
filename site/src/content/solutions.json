@@ -1,0 +1,94 @@
+[
+  {
+    "id": "hotels",
+    "name": "Hôtels",
+    "clientType": "Hôtel",
+    "formType": "hotel",
+    "order": 1,
+    "intro": "Une salle de jeux ou un coin billard pour les clients de l’hôtel : des tables qui tiennent leur place dans le décor, et qui restent justes après des années de jeu.",
+    "needs": [
+      {
+        "title": "Le décor",
+        "text": "Le bois, la teinte et le coloris du drap se choisissent pour aller avec la salle."
+      },
+      {
+        "title": "La tenue",
+        "text": "Des tables lourdes et stables, réglées de niveau, qui ne bougent pas quand on s’y appuie."
+      },
+      {
+        "title": "Tous les joueurs",
+        "text": "Des clients qui découvrent le jeu et d’autres qui jouent souvent : la table doit convenir aux deux."
+      }
+    ],
+    "typical": "Une ou deux tables 8 ou 9 pieds, un baby-foot, une table de tennis de table pour l’espace loisirs."
+  },
+  {
+    "id": "salles-de-jeux",
+    "name": "Salles de jeux",
+    "clientType": "Salle de jeux",
+    "formType": "salle",
+    "order": 2,
+    "intro": "Plusieurs tables en service toute la journée : la régularité du jeu, la résistance et l’implantation comptent plus que tout.",
+    "needs": [
+      {
+        "title": "Des tables qui jouent pareil",
+        "text": "Des tables identiques, réglées de la même façon, pour que les joueurs retrouvent le même jeu d’une table à l’autre."
+      },
+      {
+        "title": "L’usage intensif",
+        "text": "Draps, bandes et poches choisis pour tenir des heures de jeu chaque jour."
+      },
+      {
+        "title": "L’implantation",
+        "text": "Assez d’espace autour de chaque table pour jouer sans gêner la table voisine."
+      }
+    ],
+    "typical": "Des tables Club 9 pieds en série, du air hockey, des baby-foot et des bornes d’arcade."
+  },
+  {
+    "id": "cafes",
+    "name": "Cafés",
+    "clientType": "Café",
+    "formType": "cafe",
+    "order": 3,
+    "intro": "Une ou deux tables dans la salle du café : le format doit tenir dans l’espace disponible et supporter un usage quotidien.",
+    "needs": [
+      {
+        "title": "Le bon format",
+        "text": "Une table 7 ou 8 pieds quand la place manque, plutôt qu’une 9 pieds où l’on joue à l’étroit."
+      },
+      {
+        "title": "La solidité",
+        "text": "Une caisse, des pieds et une ardoise faits pour un usage de tous les jours."
+      },
+      {
+        "title": "L’entretien simple",
+        "text": "Un drap qui se brosse facilement et des billes faciles à remplacer."
+      }
+    ],
+    "typical": "Une table Club 8 pieds et un baby-foot."
+  },
+  {
+    "id": "clubs",
+    "name": "Clubs",
+    "clientType": "Club",
+    "formType": "club",
+    "order": 4,
+    "intro": "Des joueurs exigeants et des tournois : les tables doivent respecter les cotes de compétition et rester justes dans le temps.",
+    "needs": [
+      {
+        "title": "Les cotes de compétition",
+        "text": "Surface de jeu, hauteur et ardoise aux dimensions des tournois."
+      },
+      {
+        "title": "Le réglage",
+        "text": "Une mise à niveau précise à l’installation, contrôlée ensuite."
+      },
+      {
+        "title": "Votre discipline",
+        "text": "Pool ou snooker, selon ce que joue le club."
+      }
+    ],
+    "typical": "Des tables Compétition 9 pieds ou des tables de snooker 12 pieds."
+  }
+]

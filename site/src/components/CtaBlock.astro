@@ -1,0 +1,18 @@
+---
+// Closing call to action of a page. The brass button always means "Demander un devis".
+import Button from './Button.astro';
+interface Props { title: string; text?: string; href: string; secondary?: { label: string; href: string }; id?: string }
+const { title, text, href, secondary, id = 'cta' } = Astro.props;
+---
+<section class="section cta-block" aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <div class="band__inner">
+      <h2 id={`${id}-title`} class="title">{title}</h2>
+      {text && <p class="lead">{text}</p>}
+      <div class="hero__actions">
+        <Button variant="primary" href={href}>Demander un devis</Button>
+        {secondary && <Button variant="ghost" href={secondary.href} icon="arrow">{secondary.label}</Button>}
+      </div>
+    </div>
+  </div>
+</section>

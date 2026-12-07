@@ -46,15 +46,18 @@ interface Props {
   headingLevel?: 1 | 2;
   /** The model the request is about, sent with the request and shown above the fields. */
   model?: string;
-  /** Projects ticked from the start. /devis also reads ?projet= from its address. */
+  /** Projects ticked from the start. The form also reads ?projet= from its address. */
   projects?: Project[];
+  /** Establishment type chosen from the start (hotel, salle, cafe, club, autre). The form also reads ?type=. */
+  clientType?: string;
   endpoint?: string;
   demo?: boolean;
   phone?: string;
 }
 
-export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre champs suffisent. Un conseiller vous rappelle pour préciser le reste.', headingLevel = 2, model, projects = [], endpoint = '', demo = false, phone = '' }: Props) {
-  const [v, setV] = useState<Values>({ ...EMPTY, projets: projects });
+export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre champs suffisent. Un conseiller vous rappelle pour préciser le reste.', headingLevel = 2, model, projects = [], clientType = '', endpoint = '', demo = false, phone = '' }: Props) {
+  const initial = (): Values => ({ ...EMPTY, type: clientType, projets: projects });
+  const [v, setV] = useState<Values>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [tried, setTried] = useState(false);
@@ -63,10 +66,13 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
   const sentRef = useRef<HTMLDivElement>(null);
   const H = (headingLevel === 1 ? 'h1' : 'h2') as 'h1' | 'h2';
 
-  // /devis?projet=amenagement ticks that project. Only known values are read; nothing else from the URL.
+  // /devis?projet=amenagement&type=hotel ticks that project and picks that type. Only known values are read; nothing else from the URL.
   useEffect(() => {
-    const asked = new URLSearchParams(location.search).getAll('projet').filter((p): p is Project => PROJECTS.some(([k]) => k === p));
-    if (asked.length) setV((cur) => ({ ...cur, projets: Array.from(new Set([...cur.projets, ...asked])) }));
+    const params = new URLSearchParams(location.search);
+    const asked = params.getAll('projet').filter((p): p is Project => PROJECTS.some(([k]) => k === p));
+    const type = params.get('type');
+    const knownType = CLIENT_TYPES.some(([k]) => k === type) ? type! : '';
+    if (asked.length || knownType) setV((cur) => ({ ...cur, type: knownType || cur.type, projets: Array.from(new Set([...cur.projets, ...asked])) }));
   }, []);
   useEffect(() => { if (status === 'sent') sentRef.current?.focus(); }, [status]);
 
@@ -104,7 +110,7 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
     setStatus('sending');
     send(v).then(() => setStatus('sent'), () => { setStatus('failed'); focusSummary(); });
   }
-  function reset() { setV({ ...EMPTY, projets: projects }); setErrors({}); setTried(false); setStatus('idle'); }
+  function reset() { setV(initial()); setErrors({}); setTried(false); setStatus('idle'); }
 
   if (status === 'sent') {
     return (

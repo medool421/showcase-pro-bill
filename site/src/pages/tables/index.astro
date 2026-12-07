@@ -12,7 +12,7 @@ const withProducts = equipement.filter((r) => byRange(r.id).length > 0);
 const onRequest = equipement.filter((r) => byRange(r.id).length === 0);
 ---
 <Base title="Tables de billard" description="Tables de billard Club & Pool, Compétition & Snooker et sur-mesure, et équipements de salle de jeux. Prix sur devis.">
-  <header class="page-head">
+  <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
         <h1 class="display">Tables de billard</h1>
@@ -25,7 +25,7 @@ const onRequest = equipement.filter((r) => byRange(r.id).length === 0);
         </ul>
       </nav>
     </div>
-  </header>
+  </div>
 
   <div class="container section section--after-head">
     {billard.map((r) => {

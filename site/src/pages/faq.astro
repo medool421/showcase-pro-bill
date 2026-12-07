@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import { DEMO, quoteHref } from '../lib/site';
+
+const GROUPS = ['Projet et devis', 'Livraison et installation', 'Entretien'] as const;
+const entries = (await getCollection('faq'))
+  .filter((e) => DEMO || (!e.data.pending && e.data.answer))
+  .sort((a, b) => a.data.order - b.data.order);
+const groups = GROUPS.map((g) => ({ title: g, id: g.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').trim().replace(/ +/g, '-'), items: entries.filter((e) => e.data.group === g) }))
+  .filter((g) => g.items.length > 0);
+
+// Structured data for search engines: answered questions only.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: entries.filter((e) => !e.data.pending && e.data.answer).map((e) => ({
+    '@type': 'Question', name: e.data.question, acceptedAnswer: { '@type': 'Answer', text: e.data.answer },
+  })),
+};
+---
+<Base title="Questions fréquentes" description="Prix, surface, délais, installation et entretien des tables de billard : les réponses aux questions que l’on nous pose le plus.">
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Questions fréquentes</h1>
+        <p class="lead">Prix, surface, délais, installation, entretien : les réponses aux questions que l’on nous pose le plus.</p>
+      </div>
+      <nav aria-label="Thèmes">
+        <ul class="range-index">
+          {groups.map((g) => <li><a href={`#${g.id}`}>{g.title}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <div class="section section--jour" data-theme="light">
+    <div class="container faq">
+      {groups.map((g) => (
+        <section class="split faq__group" id={g.id} aria-labelledby={`${g.id}-title`}>
+          <h2 id={`${g.id}-title`} class="title faq__title">{g.title}</h2>
+          <div class="faq__list">
+            {g.items.map((e) => (
+              <details class="faq__item" id={e.id}>
+                <summary><span>{e.data.question}</span><Icon name="chevron" size={24} /></summary>
+                <div class="faq__answer">
+                  {e.data.pending
+                    ? <p class="faq__pending">Réponse à fournir par l’entreprise (visible seulement dans la version de travail).</p>
+                    : <p>{e.data.answer}</p>}
+                  {e.data.link && <p><a class="ub-link" href={e.data.link.href}>{e.data.link.label}</a></p>}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <CtaBlock title="Une autre question ?" text="Posez-la dans votre demande : un conseiller vous rappelle." href={quoteHref()}
+    secondary={{ label: 'Nous contacter', href: '/contact' }} />
+
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</Base>

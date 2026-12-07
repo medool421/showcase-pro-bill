@@ -4,8 +4,14 @@
 export const DEMO = import.meta.env.PUBLIC_DEMO_MODE !== 'false';
 /** Where the quote form posts its JSON. Empty until the serverless function exists. */
 export const QUOTE_ENDPOINT: string = import.meta.env.PUBLIC_QUOTE_ENDPOINT || '';
-/** The company's phone number. Empty until confirmed: never invent one. */
-export const PHONE: string = import.meta.env.PUBLIC_PHONE || '';
+import company from '../data/company.json';
+
+/** Company details from src/data/company.json. Empty fields are not shown: never invent a value. */
+export const COMPANY = company as {
+  city: string; phone: string; whatsapp: string; email: string;
+  address: string[]; hours: { days: string; time: string }[]; mapUrl: string;
+};
+export const PHONE = COMPANY.phone;
 
 export const SITE_NAME = 'L’Univers du Billard';
 
@@ -43,4 +49,22 @@ export function published<T extends { data: { sample?: boolean } }>(entries: T[]
 /** French phone number to a tel: href. */
 export function telHref(phone: string): string {
   return 'tel:' + phone.replace(/[^+\d]/g, '');
+}
+
+/** Moroccan number to a WhatsApp link (06… becomes 2126…). */
+export function whatsappHref(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  return 'https://wa.me/' + (digits.startsWith('0') ? '212' + digits.slice(1) : digits);
+}
+
+export type QuoteProject = 'tables' | 'equipements' | 'amenagement';
+export type ClientTypeValue = 'hotel' | 'salle' | 'cafe' | 'club' | 'autre';
+
+/** Quote page with a project (and a client type) chosen in advance. */
+export function quoteHref(projet?: QuoteProject, type?: ClientTypeValue): string {
+  const q = new URLSearchParams();
+  if (projet) q.set('projet', projet);
+  if (type) q.set('type', type);
+  const qs = q.toString();
+  return QUOTE_HREF + (qs ? '?' + qs : '');
 }

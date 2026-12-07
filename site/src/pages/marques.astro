@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Tag from '../components/Tag.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import ToProvide from '../components/ToProvide.astro';
+import { published, quoteHref } from '../lib/site';
+
+const brands = published(await getCollection('brands')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Marques" description="Les marques de tables de billard et d’équipements de salle de jeux distribuées par L’Univers du Billard.">
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Marques</h1>
+        <p class="lead">Les fabricants dont nous distribuons les tables, les équipements et les accessoires, et ce que chacun apporte à une salle.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-label="Liste des marques">
+    <div class="container">
+      {brands.length > 0 ? (
+        <ul class="brand-list">
+          {brands.map((b) => (
+            <li class="brand">
+              <div class="brand__logo">
+                {b.data.logo
+                  ? <img src={b.data.logo.src} alt={b.data.logo.alt} width={b.data.logo.width} height={b.data.logo.height} loading="lazy" decoding="async" />
+                  : <span class="brand__logo-empty" role="img" aria-label={`Logo de ${b.data.name} à fournir`}>Logo à fournir</span>}
+              </div>
+              <div class="brand__body">
+                <Tag tone="neutral">{b.data.categories.map((c, i) => (i ? c.toLowerCase() : c)).join(', ')}</Tag>
+                <h2 class="heading">{b.data.name}</h2>
+                {b.data.country && <p class="brand__country">{b.data.country}</p>}
+                <p class="brand__text">{b.data.description}</p>
+                {b.data.website && <p><a class="ub-link" href={b.data.website} rel="noopener">Site de la marque</a></p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty-note">La liste des marques distribuées sera publiée ici prochainement.</p>
+      )}
+      <div class="section__foot">
+        <ToProvide items={['Les marques réellement distribuées, avec leur logo (SVG ou PNG transparent)', 'Pour chacune : ce qu’elle fabrique et pourquoi elle est distribuée ici', 'L’accord de la marque pour utiliser son nom et son logo']} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock title="Un modèle précis en tête ?" text="Indiquez la marque et le modèle dans votre demande : un conseiller vous rappelle." href={quoteHref()} />
+</Base>

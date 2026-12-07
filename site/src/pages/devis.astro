@@ -4,7 +4,7 @@ import QuoteForm from '../components/QuoteForm.tsx';
 import { DEMO, PHONE, QUOTE_ENDPOINT, telHref } from '../lib/site';
 ---
 <Base title="Demander un devis" description="Décrivez votre projet en quatre champs : un conseiller vous rappelle pour préciser le reste et vous envoie un devis.">
-  <section class="section">
+  <section class="section section--alt">
     <div class="container">
       <div class="quote-layout">
         <QuoteForm client:load headingLevel={1} endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
