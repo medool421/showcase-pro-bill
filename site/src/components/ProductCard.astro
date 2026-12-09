@@ -16,7 +16,7 @@ const { name, href, range, tone = 'baize', summary, specs = [], image, priceNote
 const H = `h${headingLevel}` as 'h2' | 'h3';
 ---
 <article class="ub-card ub-product" id={id}>
-  <PhotoFrame image={image} alt={name} ratio={ratio} hint={hint} />
+  <PhotoFrame image={image} alt={name} ratio={ratio} hint={hint} sizes="(min-width: 1040px) 33vw, (min-width: 640px) 50vw, 100vw" />
   <div class="ub-card__body">
     {range && <Tag tone={tone}>{range}</Tag>}
     <H class="ub-card__title"><a href={href} class="ub-card__link">{name}</a></H>

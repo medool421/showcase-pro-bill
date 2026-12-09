@@ -20,7 +20,13 @@
         "text": "Des clients qui découvrent le jeu et d’autres qui jouent souvent : la table doit convenir aux deux."
       }
     ],
-    "typical": "Une ou deux tables 8 ou 9 pieds, un baby-foot, une table de tennis de table pour l’espace loisirs."
+    "typical": "Une ou deux tables 8 ou 9 pieds, un baby-foot, une table de tennis de table pour l’espace loisirs.",
+    "image": {
+      "src": "photos/solutions/hotels.jpg",
+      "alt": "Table de billard dans le salon d’un hôtel, près de la cheminée et du bar",
+      "width": 1800,
+      "height": 1200
+    }
   },
   {
     "id": "salles-de-jeux",
@@ -43,7 +49,13 @@
         "text": "Assez d’espace autour de chaque table pour jouer sans gêner la table voisine."
       }
     ],
-    "typical": "Des tables Club 9 pieds en série, du air hockey, des baby-foot et des bornes d’arcade."
+    "typical": "Des tables Club 9 pieds en série, du air hockey, des baby-foot et des bornes d’arcade.",
+    "image": {
+      "src": "photos/solutions/salles-de-jeux.jpg",
+      "alt": "Salle de jeux avec de nombreuses tables de pool éclairées",
+      "width": 2496,
+      "height": 1664
+    }
   },
   {
     "id": "cafes",
@@ -66,7 +78,13 @@
         "text": "Un drap qui se brosse facilement et des billes faciles à remplacer."
       }
     ],
-    "typical": "Une table Club 8 pieds et un baby-foot."
+    "typical": "Une table Club 8 pieds et un baby-foot.",
+    "image": {
+      "src": "photos/solutions/cafes.jpg",
+      "alt": "Table de billard dans un café, des clients en pleine partie",
+      "width": 2496,
+      "height": 1664
+    }
   },
   {
     "id": "clubs",
@@ -89,6 +107,12 @@
         "text": "Pool ou snooker, selon ce que joue le club."
       }
     ],
-    "typical": "Des tables Compétition 9 pieds ou des tables de snooker 12 pieds."
+    "typical": "Des tables Compétition 9 pieds ou des tables de snooker 12 pieds.",
+    "image": {
+      "src": "photos/solutions/clubs.jpg",
+      "alt": "Salle de club, un joueur en pleine partie sous le tableau des scores",
+      "width": 2496,
+      "height": 1664
+    }
   }
 ]

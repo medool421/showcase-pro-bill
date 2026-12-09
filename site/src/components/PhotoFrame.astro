@@ -1,9 +1,11 @@
 ---
-// Real photographs only. Until one exists, the frame shows an empty slot that says what to shoot.
+// A photo in a fixed-ratio frame. Until one exists, the frame shows an empty slot that says what to shoot.
 import TableDrawing from './TableDrawing.astro';
-export interface Photo { src: string; alt: string; width: number; height: number; srcset?: string; sizes?: string }
-interface Props { image?: Photo; alt?: string; ratio?: string; hint?: string; caption?: string; priority?: boolean; class?: string }
-const { image, alt, ratio = '4/3', hint, caption, priority = false, class: cls } = Astro.props;
+import { resolvePhoto, type Photo } from '../lib/photos';
+export type { Photo };
+interface Props { image?: Photo; alt?: string; ratio?: string; hint?: string; caption?: string; priority?: boolean; sizes?: string; class?: string }
+const { alt, ratio = '4/3', hint, caption, priority = false, sizes, class: cls } = Astro.props;
+const image = await resolvePhoto(Astro.props.image, sizes);
 const label = image?.alt ?? alt;
 ---
 <figure class:list={['ub-photo', cls]}>
