@@ -65,9 +65,11 @@ body { margin: 0; background: var(--surface); color: var(--ink); font-family: va
 /* SiteHeader */
 .ub-header { position: sticky; top: 0; z-index: 10; background: var(--surface); border-block-end: 1px solid var(--line); container-type: inline-size; }
 .ub-header__inner { display: flex; align-items: center; gap: var(--space-8); max-width: var(--container); min-height: var(--header-height); margin-inline: auto; padding-inline: var(--space-8); box-sizing: border-box; }
-/* The logo is artwork, not type: black lettering with a white outline, so the same file reads on Salle and Jour. */
+/* The logo is artwork, not type, in two versions: white lettering for Salle, black for Jour. Only the one for the current theme shows. */
 .ub-logo { display: block; flex: none; line-height: 0; border-radius: var(--radius-sm); }
 .ub-logo img { display: block; block-size: 48px; inline-size: auto; }
+.ub-logo .ub-logo__light, [data-theme="light"] .ub-logo .ub-logo__dark { display: none; }
+[data-theme="light"] .ub-logo .ub-logo__light { display: block; }
 .ub-nav { display: flex; gap: var(--space-1); margin-inline: auto; }
 .ub-nav__link { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-3); color: var(--ink); text-decoration: none; font: 500 14px/20px var(--font-sans); letter-spacing: .02em; border-radius: var(--radius-sm); white-space: nowrap; transition: color 200ms; }
 .ub-nav__link:hover { color: var(--brass-text); }

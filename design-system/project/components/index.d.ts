@@ -52,8 +52,10 @@ export interface SiteHeaderProps {
   phone?: string;
   quoteHref?: string;
   homeHref?: string;
-  /** URL of the logo image (default: the 160 px PNG in Logos). A site serves its own copy. */
-  logoSrc?: string;
+  /** Logo with white lettering, shown in Salle (default: the 160 px PNG in Logos). A site serves its own copy. */
+  logoDarkSrc?: string;
+  /** Logo with black lettering, shown in Jour (default: the 160 px PNG in Logos). */
+  logoLightSrc?: string;
   /** Start with the mobile menu open (documentation only). */
   defaultOpen?: boolean;
   className?: string;

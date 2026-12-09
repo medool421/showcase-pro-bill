@@ -27,7 +27,7 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 | `src/styles/tokens.css`, `src/styles/ub.css` | Generated from the design system. Do not edit: change the design system, then run `npm run sync:ds`. |
 | `src/styles/site.css` | Page layout: containers, sections, grids, hero, footer. |
 | `src/components/` | The design-system components as Astro components (same markup and classes), and `QuoteForm.tsx`. |
-| `brand/logo-source.svg` | The company logo as supplied. The site serves the smaller files made from it (`public/logo.png`, `favicon-64.png`, `apple-touch-icon.png`): after replacing the logo, run `npm run build:logo`. |
+| `brand/` | The company's logo and favicon as supplied: `logo-dark.svg` (white lettering, dark theme), `logo-light.svg` (black lettering, light theme), `favicon.svg`. They are several MB each, so the site serves small PNGs made from them (`public/logo-dark.png`, `logo-light.png`, `favicon-64.png`, `apple-touch-icon.png`): after replacing one, run `npm run build:logo`. |
 | `src/data/company.json` | Phone, WhatsApp, e-mail, address, hours. Empty fields are not shown anywhere: fill them once the company confirms them. |
 | `src/content/` | Ranges, products, references, client types (Solutions), brands and FAQ as JSON. The shapes in `src/content.config.ts` match the Sanity schema planned next, so the pages will not change when the content moves to the CMS. |
 | `src/lib/room.ts` | The room planner on Solutions: playing surface plus one cue length on every side, shared between neighbouring tables. |

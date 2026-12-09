@@ -1,30 +1,25 @@
-// Rebuilds the web logo and icons from the company's artwork in brand/logo-source.svg.
-// Run it after replacing that file: npm run build:logo
-// The icons crop the 8-ball and star out of the full logo; the crop box below is measured on this artwork
-// (in pixels of the 160 px-tall logo) and needs adjusting if the logo's layout changes.
+// Builds the light files the site serves from the company's artwork in brand/.
+// The SVGs there are PNG images in an SVG wrapper (several MB each), too heavy to serve as they are.
+// Run it after replacing any of them: npm run build:logo
+//   brand/logo-dark.svg  (white lettering, for the dark Salle theme) -> public/logo-dark.png
+//   brand/logo-light.svg (black lettering, for the light Jour theme) -> public/logo-light.png
+//   brand/favicon.svg    (the 8-ball and star)                      -> public/favicon-64.png, public/apple-touch-icon.png
 import sharp from 'sharp';
 
-const SOURCE = 'brand/logo-source.svg';
-const ICON_BOX = { x: 119.5, y: 0, w: 101, h: 100 };
-const LOGO_HEIGHT = 160;
+const LOGO_HEIGHT = 160; // shown at 48px, so sharp on 3x screens
+const render = (file, density) => sharp(file, { density }).png().toBuffer().then((b) => sharp(b).trim().toBuffer());
 
-const full = await sharp(SOURCE, { density: 144 }).png().toBuffer().then((b) => sharp(b).trim().toBuffer({ resolveWithObject: true }));
-const k = full.info.height / LOGO_HEIGHT;
-await sharp(full.data).resize({ height: LOGO_HEIGHT }).png({ compressionLevel: 9, palette: true, quality: 90 }).toFile('public/logo.png');
+for (const theme of ['dark', 'light']) {
+  const out = await sharp(await render(`brand/logo-${theme}.svg`, 72)).resize({ height: LOGO_HEIGHT })
+    .png({ compressionLevel: 9, palette: true, quality: 90 }).toFile(`public/logo-${theme}.png`);
+  console.log(`logo-${theme}.png ${out.width} × ${out.height}, ${out.size} bytes`);
+}
 
-const cut = await sharp(full.data)
-  .extract({ left: Math.round(ICON_BOX.x * k), top: Math.round(ICON_BOX.y * k), width: Math.round(ICON_BOX.w * k), height: Math.round(ICON_BOX.h * k) })
-  .toBuffer({ resolveWithObject: true });
-// The bottom-right corner of the box catches the top of the "d" in "Billard": clear it.
-const { width: cw, height: ch } = cut.info;
-const eraser = { input: { create: { width: Math.round(cw * 0.14), height: Math.round(ch * 0.2), channels: 4, background: '#000' } }, left: Math.round(cw * 0.86), top: Math.round(ch * 0.8), blend: 'dest-out' };
-const mark = await sharp(cut.data).composite([eraser]).png().toBuffer();
-
+const mark = await render('brand/favicon.svg', 288);
 const clear = { r: 0, g: 0, b: 0, alpha: 0 };
 await sharp(mark).resize(64, 64, { fit: 'contain', background: clear }).png({ compressionLevel: 9 }).toFile('public/favicon-64.png');
 // Home-screen icon: iOS fills transparency with black, so it sits on the Jour surface with a margin.
 const inner = await sharp(mark).resize(140, 140, { fit: 'contain', background: clear }).toBuffer();
 await sharp({ create: { width: 180, height: 180, channels: 4, background: '#f8f5ef' } })
   .composite([{ input: inner, left: 20, top: 20 }]).png({ compressionLevel: 9, palette: true }).toFile('public/apple-touch-icon.png');
-
-console.log('logo.png, favicon-64.png and apple-touch-icon.png written to public/');
+console.log('favicon-64.png, apple-touch-icon.png');

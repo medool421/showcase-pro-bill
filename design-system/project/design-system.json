@@ -18,16 +18,58 @@
     }
   ],
   "sections": {},
-  "groups": ["Logos"],
+  "groups": [
+    "Logos"
+  ],
   "assetGroups": {
     "Logos": {
       "name": "Logos",
       "tile": "l",
-      "order": ["pro-billard-logo-1600.png", "pro-billard-logo.png", "pro-billard-icon.png"],
+      "order": [
+        "pro-billard-logo-dark-1600.png",
+        "pro-billard-logo-light-1600.png",
+        "pro-billard-logo-dark.png",
+        "pro-billard-logo-light.png",
+        "pro-billard-icon-512.png",
+        "pro-billard-icon.png"
+      ],
       "files": {
-        "pro-billard-logo-1600.png": { "name": "pro-billard-logo-1600.png", "blob": "6c33aba67d5cedba4d7dfd556b7623bc", "size": 105022, "type": "image/png" },
-        "pro-billard-logo.png": { "name": "pro-billard-logo.png", "blob": "4ac59e0ab6979999d8b9b269ee80a5f9", "size": 7879, "type": "image/png" },
-        "pro-billard-icon.png": { "name": "pro-billard-icon.png", "blob": "b75c66ed5b11fb006e3200d498868c99", "size": 7509, "type": "image/png" }
+        "pro-billard-logo-dark-1600.png": {
+          "name": "pro-billard-logo-dark-1600.png",
+          "blob": "6da9d7408cdbcd0f5e439a27698a7cda",
+          "size": 142766,
+          "type": "image/png"
+        },
+        "pro-billard-logo-light-1600.png": {
+          "name": "pro-billard-logo-light-1600.png",
+          "blob": "2a5ced5952f55c8839e4b8c5f59692ea",
+          "size": 150461,
+          "type": "image/png"
+        },
+        "pro-billard-logo-dark.png": {
+          "name": "pro-billard-logo-dark.png",
+          "blob": "e983e2144c56d2c80fcb6ab9773c5f17",
+          "size": 7940,
+          "type": "image/png"
+        },
+        "pro-billard-logo-light.png": {
+          "name": "pro-billard-logo-light.png",
+          "blob": "55b57ed951a8c8e147384d4e9d7532ac",
+          "size": 5662,
+          "type": "image/png"
+        },
+        "pro-billard-icon-512.png": {
+          "name": "pro-billard-icon-512.png",
+          "blob": "956bb434266e865dda9257935f9cff27",
+          "size": 108758,
+          "type": "image/png"
+        },
+        "pro-billard-icon.png": {
+          "name": "pro-billard-icon.png",
+          "blob": "4c73906facdf5a6a1c8908543abe88f7",
+          "size": 7034,
+          "type": "image/png"
+        }
       }
     }
   },
@@ -38,8 +80,8 @@
   },
   "lastChange": {
     "by": "Claude",
-    "at": "2026-12-07T15:04:00Z",
+    "at": "2026-12-09T11:03:29Z",
     "via": "Claude Code",
-    "note": "Renamed to Pro Billard; the company logo replaces the serif wordmark in SiteHeader and on the cover; Logos asset group with the master, web logo and icon."
+    "note": "Two logos from the company: white lettering for Salle, black for Jour. SiteHeader and the cover show the one for the current theme; new icon. Logos group and logo rules updated."
   }
 }

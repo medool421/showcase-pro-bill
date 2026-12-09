@@ -73,10 +73,10 @@ Real photography is the main proof of quality, and stock images are banned. The 
 
 ## Logo and iconography
 
-- **The logo** (Logos group): “Pro” over “Billard” in heavy black lettering, an 8-ball for the “o” and a yellow star behind it. The lettering carries a white outline, so the same file reads on Salle and on Jour: never recolour it, add a plate behind it, or set the name in type in its place. In the header it is 48px high (40px under 1040px), with at least `space-4` clear around it.
+- **The logo** (Logos group): “Pro” over “Billard” in heavy lettering, an 8-ball for the “o” and a yellow star behind it. It comes in two versions: white lettering on Salle (`logo-dark`), black lettering on Jour (`logo-light`). Use the one that matches the surface underneath; never recolour either, add a plate behind it, or set the name in type in its place. In the header it is 48px high (40px under 1040px), with at least `space-4` clear around it.
 - **The logo's yellow and black belong to the logo.** They are not interface colours: buttons, links and accents keep `brass`, and nothing else on the page picks up the star's yellow.
-- **Small sizes** (favicon, home-screen icon) use the icon: the 8-ball and star cropped from the logo, as the name is unreadable under 32px. The home-screen version sits on the Jour surface, because iOS fills transparency with black.
-- **Files:** use the 1600px PNG as the master. The company's original SVG wraps two PNG images rather than vector shapes; ask for a true vector version before print or signage.
+- **Small sizes** (favicon, home-screen icon) use the icon, the 8-ball and star without the name, which is unreadable under 32px. The home-screen version sits on the Jour surface, because iOS fills transparency with black. On a dark browser tab the black ball fades; a version with a thin white ring around the ball would fix it.
+- **Files:** use the 1600px PNGs and the 512px icon as masters. The company's SVGs wrap PNG images rather than vector shapes; ask for true vector versions before print or signage.
 - **No icon set has been supplied.** The components draw seven 24px stroke glyphs inline (menu, close, arrow, chevron, download, check, alert) at a 1.5px stroke in `currentColor`. For more, use Lucide at the same stroke and size. This is a stand-in until the brand has its own set. No emoji.
 
 ## Page patterns

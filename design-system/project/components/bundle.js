@@ -139,8 +139,9 @@
     }
     return h('header', { className: cx('ub-header', p.className), ref: headerRef, onBlur: onBlur },
       h('div', { className: 'ub-header__inner' },
-        h('a', { className: 'ub-logo', href: p.homeHref || '/' },
-          h('img', { src: p.logoSrc || '/_blob/4ac59e0ab6979999d8b9b269ee80a5f9', alt: 'Pro Billard, accueil', width: 241, height: 160 })),
+        h('a', { className: 'ub-logo', href: p.homeHref || '/', 'aria-label': 'Pro Billard, accueil' },
+          h('img', { className: 'ub-logo__dark', src: p.logoDarkSrc || '/_blob/e983e2144c56d2c80fcb6ab9773c5f17', alt: '', width: 244, height: 160 }),
+          h('img', { className: 'ub-logo__light', src: p.logoLightSrc || '/_blob/55b57ed951a8c8e147384d4e9d7532ac', alt: '', width: 244, height: 160 })),
         h('nav', { className: 'ub-nav', 'aria-label': 'Navigation principale' }, links('ub-nav__link')),
         h('div', { className: 'ub-header__actions' },
           h(Button, { variant: 'primary', href: p.quoteHref || '/devis', 'aria-label': 'Demander un devis' },

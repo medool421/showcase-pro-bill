@@ -19,6 +19,8 @@
   .words { position: absolute; left: var(--space-8); bottom: var(--space-8); max-width: 440px; }
   .name { margin: 0; line-height: 0; }
   .name img { display: block; block-size: 144px; inline-size: auto; }
+  .name .light, [data-theme="light"] .name .dark { display: none; }
+  [data-theme="light"] .name .light { display: block; }
   .tag { margin: var(--space-3) 0 0 3px; font-size: 14px; line-height: 20px; letter-spacing: .02em; color: var(--ink-muted); }
 </style>
 </head>
@@ -54,7 +56,7 @@
 </svg>
 </div>
 <div class="words">
-<h1 class="name"><img src="/_blob/6c33aba67d5cedba4d7dfd556b7623bc" alt="Pro Billard" width="1600" height="1064"></h1>
+<h1 class="name"><img class="dark" src="/_blob/6da9d7408cdbcd0f5e439a27698a7cda" alt="Pro Billard" width="1600" height="1050"><img class="light" src="/_blob/2a5ced5952f55c8839e4b8c5f59692ea" alt="Pro Billard" width="1600" height="1051"></h1>
 <p class="tag">Billards et salles de jeux pour les professionnels</p>
 </div>
 </div>
