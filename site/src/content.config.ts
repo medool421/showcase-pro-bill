@@ -17,31 +17,48 @@ const spec = z.object({ label: z.string(), value: z.string() });
 /** The four client types the site names. Add one only once a real client of that type exists. */
 const clientType = z.enum(['Hôtel', 'Salle de jeux', 'Café', 'Club']);
 
-/** Billiard ranges and equipment categories: the two levels of the catalogue. */
-const ranges = defineCollection({
-  loader: file('src/content/ranges.json'),
-  schema: z.object({
-    name: z.string(),
-    kind: z.enum(['billard', 'equipement']),
-    order: z.number().int(),
-    intro: z.string(),
-    image: image.optional(),
-  }),
-});
+/** The kinds of table the catalogue lists. A type gets its filter and its category page once one product of it is published. */
+export const tableType = z.enum(['pool', 'snooker']);
 
+/** Whether the table takes a coin mechanism: fitted as standard, available as an option, or not available. */
+export const coinMechanism = z.enum(['serie', 'option', 'non']);
+
+/**
+ * The fields the comparison table shows, all optional. A value the company has not given stays empty and the site
+ * shows "À confirmer": never fill one in from memory or from another site.
+ */
+const compare = z.object({
+  playingSurface: z.string(),
+  outerSize: z.string(),
+  slate: z.string(),
+  cushions: z.string(),
+  cloth: z.string(),
+  ballReturn: z.string(),
+  weight: z.string(),
+}).partial();
+
+/** One professional table. The catalogue groups products by type, size and brand: "Pool 7 pieds Rasson". */
 const products = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/products' }),
   schema: z.object({
+    /** The model name without the brand: "Apollo". */
     name: z.string(),
-    range: reference('ranges'),
-    summary: z.string(),
-    /** The one figure that sums the model up, shown large on its page. */
-    keyFigure: spec.optional(),
+    brand: reference('brands'),
+    type: tableType,
+    /** Nominal size in feet: 7 for a 7-foot pool table. */
+    sizeFeet: z.number().int().positive(),
+    /** One or two sentences, only once the company has supplied them. */
+    summary: z.string().optional(),
     /** At most three, shown on the card. */
-    keySpecs: z.array(spec).max(3),
+    keySpecs: z.array(spec).max(3).default([]),
+    compare: compare.default({}),
+    coinMechanism: coinMechanism.optional(),
+    /** The full datasheet on the product page, grouped. */
     specSections: z.array(z.object({ title: z.string(), rows: z.array(spec).min(1) })).default([]),
     images: z.array(image).default([]),
     datasheet: z.object({ href: z.string(), meta: z.string() }).optional(),
+    /** The line next to the quote button. Defaults to "Sur devis, selon la finition et la quantité". */
+    quoteNote: z.string().optional(),
     order: z.number().int().default(0),
     sample: z.boolean().default(false),
   }),
@@ -79,16 +96,25 @@ const solutions = defineCollection({
   }),
 });
 
-/** Brands the company distributes. */
+/**
+ * Brands the company distributes, shown in the home page's "Marques" section and on /marques.
+ * logo: an SVG in src/assets/brands/, written "brands/rasson.svg" (one colour is enough: the site redraws it in
+ * ivory). Until the file exists, leave logo out and set logoNote to "logo à fournir": the site shows the brand name
+ * as a wordmark instead.
+ */
 const brands = defineCollection({
   loader: file('src/content/brands.json'),
   schema: z.object({
     name: z.string(),
     country: z.string().optional(),
-    categories: z.array(z.string()).min(1),
-    description: z.string(),
+    categories: z.array(z.string()).default([]),
+    description: z.string().optional(),
     website: z.url().optional(),
-    logo: image.optional(),
+    logo: z.object({
+      src: z.string().regex(/^brands\/[\w-]+\.svg$/, 'Un fichier SVG dans src/assets/brands/'),
+      alt: z.string(),
+    }).optional(),
+    logoNote: z.literal('logo à fournir').optional(),
     order: z.number().int().default(0),
     sample: z.boolean().default(false),
   }),
@@ -107,4 +133,4 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { ranges, products, references, solutions, brands, faq };
+export const collections = { products, references, solutions, brands, faq };

@@ -22,7 +22,7 @@
     "group": "Projet et devis",
     "order": 3,
     "question": "Quelle surface faut-il pour une table ?",
-    "answer": "Comptez la surface de jeu, plus une longueur de queue (environ 1,47 m) tout autour. Pour une table 9 pieds, cela fait environ 5,48 × 4,21 m.",
+    "answer": "Comptez la surface de jeu, plus une longueur de queue (environ 1,47 m) tout autour. Pour une table de pool 7 pieds, cela fait environ 4,92 × 3,93 m.",
     "link": {
       "label": "Calculer pour votre format",
       "href": "/solutions#surface"

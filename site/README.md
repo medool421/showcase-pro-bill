@@ -29,17 +29,27 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 | `src/components/` | The design-system components as Astro components (same markup and classes), and `QuoteForm.tsx`. |
 | `brand/` | The company's logo and favicon as supplied: `logo-dark.svg` (white lettering, dark theme), `logo-light.svg` (black lettering, light theme), `favicon.svg`. They are several MB each, so the site serves small PNGs made from them (`public/logo-dark.png`, `logo-light.png`, `favicon-64.png`, `apple-touch-icon.png`): after replacing one, run `npm run build:logo`. |
 | `src/data/company.json` | Phone, WhatsApp, e-mail, address, hours. Empty fields are not shown anywhere: fill them once the company confirms them. |
-| `src/content/` | Ranges, products, references, client types (Solutions), brands and FAQ as JSON. The shapes in `src/content.config.ts` match the Sanity schema planned next, so the pages will not change when the content moves to the CMS. |
+| `src/content/` | Products, brands, references, client types (Solutions) and FAQ as JSON. The shapes in `src/content.config.ts` match the Sanity schema, so the pages will not change when the content moves to the CMS. |
+| `cms/schemas/product.js` | The Sanity schema for a table, field for field the same as the `products` collection. Ready for when the CMS is set up. |
+| `src/lib/catalogue.ts` | Catalogue queries: groups (type, size, brand), the comparison rows, and when Réalisations appears. |
 | `src/lib/room.ts` | The room planner on Solutions: playing surface plus one cue length on every side, shared between neighbouring tables. |
 | `src/components/ToProvide.astro` | The "À fournir" marker: lists facts the company still has to supply on a page. Demo mode only. |
 
 ## Pages
 
-Home, Tables, product pages (`/tables/<model>`, `/equipements/<model>`), Solutions and one page per client type (`/solutions/hotels`…), Sur-mesure, Services, Réalisations (with a filter by client type), À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
+Home, Tables (the catalogue, with filters by type and brand and the 7-foot comparison), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Sur-mesure, Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
+
+## The catalogue
+
+- The site lists professional tables for salles de jeux only: pool 7 pieds (Rasson: Apollo, Apollo V2, Vanquish, Iron Man; Supreme: Winner, Match) and snooker.
+- Each product has a brand, a type (`pool` or `snooker`) and a size in feet; the catalogue groups them as "Pool 7 pieds Rasson".
+- A type gets its filter and its page (`/tables/snooker`) as soon as one product of it is published. Until then snooker shows one card, "Snooker professionnel, gamme complète sur demande", with the quote button.
+- Comparison fields (`compare`) and the coin mechanism are optional: an empty one shows "À confirmer" on the site. Never fill one in from memory or from another site.
+- Réalisations (home section and navigation) appear once two real installations with a photo exist (not samples).
 
 ## Content rules
 
-- Every model, measurement and reference in `src/content/` is an example (`"sample": true`). Replace them with the real catalogue and with references the clients have agreed to.
+- References in `src/content/references/` are examples (`"sample": true`). Replace them with references the clients have agreed to.
 - Real photographs only. Until a photo exists, the frame shows an empty slot that says what to shoot.
 - No prices: every model is "sur devis".
 - Never invent a fact (history, address, delivery area, warranty, brand). Leave it out and list it in a `ToProvide` marker; FAQ questions without a confirmed answer are `"pending": true`.
@@ -48,4 +58,4 @@ Home, Tables, product pages (`/tables/<model>`, `/equipements/<model>`), Solutio
 
 ## Product URLs
 
-Billiard tables live at `/tables/<model>`, equipment at `/equipements/<model>`. The file name in `src/content/products/` is the `<model>` part.
+Tables live at `/tables/<type>/<model>`, for example `/tables/pool/rasson-apollo`. The file name in `src/content/products/` is the `<model>` part.

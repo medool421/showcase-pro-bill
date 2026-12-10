@@ -4,12 +4,12 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
 type Key = 'societe' | 'type' | 'nom' | 'telephone' | 'email' | 'ville' | 'message';
-type Project = 'tables' | 'equipements' | 'amenagement';
+type Project = 'pool' | 'snooker';
 interface Values { societe: string; type: string; nom: string; telephone: string; email: string; ville: string; projets: Project[]; message: string; website: string }
 type Errors = Partial<Record<Key, string>>;
 
 const CLIENT_TYPES = [['hotel', 'Hôtel'], ['salle', 'Salle de jeux'], ['cafe', 'Café'], ['club', 'Club'], ['autre', 'Autre']] as const;
-const PROJECTS: [Project, string][] = [['tables', 'Tables de billard'], ['equipements', 'Équipements de salle de jeux'], ['amenagement', 'Aménagement complet']];
+const PROJECTS: [Project, string][] = [['pool', 'Pool 7 pieds'], ['snooker', 'Snooker']];
 const LABELS: Record<Key, string> = { societe: 'Société ou établissement', type: 'Type d’établissement', nom: 'Nom et prénom', telephone: 'Téléphone', email: 'E-mail', ville: 'Ville', message: 'Votre message' };
 const EMPTY: Values = { societe: '', type: '', nom: '', telephone: '', email: '', ville: '', projets: [], message: '', website: '' };
 
@@ -66,7 +66,7 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
   const sentRef = useRef<HTMLDivElement>(null);
   const H = (headingLevel === 1 ? 'h1' : 'h2') as 'h1' | 'h2';
 
-  // /devis?projet=amenagement&type=hotel ticks that project and picks that type. Only known values are read; nothing else from the URL.
+  // /devis?projet=snooker&type=salle ticks that table type and picks that client type. Only known values are read; nothing else from the URL.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const asked = params.getAll('projet').filter((p): p is Project => PROJECTS.some(([k]) => k === p));
@@ -192,7 +192,7 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
         {field('email', input('email', { type: 'email', autoComplete: 'email' }), { optional: true })}
         {field('ville', input('ville', { autoComplete: 'address-level2' }), { optional: true })}
         <fieldset className="ub-field ub-field--wide">
-          <legend className="ub-field__label">Votre projet<span className="ub-field__opt"> (facultatif)</span></legend>
+          <legend className="ub-field__label">Type de table<span className="ub-field__opt"> (facultatif)</span></legend>
           <div className="ub-chips__list">
             {PROJECTS.map(([val, label]) => {
               const on = v.projets.includes(val);

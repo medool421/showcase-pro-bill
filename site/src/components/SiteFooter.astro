@@ -1,16 +1,17 @@
 ---
 import { SITE_NAME, COMPANY, PHONE, QUOTE_HREF, telHref } from '../lib/site';
+import { showReferences } from '../lib/catalogue';
 const year = new Date().getFullYear();
+const withRefs = await showReferences();
 const columns = [
   { title: 'Catalogue', links: [
     { label: 'Tables de billard', href: '/tables' },
-    { label: 'Équipements de salle', href: '/tables#equipements' },
+    { label: 'Comparer les 7 pieds', href: '/tables#comparatif' },
     { label: 'Sur-mesure', href: '/sur-mesure' },
-    { label: 'Solutions', href: '/solutions' },
   ] },
   { title: 'L’entreprise', links: [
     { label: 'Services', href: '/services' },
-    { label: 'Réalisations', href: '/realisations' },
+    ...(withRefs ? [{ label: 'Réalisations', href: '/realisations' }] : []),
     { label: 'À propos', href: '/a-propos' },
     { label: 'Marques', href: '/marques' },
   ] },
@@ -26,7 +27,7 @@ const columns = [
     <div class="site-footer__top">
       <div class="site-footer__brand">
         <p class="site-footer__name">{SITE_NAME}</p>
-        <p>Tables de billard et équipements de salle de jeux pour les hôtels, les salles de jeux, les cafés et les clubs.</p>
+        <p>Tables de billard professionnelles pour les salles de jeux, et aussi pour les hôtels, les cafés et les clubs.</p>
         {PHONE && <p>Par téléphone : <a class="ub-link" href={telHref(PHONE)}>{PHONE}</a></p>}
         {COMPANY.email && <p>Par e-mail : <a class="ub-link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>}
         {COMPANY.address.length > 0 ? <p>{COMPANY.address.join(', ')}</p> : COMPANY.city && <p>{COMPANY.city}, Maroc</p>}

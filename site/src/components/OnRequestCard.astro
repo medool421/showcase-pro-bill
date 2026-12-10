@@ -1,0 +1,17 @@
+---
+// A table type the catalogue does not list model by model yet (snooker, until its models are in the CMS): the drawn
+// table, one line, and the quote button. It names no model, size or price.
+import Button from './Button.astro';
+import RangePlan from './RangePlan.astro';
+interface Props { title: string; text: string; href: string; variant?: 'pool' | 'snooker' | 'custom'; headingLevel?: 2 | 3 }
+const { title, text, href, variant = 'snooker', headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+---
+<article class="ub-card on-request-card">
+  <RangePlan variant={variant} />
+  <div class="ub-card__body">
+    <H class="ub-card__title">{title}</H>
+    <p class="ub-card__text">{text}</p>
+    <div class="on-request-card__action"><Button variant="primary" href={href}>Demander un devis</Button></div>
+  </div>
+</article>

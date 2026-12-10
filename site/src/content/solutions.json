@@ -4,7 +4,7 @@
     "name": "Hôtels",
     "clientType": "Hôtel",
     "formType": "hotel",
-    "order": 1,
+    "order": 2,
     "intro": "Une salle de jeux ou un coin billard pour les clients de l’hôtel : des tables qui tiennent leur place dans le décor, et qui restent justes après des années de jeu.",
     "needs": [
       {
@@ -20,7 +20,7 @@
         "text": "Des clients qui découvrent le jeu et d’autres qui jouent souvent : la table doit convenir aux deux."
       }
     ],
-    "typical": "Une ou deux tables 8 ou 9 pieds, un baby-foot, une table de tennis de table pour l’espace loisirs.",
+    "typical": "Une ou deux tables de pool 7 pieds, dans la finition qui va avec la salle.",
     "image": {
       "src": "photos/solutions/hotels.jpg",
       "alt": "Table de billard dans le salon d’un hôtel, près de la cheminée et du bar",
@@ -33,7 +33,7 @@
     "name": "Salles de jeux",
     "clientType": "Salle de jeux",
     "formType": "salle",
-    "order": 2,
+    "order": 1,
     "intro": "Plusieurs tables en service toute la journée : la régularité du jeu, la résistance et l’implantation comptent plus que tout.",
     "needs": [
       {
@@ -49,7 +49,7 @@
         "text": "Assez d’espace autour de chaque table pour jouer sans gêner la table voisine."
       }
     ],
-    "typical": "Des tables Club 9 pieds en série, du air hockey, des baby-foot et des bornes d’arcade.",
+    "typical": "Plusieurs tables de pool 7 pieds du même modèle, Rasson ou Supreme.",
     "image": {
       "src": "photos/solutions/salles-de-jeux.jpg",
       "alt": "Salle de jeux avec de nombreuses tables de pool éclairées",
@@ -67,7 +67,7 @@
     "needs": [
       {
         "title": "Le bon format",
-        "text": "Une table 7 ou 8 pieds quand la place manque, plutôt qu’une 9 pieds où l’on joue à l’étroit."
+        "text": "Une table de pool 7 pieds, avec assez de place autour pour jouer sans gêner la salle."
       },
       {
         "title": "La solidité",
@@ -78,7 +78,7 @@
         "text": "Un drap qui se brosse facilement et des billes faciles à remplacer."
       }
     ],
-    "typical": "Une table Club 8 pieds et un baby-foot.",
+    "typical": "Une table de pool 7 pieds.",
     "image": {
       "src": "photos/solutions/cafes.jpg",
       "alt": "Table de billard dans un café, des clients en pleine partie",
@@ -92,11 +92,11 @@
     "clientType": "Club",
     "formType": "club",
     "order": 4,
-    "intro": "Des joueurs exigeants et des tournois : les tables doivent respecter les cotes de compétition et rester justes dans le temps.",
+    "intro": "Des joueurs exigeants qui jouent souvent : les tables doivent rester justes dans le temps.",
     "needs": [
       {
-        "title": "Les cotes de compétition",
-        "text": "Surface de jeu, hauteur et ardoise aux dimensions des tournois."
+        "title": "Les caractéristiques",
+        "text": "Surface de jeu, ardoise et bandes, comparées modèle par modèle avant de choisir."
       },
       {
         "title": "Le réglage",
@@ -107,7 +107,7 @@
         "text": "Pool ou snooker, selon ce que joue le club."
       }
     ],
-    "typical": "Des tables Compétition 9 pieds ou des tables de snooker 12 pieds.",
+    "typical": "Des tables de pool 7 pieds, ou du snooker sur demande.",
     "image": {
       "src": "photos/solutions/clubs.jpg",
       "alt": "Salle de club, un joueur en pleine partie sous le tableau des scores",

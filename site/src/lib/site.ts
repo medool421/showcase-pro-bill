@@ -10,6 +10,12 @@ import company from '../data/company.json';
 export const COMPANY = company as {
   city: string; phone: string; whatsapp: string; email: string;
   address: string[]; hours: { days: string; time: string }[]; mapUrl: string;
+  /** The home hero photo. Without it the hero shows the table drawing. */
+  heroPhoto?: { src: string; srcPortrait?: string; alt: string; width: number; height: number };
+  /** Not shown anywhere until confirmed marks them true. */
+  yearsExperience?: number | null; deliveryArea?: string | null;
+  /** Facts the company has checked. Unconfirmed ones are marked in demo mode and left out of the live home page. */
+  confirmed?: { address?: boolean; hours?: boolean; whatsapp?: boolean; yearsExperience?: boolean; deliveryArea?: boolean };
 };
 export const PHONE = COMPANY.phone;
 
@@ -19,7 +25,6 @@ export interface NavItem { label: string; href: string }
 
 export const MAIN_NAV: NavItem[] = [
   { label: 'Tables', href: '/tables' },
-  { label: 'Solutions', href: '/solutions' },
   { label: 'Sur-mesure', href: '/sur-mesure' },
   { label: 'Services', href: '/services' },
   { label: 'Réalisations', href: '/realisations' },
@@ -37,7 +42,6 @@ export const QUOTE_HREF = '/devis';
 /** The main section a path belongs to, for aria-current. */
 export function currentSection(pathname: string): string | undefined {
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (path.startsWith('/equipements')) return '/tables';
   return [...MAIN_NAV, ...SUPPORT_NAV].find((it) => path === it.href || path.startsWith(it.href + '/'))?.href;
 }
 
@@ -57,7 +61,8 @@ export function whatsappHref(phone: string): string {
   return 'https://wa.me/' + (digits.startsWith('0') ? '212' + digits.slice(1) : digits);
 }
 
-export type QuoteProject = 'tables' | 'equipements' | 'amenagement';
+/** The table types the quote form offers to tick (its "projet" field). */
+export type QuoteProject = 'pool' | 'snooker';
 export type ClientTypeValue = 'hotel' | 'salle' | 'cafe' | 'club' | 'autre';
 
 /** Quote page with a project (and a client type) chosen in advance. */

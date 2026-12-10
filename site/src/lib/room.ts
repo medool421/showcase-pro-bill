@@ -1,11 +1,9 @@
 // Room planner geometry, shared by the server render and the browser script.
-// Rule used: the playing surface plus one cue length on every side, so a player can draw the cue back from any
+// Formats: the sizes the catalogue sells (pool 7 pieds) and snooker. Rule used: the playing surface plus one cue length on every side, so a player can draw the cue back from any
 // cushion. Between two tables the space is shared (one cue length between them). All lengths in centimetres.
 
 export const FORMATS = {
   '7': { label: '7 pieds', l: 198, w: 99 },
-  '8': { label: '8 pieds', l: 224, w: 112 },
-  '9': { label: '9 pieds', l: 254, w: 127 },
   snooker: { label: 'Snooker 12 pieds', l: 357, w: 178 },
 } as const;
 export const CUES = {
@@ -27,10 +25,10 @@ export interface Plan {
   tables: (Rect & { horizontal: boolean })[];
 }
 
-export const DEFAULT_PLAN: PlanInput = { format: '9', count: 1, cue: 'standard' };
+export const DEFAULT_PLAN: PlanInput = { format: '7', count: 1, cue: 'standard' };
 
 export function computePlan(input: PlanInput): Plan {
-  const f = FORMATS[input.format] ?? FORMATS['9'];
+  const f = FORMATS[input.format] ?? FORMATS['7'];
   const c = (CUES[input.cue] ?? CUES.standard).len;
   const n = Math.min(Math.max(Math.round(input.count) || 1, 1), MAX_TABLES);
   // Tables stand side by side, long sides parallel: up to three in a row, then a second row.

@@ -1,5 +1,5 @@
 {
-  "_note": "Company details shown on Contact, in the footer and in the mobile menu. Leave a field empty until the company confirms it: empty fields are not shown. Later this moves to the CMS as site settings.",
+  "_note": "Company details shown on Contact, in the footer, in the mobile menu and next to the home quote form. Leave a field empty until the company confirms it: empty fields are not shown. heroPhoto is the home page photo (a photos/... path under src/assets); srcPortrait is its 4:5 crop for phones; leave heroPhoto out to show the table drawing instead. confirmed lists the facts the company has checked: until one is true, the home page marks it À confirmer in demo mode and leaves it out of the live site. yearsExperience (a number) and deliveryArea (a sentence) are not shown anywhere until confirmed marks them true. The brands the company distributes are in src/content/brands.json. Later this moves to the CMS as site settings.",
   "city": "Casablanca",
   "phone": "+212 658 707 978",
   "whatsapp": "+212 658 707 978",
@@ -9,5 +9,9 @@
     { "days": "Du lundi au vendredi", "time": "9 h – 18 h" },
     { "days": "Samedi", "time": "9 h – 16 h" }
   ],
-  "mapUrl": "https://www.google.com/maps?cid=13151694714317114051"
+  "mapUrl": "https://www.google.com/maps?cid=13151694714317114051",
+  "heroPhoto": { "src": "photos/accueil/hero-16x9.jpg", "srcPortrait": "photos/accueil/hero-4x5.jpg", "alt": "Salon de club avec bar, une partie en cours sur une table Rasson", "width": 2200, "height": 1238 },
+  "yearsExperience": null,
+  "deliveryArea": null,
+  "confirmed": { "address": false, "hours": false, "whatsapp": false, "yearsExperience": false, "deliveryArea": false }
 }

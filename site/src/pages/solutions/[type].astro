@@ -20,17 +20,17 @@ const references = published(await getCollection('references'))
   .sort((a, b) => a.data.order - b.data.order);
 const others = all.filter((o) => o.id !== solution.id);
 ---
-<Base title={`Solutions pour les ${s.name.toLowerCase()}`} description={`${s.intro} Aménagement complet, sur devis.`}>
+<Base title={`Tables de billard pour les ${s.name.toLowerCase()}`} description={`${s.intro} Prix sur devis.`}>
   <div class="container product">
     <nav class="crumbs" aria-label="Fil d’Ariane">
       <ol>
         <li><a href="/">Accueil</a></li>
-        <li><a href="/solutions">Solutions</a></li>
+        <li><a href="/solutions">Par établissement</a></li>
         <li aria-current="page">{s.name}</li>
       </ol>
     </nav>
     <div class="product__head">
-      <p class="ub-tag">Aménagement complet</p>
+      <p class="ub-tag">Tables de billard</p>
       <h1 class="display">{s.name}</h1>
       <p class="lead">{s.intro}</p>
     </div>
@@ -46,7 +46,7 @@ const others = all.filter((o) => o.id !== solution.id);
           <dt>Configuration courante</dt>
           <dd>{s.typical}</dd>
         </dl>
-        <p class="planner-link"><a class="ub-link" href="/solutions#surface">Calculer la surface à prévoir</a></p>
+        <p class="planner-link"><a class="ub-link" href="/tables">Voir le catalogue</a> <a class="ub-link" href="/solutions#surface">Calculer la surface à prévoir</a></p>
       </div>
     </div>
   </div>
@@ -70,8 +70,8 @@ const others = all.filter((o) => o.id !== solution.id);
   <section class="section section--alt" id="devis">
     <div class="container">
       <div class="quote-layout">
-        <QuoteForm client:visible clientType={s.formType} projects={['amenagement']}
-          intro="Décrivez votre établissement en quatre champs : un conseiller vous rappelle pour préparer l’implantation."
+        <QuoteForm client:visible clientType={s.formType}
+          intro="Décrivez votre établissement en quatre champs : un conseiller vous rappelle pour choisir les tables avec vous."
           endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
         <nav class="quote-aside" aria-labelledby="autres-title">
           <h2 id="autres-title" class="heading">Autres établissements</h2>

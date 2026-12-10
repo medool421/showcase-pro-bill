@@ -6,9 +6,8 @@ import ToProvide from '../components/ToProvide.astro';
 import { COMPANY, SITE_NAME, quoteHref } from '../lib/site';
 
 const offer = [
-  { title: 'Tables de billard', text: 'Trois gammes : Club & Pool, Compétition & Snooker, Sur-mesure professionnel.', href: '/tables', link: 'Voir les tables' },
-  { title: 'Équipements de salle de jeux', text: 'Baby-foot, air hockey, tennis de table, shuffleboard, bornes d’arcade.', href: '/tables#equipements', link: 'Voir les équipements' },
-  { title: 'Aménagement complet', text: 'Le choix, l’implantation et l’installation de tout ce que la salle accueille.', href: '/solutions', link: 'Voir les solutions' },
+  { title: 'Tables de billard', text: 'Pool 7 pieds Rasson et Supreme, snooker sur demande.', href: '/tables', link: 'Voir le catalogue' },
+  { title: 'Sur-mesure', text: 'Une table dessinée à partir des plans de votre salle.', href: '/sur-mesure', link: 'Le sur-mesure' },
 ];
 const principles = [
   { title: 'Pour les professionnels', text: 'Nos conseils s’adressent aux établissements : hôtels, salles de jeux, cafés et clubs, avec leurs contraintes d’usage et de place.' },
@@ -16,12 +15,12 @@ const principles = [
   { title: 'Des preuves', text: 'Les réalisations présentées sont de vraies salles, publiées avec l’accord de leurs exploitants. Les photos sont prises sur place.' },
 ];
 ---
-<Base title="À propos" description={`${SITE_NAME} fournit des tables de billard et des équipements de salle de jeux aux hôtels, salles de jeux, cafés et clubs, depuis ${COMPANY.city}.`}>
+<Base title="À propos" description={`${SITE_NAME} fournit des tables de billard professionnelles aux salles de jeux, ainsi qu’aux hôtels, cafés et clubs, depuis ${COMPANY.city}.`}>
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
         <h1 class="display">À propos</h1>
-        <p class="lead">{SITE_NAME} fournit des tables de billard et des équipements de salle de jeux aux hôtels, aux salles de jeux, aux cafés et aux clubs, depuis {COMPANY.city}.</p>
+        <p class="lead">{SITE_NAME} fournit des tables de billard professionnelles aux salles de jeux, ainsi qu’aux hôtels, aux cafés et aux clubs, depuis {COMPANY.city}.</p>
       </div>
     </div>
   </div>

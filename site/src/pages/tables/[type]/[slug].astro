@@ -1,0 +1,93 @@
+---
+// A product page: /tables/<type>/<model>. Every comparison field is listed; one the company has not given yet reads
+// "À confirmer". The quote form below carries the model's full name.
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import Button from '../../../components/Button.astro';
+import PhotoFrame from '../../../components/PhotoFrame.astro';
+import SpecTable from '../../../components/SpecTable.astro';
+import Tag from '../../../components/Tag.astro';
+import QuoteForm from '../../../components/QuoteForm.tsx';
+import {
+  getCatalogue, fullName, feet, typeHref, COMPARE_ROWS, COIN_LABELS, TO_CONFIRM, DEFAULT_QUOTE_NOTE, TYPE_LABELS,
+  type Brand, type Product,
+} from '../../../lib/catalogue';
+import { DEMO, PHONE, QUOTE_ENDPOINT } from '../../../lib/site';
+
+export const getStaticPaths = (async () => {
+  const { products, brandOf } = await getCatalogue();
+  return products.map((product) => ({
+    params: { type: product.data.type, slug: product.id },
+    props: { product, brand: brandOf(product) },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props { product: Product; brand: Brand }
+const { product, brand } = Astro.props;
+const p = product.data;
+const name = fullName(product, brand);
+const kind = `${TYPE_LABELS[p.type]} ${feet(p.sizeFeet)}`;
+const facts = [
+  ...p.keySpecs.map((s) => ({ label: s.label, value: s.value })),
+  ...COMPARE_ROWS.filter((r) => !p.keySpecs.some((s) => s.label === r.label)).map((r) => ({ label: r.label, value: p.compare[r.key] })),
+  { label: 'Monnayeur', value: p.coinMechanism ? COIN_LABELS[p.coinMechanism] : undefined },
+];
+---
+<Base title={name} description={`${name}, table de ${kind.toLowerCase()} pour salles de jeux.${p.summary ? ' ' + p.summary : ''} Prix sur devis.`}>
+  <article>
+    <div class="container product">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li><a href="/tables">Tables</a></li>
+          <li><a href={typeHref(p.type)}>{TYPE_LABELS[p.type]}</a></li>
+          <li aria-current="page">{name}</li>
+        </ol>
+      </nav>
+      <div class="product__head">
+        <Tag tone="baize">{kind}</Tag>
+        <h1 class="display">{name}</h1>
+        {p.summary && <p class="lead">{p.summary}</p>}
+      </div>
+      <div class="product__body">
+        <PhotoFrame image={p.images[0]} alt={name} ratio="4/3" priority sizes="(min-width: 900px) 58vw, 100vw"
+          hint="La table montée, vue de trois quarts, en lumière de salle." />
+        <div class="product__aside">
+          <dl class="ub-specs">
+            {facts.map((f) => (
+              <div class="ub-specs__row"><dt>{f.label}</dt>{f.value ? <dd>{f.value}</dd> : <dd class="spec-tbc">{TO_CONFIRM}</dd>}</div>
+            ))}
+          </dl>
+          <p class="ub-card__price">{p.quoteNote ?? DEFAULT_QUOTE_NOTE}</p>
+          <div class="product__actions">
+            <Button variant="primary" href="#devis">Demander un devis</Button>
+            {p.datasheet
+              ? <Button variant="ghost" href={p.datasheet.href} icon="download">Fiche technique</Button>
+              : p.specSections.length > 0 && <Button variant="ghost" href="#fiche">Fiche technique</Button>}
+            {p.type === 'pool' && p.sizeFeet === 7 && <Button variant="ghost" href="/tables#comparatif" icon="arrow">Comparer les modèles</Button>}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {p.specSections.length > 0 && (
+      <section class="section section--jour" data-theme="light" id="fiche">
+        <div class="container">
+          <div class="spec-wrap">
+            <SpecTable model={name} sections={p.specSections} download={p.datasheet} />
+          </div>
+        </div>
+      </section>
+    )}
+  </article>
+
+  <section class="section section--alt" id="devis">
+    <div class="container">
+      <div class="quote-layout">
+        <QuoteForm client:visible model={name} projects={[p.type]}
+          intro="Indiquez combien il vous en faut et pour quelle salle : un conseiller vous rappelle avec un devis."
+          endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
+      </div>
+    </div>
+  </section>
+</Base>

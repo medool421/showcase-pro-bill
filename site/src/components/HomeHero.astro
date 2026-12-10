@@ -1,0 +1,81 @@
+---
+// The home page's first screen, always in Salle (dark) whatever the theme. Behind everything, the hero photo
+// (company.json heroPhoto: the 16:9 crop from 600px, the 4:5 crop below) under a dark overlay on the text side; without
+// a photo, a 9-foot table seen from above under its lamp. Below 900px the words sit over the top of the picture (the
+// ceiling) and the table shows beneath them; from 900px the picture fills the hero and the words sit on the start side.
+// No JavaScript. The only motion is the lamp coming on once, and it is off under reduced motion.
+import Button from './Button.astro';
+import { COMPANY, QUOTE_HREF } from '../lib/site';
+import { Image, getImage } from 'astro:assets';
+import { localImage, widthsFor } from '../lib/photos';
+
+// The photo: Astro's <Image> renders the phone crop, and a <source> swaps in the 16:9 crop from 600px.
+// A photo that is not a local file (later, from the CMS) is shown as a plain <img>.
+const hp = COMPANY.heroPhoto;
+const wide = localImage(hp?.src);
+const tall = localImage(hp?.srcPortrait) ?? wide;
+const wideSet = wide && tall !== wide ? await getImage({ src: wide, widths: widthsFor(wide), format: 'webp', quality: 80 }) : undefined;
+const photo = Boolean(hp);
+
+// Salles de jeux are the audience; hotels, cafés and clubs come second, as chips to their own pages.
+const entries = [
+  { label: 'Hôtels', href: '/solutions/hotels' },
+  { label: 'Cafés & lounges', href: '/solutions/cafes' },
+  { label: 'Clubs', href: '/solutions/clubs' },
+];
+
+// The table, long side vertical. Bed 432 × 912 inside a walnut rail; sights at the real pitch (an eighth of the
+// length, a quarter of the width); the head string on the second sight.
+const W = 520, H = 1000, R = 44;
+const pockets = [[R, R], [W - R, R], [R - 4, H / 2], [W - R + 4, H / 2], [R, H - R], [W - R, H - R]];
+const pitch = (H - 2 * R) / 8;
+const sights: number[][] = [];
+[1, 2, 3, 5, 6, 7].forEach((k) => sights.push([R / 2, R + k * pitch], [W - R / 2, R + k * pitch]));
+[1, 2, 3].forEach((k) => sights.push([R + (k * (W - 2 * R)) / 4, R / 2], [R + (k * (W - 2 * R)) / 4, H - R / 2]));
+const headString = R + 2 * pitch;
+---
+<section class:list={['home-hero', photo ? 'home-hero--photo' : 'home-hero--art']} data-theme="dark" aria-labelledby="hero-title">
+  <div class="home-hero__media">
+    {hp && tall ? (
+      <picture>
+        {wideSet && wide && <source media="(min-width: 600px)" srcset={wideSet.srcSet.attribute} sizes="100vw" width={wide.width} height={wide.height} />}
+        <Image class="home-hero__photo" src={tall} alt={hp.alt} widths={widthsFor(tall)} sizes="100vw" format="webp" quality={80}
+          loading="eager" decoding="async" fetchpriority="high" />
+      </picture>
+    ) : hp ? (
+      <img class="home-hero__photo" src={hp.src} alt={hp.alt} width={hp.width} height={hp.height} loading="eager" decoding="async" fetchpriority="high" />
+    ) : (
+      <svg class="home-hero__table" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+        <rect class="t-rail" width={W} height={H} rx="30" />
+        {[10, 17, 29, 35].map((x) => <path class="t-grain" d={`M${x} 70V${H - 70}`} />)}
+        {[10, 17, 29, 35].map((x) => <path class="t-grain" d={`M${W - x} 70V${H - 70}`} />)}
+        <rect class="t-cloth" x={R} y={R} width={W - 2 * R} height={H - 2 * R} />
+        <rect class="t-cushion" x={R + 5} y={R + 5} width={W - 2 * R - 10} height={H - 2 * R - 10} />
+        <path class="t-string" d={`M${R} ${headString}H${W - R}`} />
+        <circle class="t-spot" cx={W / 2} cy={H - R - 2 * pitch} r="3" />
+        {pockets.map(([cx, cy]) => <circle class="t-pocket" cx={cx} cy={cy} r="21" />)}
+        {sights.map(([x, y]) => <path class="t-sight" d={`M${x} ${y - 6}l6 6-6 6-6-6z`} />)}
+        <circle class="t-ball t-ball--cue" cx="304" cy="226" r="13" />
+        <circle class="t-ball t-ball--eight" cx="178" cy="472" r="13" />
+        <circle class="t-ball__mark" cx="178" cy="472" r="5.5" />
+      </svg>
+    )}
+    <span class="home-hero__light" aria-hidden="true"></span>
+    <span class="home-hero__shade" aria-hidden="true"></span>
+  </div>
+
+  <div class="container home-hero__text">
+    <h1 id="hero-title" class="display">Tables de billard pour salles de jeux</h1>
+    <p class="lead home-hero__sub">Pool 7 pieds Rasson et Supreme, snooker sur demande : des tables faites pour jouer toute la journée.</p>
+    <div class="home-hero__actions">
+      <Button variant="primary" size="lg" href={QUOTE_HREF}>Demander un devis</Button>
+      <Button variant="ghost" href="/tables" icon="arrow">Voir le catalogue</Button>
+    </div>
+  </div>
+
+  <nav class="container home-hero__entries" aria-labelledby="hero-also">
+    <p id="hero-also" class="home-hero__also">Aussi pour</p>
+    <ul>{entries.map((e) => <li><a class="home-hero__chip" href={e.href}>{e.label}</a></li>)}</ul>
+  </nav>
+
+</section>

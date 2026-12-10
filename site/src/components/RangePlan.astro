@@ -1,0 +1,60 @@
+---
+// A range shown as its table seen from above, lit by its lamp: the deliberate state of a range card until every range
+// in the row has a photograph. Same materials as the home hero's table (walnut, baize, brass sights), always in Salle.
+// pool: 6 pockets, head string, rack and cue ball. snooker: baulk line, the D, the spots, reds. custom: dimension lines.
+interface Props { variant: 'pool' | 'snooker' | 'custom'; ratio?: string }
+const { variant, ratio = '4/3' } = Astro.props;
+
+const W = 400, H = 220, R = variant === 'snooker' ? 18 : 22;
+const bedW = W - 2 * R, bedH = H - 2 * R;
+const pr = variant === 'snooker' ? 8 : 11;
+const pockets = [[R, R], [W / 2, R - 3], [W - R, R], [R, H - R], [W / 2, H - R + 3], [W - R, H - R]];
+const sights: number[][] = [];
+[1, 2, 3, 5, 6, 7].forEach((k) => sights.push([R + (k * bedW) / 8, R / 2], [R + (k * bedW) / 8, H - R / 2]));
+[1, 2, 3].forEach((k) => sights.push([R / 2, R + (k * bedH) / 4], [W - R / 2, R + (k * bedH) / 4]));
+const mid = H / 2;
+
+// Pool: the rack on the foot spot, the cue ball behind the head string.
+const foot = R + (bedW * 3) / 4, head = R + bedW / 4;
+const rack: number[][] = [];
+for (let row = 0; row < 5; row++) for (let i = 0; i <= row; i++) rack.push([foot + row * 8.6, mid + (i - row / 2) * 10]);
+
+// Snooker: baulk line at a fifth of the length, the D, the colour spots, the reds behind the pink.
+const baulk = R + bedW * 0.2, dR = bedH * 0.16;
+const reds: number[][] = [];
+for (let row = 0; row < 5; row++) for (let i = 0; i <= row; i++) reds.push([R + bedW * 0.78 + row * 7.6, mid + (i - row / 2) * 8.6]);
+const spots = [[baulk, mid - dR], [baulk, mid], [baulk, mid + dR], [W / 2, mid], [R + bedW * 0.75 - 6, mid], [R + bedW * 0.91, mid]];
+---
+<div class="range-plan" data-theme="dark" style={`aspect-ratio: ${ratio.replace('/', ' / ')}`}>
+  <svg viewBox={`-20 -20 ${W + 40} ${H + 40}`} aria-hidden="true" focusable="false">
+    <rect class="t-rail" width={W} height={H} rx={variant === 'custom' ? 26 : 12} />
+    <rect class="t-cloth" x={R} y={R} width={bedW} height={bedH} rx={variant === 'custom' ? 6 : 0} />
+    <rect class="t-cushion" x={R + 3} y={R + 3} width={bedW - 6} height={bedH - 6} rx={variant === 'custom' ? 4 : 0} />
+    {variant !== 'custom' && pockets.map(([cx, cy]) => <circle class="t-pocket" cx={cx} cy={cy} r={pr} />)}
+    {sights.map(([x, y]) => <path class="t-sight" d={`M${x} ${y - 3}l3 3-3 3-3-3z`} />)}
+
+    {variant === 'pool' && (
+      <>
+        <path class="t-string" d={`M${head} ${R}V${H - R}`} />
+        {rack.map(([cx, cy]) => <circle class="t-ball--rack" cx={cx} cy={cy} r="4.3" />)}
+        <circle class="t-ball--cue" cx={head - 24} cy={mid + 14} r="4.6" />
+      </>
+    )}
+    {variant === 'snooker' && (
+      <>
+        <path class="t-string" d={`M${baulk} ${R}V${H - R}`} />
+        <path class="t-line" d={`M${baulk} ${mid - dR}A${dR} ${dR} 0 0 0 ${baulk} ${mid + dR}`} />
+        {spots.map(([cx, cy]) => <circle class="t-spot" cx={cx} cy={cy} r="2.4" />)}
+        {reds.map(([cx, cy]) => <circle class="t-ball--rack" cx={cx} cy={cy} r="3.8" />)}
+        <circle class="t-ball--cue" cx={baulk - 14} cy={mid - 10} r="4" />
+      </>
+    )}
+    {variant === 'custom' && (
+      <>
+        <path class="t-dim" d={`M0 -12H${W}M0 -16v8M${W} -16v8`} />
+        <path class="t-dim" d={`M${W + 12} 0V${H}M${W + 8} 0h8M${W + 8} ${H}h8`} />
+        <circle class="t-ball--cue" cx={W * 0.36} cy={mid + 6} r="4.6" />
+      </>
+    )}
+  </svg>
+</div>

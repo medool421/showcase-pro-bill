@@ -1,58 +1,81 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
-import PhotoFrame from '../components/PhotoFrame.astro';
+import HomeHero from '../components/HomeHero.astro';
 import ProductCard from '../components/ProductCard.astro';
+import RangePlan from '../components/RangePlan.astro';
+import OnRequestCard from '../components/OnRequestCard.astro';
 import ReferenceCard from '../components/ReferenceCard.astro';
 import QuoteForm from '../components/QuoteForm.tsx';
-import { DEMO, PHONE, QUOTE_ENDPOINT, QUOTE_HREF, published } from '../lib/site';
+import LogoCarousel from '../components/LogoCarousel.astro';
+import { getBrandMarks } from '../lib/brands';
+import { getCatalogue, getRealReferences, REFERENCES_THRESHOLD } from '../lib/catalogue';
+import { COMPANY, DEMO, PHONE, QUOTE_ENDPOINT, quoteHref } from '../lib/site';
 
-const ranges = (await getCollection('ranges')).sort((a, b) => a.data.order - b.data.order);
-const billard = ranges.filter((r) => r.data.kind === 'billard');
-const equipement = ranges.filter((r) => r.data.kind === 'equipement');
-const references = published(await getCollection('references')).sort((a, b) => a.data.order - b.data.order);
+const { products, groups, types } = await getCatalogue();
+const brandMarks = await getBrandMarks();
+
+// Opening hours sit next to the quote form. Until company.json confirms them they show marked "À confirmer" in demo
+// mode and are left out of the live site.
+const hoursConfirmed = Boolean(COMPANY.confirmed?.hours);
+const showHours = COMPANY.hours.length > 0 && (hoursConfirmed || DEMO);
+const pool7 = products.filter((p) => p.data.type === 'pool' && p.data.sizeFeet === 7);
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+
+// Réalisations: only real installations with a photo, and only once there are two.
+const references = await getRealReferences();
+const showReferences = references.length >= REFERENCES_THRESHOLD;
+
+// The page alternates dark and light: hero (dark), catalogue (light), then Réalisations (dark) when it shows, and the
+// quote section takes whichever keeps the rhythm.
+const quoteDark = !showReferences;
 ---
-<Base description="Tables de billard et équipements de salle de jeux pour les hôtels, les salles de jeux, les cafés et les clubs. Prix sur devis.">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="container hero__text">
-      <h1 id="hero-title" class="display">Tables de billard professionnelles</h1>
-      <div class="hero__aside">
-        <p class="lead">Pour les hôtels, les salles de jeux, les cafés et les clubs : des tables faites pour jouer tous les jours, et tout l’équipement de la salle autour.</p>
-        <div class="hero__actions">
-          <Button variant="primary" size="lg" href={QUOTE_HREF}>Demander un devis</Button>
-          <Button variant="ghost" href="/tables" icon="arrow">Voir les tables</Button>
-        </div>
-      </div>
-    </div>
-    <PhotoFrame class="hero__photo" ratio="16/9" priority
-      image={{ src: 'photos/accueil/hero.jpg', alt: 'Salon de club avec bar, une partie en cours sur une table Rasson', width: 2675, height: 1504 }} />
-  </section>
+<Base description="Tables de billard pour salles de jeux : pool 7 pieds Rasson et Supreme, snooker sur demande. Aussi pour les hôtels, les cafés et les clubs. Prix sur devis.">
+  <HomeHero />
 
-  <section class="section" aria-labelledby="gammes-title">
+  {brandMarks.length > 0 && (
+    <section class="section section--salle brands-strip" data-theme="dark" aria-labelledby="marques-title">
+      <div class="container">
+        <h2 id="marques-title" class="heading brands-strip__title">Marques que nous distribuons</h2>
+        <LogoCarousel brands={brandMarks} variant="grid" label="Marques distribuées" />
+      </div>
+    </section>
+  )}
+
+  <section class="section section--alt" aria-labelledby="catalogue-title">
     <div class="container">
       <div class="section__head">
-        <h2 id="gammes-title" class="title">Trois gammes de tables</h2>
-        <p class="lead">Du café à la salle de tournoi : choisissez la gamme, nous vous conseillons sur le format.</p>
+        <h2 id="catalogue-title" class="title">Le catalogue</h2>
+        <p class="lead">Des tables de pool 7 pieds Rasson et Supreme, et le snooker sur demande.</p>
       </div>
       <div class="grid grid--3">
-        {billard.map((r) => (
-          <ProductCard name={r.data.name} href={`/tables#${r.id}`} summary={r.data.intro} image={r.data.image}
-            priceNote={false} moreLabel="Voir la gamme" hint="Une table de la gamme, installée en salle." />
+        {groups.map((g) => (
+          <ProductCard name={g.label} href={`/tables#${g.id}`} summary={list(g.products.map((p) => p.data.name))}
+            priceNote={false} moreLabel="Voir les modèles">
+            <RangePlan slot="media" variant={g.type === 'snooker' ? 'snooker' : 'pool'} />
+          </ProductCard>
         ))}
+        {!types.includes('snooker') && (
+          <OnRequestCard title="Snooker professionnel" text="Gamme complète sur demande." href={quoteHref('snooker')} />
+        )}
       </div>
+      {pool7.length > 1 && (
+        <div class="section__foot">
+          <Button variant="ghost" href="/tables#comparatif" icon="arrow">Comparer les {pool7.length} modèles 7 pieds</Button>
+        </div>
+      )}
     </div>
   </section>
 
-  {references.length > 0 && (
-    <section class="section section--alt" aria-labelledby="realisations-title">
+  {showReferences && (
+    <section class="section section--salle" data-theme="dark" aria-labelledby="realisations-title">
       <div class="container">
         <div class="section__head">
           <h2 id="realisations-title" class="title">Réalisations</h2>
           <p class="lead">Des salles équipées, présentées avec l’accord de leurs exploitants.</p>
         </div>
         <div class="grid grid--2">
-          {references.map((r) => (
+          {references.slice(0, 4).map((r) => (
             <ReferenceCard venue={r.data.venue} clientType={r.data.clientType} city={r.data.city} year={r.data.year}
               installed={r.data.installed} image={r.data.images[0]} />
           ))}
@@ -62,29 +85,7 @@ const references = published(await getCollection('references')).sort((a, b) => a
     </section>
   )}
 
-  <section class="section" aria-labelledby="equipements-title">
-    <div class="container">
-      <div class="section__head">
-        <h2 id="equipements-title" class="title">Équipements de salle de jeux</h2>
-        <p class="lead">Pour compléter les tables, ou équiper une salle entière.</p>
-      </div>
-      <ul class="cat-list">
-        {equipement.map((r) => <li><a href={`/tables#${r.id}`}>{r.data.name}</a></li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section band--baize" aria-labelledby="amenagement-title">
-    <div class="container">
-      <div class="band__inner">
-        <h2 id="amenagement-title" class="title">Aménagement complet</h2>
-        <p class="lead">Tables, équipements et mise en place : un seul interlocuteur pour équiper toute la salle, du plan à l’ouverture.</p>
-        <Button variant="secondary" href="/solutions">Voir les solutions</Button>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--alt" id="devis">
+  <section class:list={['section', quoteDark ? 'section--salle' : 'section--alt']} data-theme={quoteDark ? 'dark' : undefined} id="devis">
     <div class="container">
       <div class="quote-layout">
         <QuoteForm client:visible endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
@@ -95,6 +96,15 @@ const references = published(await getCollection('references')).sort((a, b) => a
             <li>Nous vous proposons les modèles adaptés et un devis détaillé.</li>
             <li>Livraison et installation sur place, à la date convenue.</li>
           </ol>
+          {showHours && (
+            <div class="quote-hours">
+              <h3 class="quote-hours__title">Horaires</h3>
+              <ul class="quote-hours__list">
+                {COMPANY.hours.map((h) => <li><span>{h.days}</span> <span>{h.time}</span></li>)}
+              </ul>
+              {!hoursConfirmed && <p class="spec-tbc">À confirmer</p>}
+            </div>
+          )}
         </aside>
       </div>
     </div>

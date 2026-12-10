@@ -5,7 +5,11 @@ import Button from './Button.astro';
 import Icon from './Icon.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
 import { MAIN_NAV, SUPPORT_NAV, PHONE, QUOTE_HREF, currentSection, telHref } from '../lib/site';
+import { showReferences } from '../lib/catalogue';
 const current = currentSection(Astro.url.pathname);
+// Réalisations is listed only once two real installations are published.
+const withRefs = await showReferences();
+const mainNav = MAIN_NAV.filter((it) => it.href !== '/realisations' || withRefs);
 ---
 <header class="ub-header" data-site-header>
   <div class="ub-header__inner">
@@ -14,7 +18,7 @@ const current = currentSection(Astro.url.pathname);
       <img class="ub-logo__light" src="/logo-light.png" alt="" width="244" height="160" />
     </a>
     <nav class="ub-nav" aria-label="Navigation principale">
-      {MAIN_NAV.map((it) => <a href={it.href} class="ub-nav__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
+      {mainNav.map((it) => <a href={it.href} class="ub-nav__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
     </nav>
     <div class="ub-header__actions">
       <ThemeSwitch />
@@ -29,7 +33,7 @@ const current = currentSection(Astro.url.pathname);
   </div>
   <nav id="site-menu" class="ub-menu" aria-label="Menu" hidden>
     <div class="ub-menu__list">
-      {MAIN_NAV.map((it) => <a href={it.href} class="ub-menu__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
+      {mainNav.map((it) => <a href={it.href} class="ub-menu__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
     </div>
     <div class="ub-menu__foot">
       <div class="ub-menu__more">

@@ -1,78 +1,94 @@
 ---
+// The catalogue: every published table, grouped ("Pool 7 pieds Rasson"), with filters by type and brand, then the
+// 7-foot pool models side by side. The filters need no JavaScript: radio chips and :has() hide the other groups;
+// a browser without :has() simply shows everything.
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
-import ProductCard from '../../components/ProductCard.astro';
-import { getCatalogue, productHref } from '../../lib/catalogue';
-import { QUOTE_HREF } from '../../lib/site';
+import CatalogueGroup from '../../components/CatalogueGroup.astro';
+import CompareTable from '../../components/CompareTable.astro';
+import OnRequestCard from '../../components/OnRequestCard.astro';
+import { getCatalogue, TYPE_LABELS } from '../../lib/catalogue';
+import { QUOTE_HREF, quoteHref } from '../../lib/site';
 
-const { ranges, byRange } = await getCatalogue();
-const billard = ranges.filter((r) => r.data.kind === 'billard');
-const equipement = ranges.filter((r) => r.data.kind === 'equipement');
-const withProducts = equipement.filter((r) => byRange(r.id).length > 0);
-const onRequest = equipement.filter((r) => byRange(r.id).length === 0);
+const { products, brands, brandOf, groups, types } = await getCatalogue();
+const pool7 = products.filter((p) => p.data.type === 'pool' && p.data.sizeFeet === 7);
+// Snooker: until its models are in the CMS, one card that sends to the quote form. No model, size or price.
+const snookerOnRequest = !types.includes('snooker');
+
+const typeFilters = types.length > 1 ? types : [];
+const brandFilters = brands.length > 1 ? brands : [];
+const rule = (input: string, attr: string, value: string) =>
+  `.catalogue:has(#${input}:checked) [data-${attr}]:not([data-${attr}="${value}"]){display:none}`;
+const filterCss = [
+  ...typeFilters.map((t) => rule(`f-type-${t}`, 'type', t)),
+  ...brandFilters.map((b) => rule(`f-brand-${b.id}`, 'brand', b.id)),
+].join('');
 ---
-<Base title="Tables de billard" description="Tables de billard Club & Pool, Compétition & Snooker et sur-mesure, et équipements de salle de jeux. Prix sur devis.">
+<Base title="Tables de billard" description="Tables de pool 7 pieds Rasson et Supreme pour les salles de jeux, snooker sur demande. Comparatif des modèles. Prix sur devis.">
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
         <h1 class="display">Tables de billard</h1>
-        <p class="lead">Trois gammes pour les salles professionnelles, et les équipements qui les accompagnent. Chaque modèle se décline en plusieurs finitions : le devis précise la vôtre.</p>
+        <p class="lead">Des tables professionnelles pour les salles de jeux : pool 7 pieds Rasson et Supreme, snooker sur demande. Chaque modèle se décline en plusieurs finitions, le devis précise la vôtre.</p>
       </div>
-      <nav aria-label="Gammes">
-        <ul class="range-index">
-          {billard.map((r) => <li><a href={`#${r.id}`}>{r.data.name}</a></li>)}
-          <li class="range-index--muted"><a href="#equipements">Équipements</a></li>
-        </ul>
-      </nav>
     </div>
   </div>
 
-  <div class="container section section--after-head">
-    {billard.map((r) => {
-      const items = byRange(r.id);
-      return (
-        <section class="range-block" id={r.id} aria-labelledby={`${r.id}-title`}>
-          <div class="range-block__head">
-            <h2 id={`${r.id}-title`} class="title">{r.data.name}</h2>
-            <p class="lead">{r.data.intro}</p>
-          </div>
-          {items.length > 0 ? (
-            <div class="grid grid--3">
-              {items.map((p) => (
-                <ProductCard name={p.data.name} href={productHref(p, r)} summary={p.data.summary} specs={p.data.keySpecs} image={p.data.images[0]}
-                  hint="La table montée, vue de trois quarts." />
+  <div class="container section section--after-head catalogue">
+    {filterCss && <style is:inline set:html={filterCss}></style>}
+    {(typeFilters.length > 0 || brandFilters.length > 0) && (
+      <form class="filters" aria-label="Filtrer le catalogue" onsubmit="return false">
+        {typeFilters.length > 0 && (
+          <fieldset class="filters__group">
+            <legend class="filters__legend">Type</legend>
+            <div class="ub-chips__list">
+              <label class="ub-chip"><input class="ub-sr" type="radio" name="type" id="f-type-all" checked /><span class="ub-chip__face">Tous</span></label>
+              {typeFilters.map((t) => (
+                <label class="ub-chip"><input class="ub-sr" type="radio" name="type" id={`f-type-${t}`} /><span class="ub-chip__face">{TYPE_LABELS[t]}</span></label>
               ))}
             </div>
-          ) : (
-            <p class="empty-note">Les modèles de cette gamme arrivent sur le site. <a class="ub-link" href={`${QUOTE_HREF}?projet=tables`}>Demandez un devis</a> pour les connaître dès maintenant.</p>
-          )}
-        </section>
-      );
-    })}
-  </div>
+          </fieldset>
+        )}
+        {brandFilters.length > 0 && (
+          <fieldset class="filters__group">
+            <legend class="filters__legend">Marque</legend>
+            <div class="ub-chips__list">
+              <label class="ub-chip"><input class="ub-sr" type="radio" name="marque" id="f-brand-all" checked /><span class="ub-chip__face">Toutes</span></label>
+              {brandFilters.map((b) => (
+                <label class="ub-chip"><input class="ub-sr" type="radio" name="marque" id={`f-brand-${b.id}`} /><span class="ub-chip__face">{b.data.name}</span></label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+      </form>
+    )}
 
-  <section class="section section--alt" id="equipements" aria-labelledby="equipements-title">
-    <div class="container">
-      <div class="section__head">
-        <h2 id="equipements-title" class="title">Équipements de salle de jeux</h2>
-        <p class="lead">Pour compléter les tables, ou équiper une salle entière.</p>
-      </div>
-      {withProducts.length > 0 && (<div class="grid grid--3">
-        {withProducts.flatMap((r) => byRange(r.id).map((p, i) => (
-          <ProductCard id={i === 0 ? r.id : undefined} name={p.data.name} href={productHref(p, r)} range={r.data.name} tone="neutral"
-            summary={p.data.summary} specs={p.data.keySpecs} image={p.data.images[0]} hint="L’équipement en situation, dans une salle." />
-        )))}
-      </div>)}
-      {onRequest.length > 0 && (
-        <div class:list={['on-request', withProducts.length === 0 && 'on-request--first']}>
-          <h3 class="heading">{withProducts.length > 0 ? 'Aussi sur demande' : 'Sur demande'}</h3>
-          <ul class="cat-list">
-            {onRequest.map((r) => <li id={r.id}><a href={`${QUOTE_HREF}?projet=equipements`}>{r.data.name}</a></li>)}
-          </ul>
-        </div>
+    <div class="cat-groups">
+      {groups.map((g) => <CatalogueGroup group={g} />)}
+      {snookerOnRequest && (
+        <section class="cat-group" id="snooker" data-type="snooker" data-brand="" aria-labelledby="snooker-title">
+          <div class="cat-group__head">
+            <h2 id="snooker-title" class="title">Snooker</h2>
+          </div>
+          <div class="grid grid--3">
+            <OnRequestCard title="Snooker professionnel" text="Gamme complète sur demande." href={quoteHref('snooker')} />
+          </div>
+        </section>
       )}
     </div>
-  </section>
+  </div>
+
+  {pool7.length > 1 && (
+    <section class="section section--jour" data-theme="light" id="comparatif" aria-labelledby="comparatif-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 id="comparatif-title" class="title">Comparer les tables de pool 7 pieds</h2>
+          <p class="lead">Les {pool7.length} modèles côte à côte. Une valeur que nous n’avons pas encore confirmée reste marquée « À confirmer ».</p>
+        </div>
+        <CompareTable products={pool7} brandOf={brandOf} caption="Comparatif des tables de pool 7 pieds" />
+      </div>
+    </section>
+  )}
 
   <section class="section" aria-labelledby="mesure-title">
     <div class="container">

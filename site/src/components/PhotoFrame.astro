@@ -1,18 +1,25 @@
 ---
-// A photo in a fixed-ratio frame. Until one exists, the frame shows an empty slot that says what to shoot.
+// A photo in a fixed-ratio frame. Local photos ("photos/..." srcs) go through Astro's <Image> (WebP, srcset); any other
+// src stays a plain <img>. Until a photo exists, the frame shows an empty slot that says what to shoot.
+import { Image } from 'astro:assets';
 import TableDrawing from './TableDrawing.astro';
-import { resolvePhoto, type Photo } from '../lib/photos';
+import { localImage, widthsFor, type Photo } from '../lib/photos';
 export type { Photo };
 interface Props { image?: Photo; alt?: string; ratio?: string; hint?: string; caption?: string; priority?: boolean; sizes?: string; class?: string }
-const { alt, ratio = '4/3', hint, caption, priority = false, sizes, class: cls } = Astro.props;
-const image = await resolvePhoto(Astro.props.image, sizes);
+const { image, alt, ratio = '4/3', hint, caption, priority = false, sizes = '100vw', class: cls } = Astro.props;
+const meta = localImage(image?.src);
 const label = image?.alt ?? alt;
+const loading = priority ? 'eager' : 'lazy';
+const fetchpriority = priority ? 'high' : undefined;
 ---
 <figure class:list={['ub-photo', cls]}>
   <div class="ub-photo__frame" style={`aspect-ratio: ${ratio.replace('/', ' / ')}`}>
-    {image ? (
-      <img src={image.src} srcset={image.srcset} sizes={image.sizes} alt={image.alt} width={image.width} height={image.height}
-        loading={priority ? 'eager' : 'lazy'} decoding="async" fetchpriority={priority ? 'high' : undefined} />
+    {image && meta ? (
+      <Image src={meta} alt={image.alt} widths={widthsFor(meta)} sizes={sizes} format="webp" quality={80}
+        loading={loading} decoding="async" fetchpriority={fetchpriority} />
+    ) : image ? (
+      <img src={image.src} srcset={image.srcset} sizes={image.sizes ?? sizes} alt={image.alt} width={image.width} height={image.height}
+        loading={loading} decoding="async" fetchpriority={fetchpriority} />
     ) : (
       <div class="ub-photo__empty" role="img" aria-label={'Emplacement photo' + (label ? ' : ' + label : '')}>
         {['ss', 'se', 'es', 'ee'].map((m) => <i class={`ub-photo__mark ub-photo__mark--${m}`} />)}

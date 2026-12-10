@@ -1,19 +1,75 @@
-// Catalogue queries shared by the pages.
+// Catalogue queries shared by the pages. The catalogue is professional tables only, grouped by type, size and brand
+// ("Pool 7 pieds Rasson"). A type appears (its filter, its category page) only once a product of it is published.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { published } from './site';
 
-export type Range = CollectionEntry<'ranges'>;
 export type Product = CollectionEntry<'products'>;
+export type Brand = CollectionEntry<'brands'>;
+export type TableType = Product['data']['type'];
+export type CoinMechanism = NonNullable<Product['data']['coinMechanism']>;
+
+export const TYPE_LABELS: Record<TableType, string> = { pool: 'Pool', snooker: 'Snooker' };
+export const COIN_LABELS: Record<CoinMechanism, string> = { serie: 'De série', option: 'En option', non: 'Non disponible' };
+
+/** The comparison rows, in order. Each reads one optional field; an empty one shows "À confirmer". */
+export const COMPARE_ROWS: { key: keyof Product['data']['compare']; label: string }[] = [
+  { key: 'playingSurface', label: 'Surface de jeu' },
+  { key: 'outerSize', label: 'Encombrement' },
+  { key: 'slate', label: 'Ardoise' },
+  { key: 'cushions', label: 'Bandes' },
+  { key: 'cloth', label: 'Drap' },
+  { key: 'ballReturn', label: 'Retour des billes' },
+  { key: 'weight', label: 'Poids' },
+];
+
+/** What the site shows for a value the company has not given yet. */
+export const TO_CONFIRM = 'À confirmer';
+
+export const DEFAULT_QUOTE_NOTE = 'Sur devis, selon la finition et la quantité';
+
+export interface Group { id: string; type: TableType; sizeFeet: number; brand: Brand; label: string; products: Product[] }
+
+/** "7 pieds" */
+export const feet = (n: number) => `${n} pieds`;
 
 export async function getCatalogue() {
-  const ranges = (await getCollection('ranges')).sort((a, b) => a.data.order - b.data.order);
-  const products = published(await getCollection('products')).sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'fr'));
-  const byRange = (id: string) => products.filter((p) => p.data.range.id === id);
-  const rangeOf = (p: Product) => ranges.find((r) => r.id === p.data.range.id)!;
-  return { ranges, products, byRange, rangeOf };
+  const brands = (await getCollection('brands')).sort((a, b) => a.data.order - b.data.order);
+  const brandOf = (p: Product) => brands.find((b) => b.id === p.data.brand.id)!;
+  const products = published(await getCollection('products'))
+    .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'fr'));
+
+  const groups: Group[] = [];
+  for (const p of products) {
+    const brand = brandOf(p);
+    const id = `${p.data.type}-${p.data.sizeFeet}-${brand.id}`;
+    let g = groups.find((x) => x.id === id);
+    if (!g) {
+      const label = `${TYPE_LABELS[p.data.type]} ${feet(p.data.sizeFeet)} ${brand.data.name}`;
+      groups.push((g = { id, type: p.data.type, sizeFeet: p.data.sizeFeet, brand, label, products: [] }));
+    }
+    g.products.push(p);
+  }
+
+  const types = (Object.keys(TYPE_LABELS) as TableType[]).filter((t) => products.some((p) => p.data.type === t));
+  const usedBrands = brands.filter((b) => products.some((p) => p.data.brand.id === b.id));
+  return { products, brands: usedBrands, brandOf, groups, types };
 }
 
-/** /tables/… for billiard tables, /equipements/… for the rest. */
-export function productHref(p: Product, range: Range) {
-  return `/${range.data.kind === 'billard' ? 'tables' : 'equipements'}/${p.id}`;
+/** The full name a visitor knows the table by: "Rasson Apollo". */
+export const fullName = (p: Product, brand: Brand) => `${brand.data.name} ${p.data.name}`;
+
+export const typeHref = (type: TableType) => `/tables/${type}`;
+export const productHref = (p: Product) => `/tables/${p.data.type}/${p.id}`;
+
+/** Real installations only (never samples, even in demo mode), with a photo. */
+export async function getRealReferences() {
+  return (await getCollection('references'))
+    .filter((r) => !r.data.sample && r.data.images.length > 0)
+    .sort((a, b) => a.data.order - b.data.order);
+}
+
+/** Réalisations appear (home section, navigation) once two real installations exist. */
+export const REFERENCES_THRESHOLD = 2;
+export async function showReferences() {
+  return (await getRealReferences()).length >= REFERENCES_THRESHOLD;
 }

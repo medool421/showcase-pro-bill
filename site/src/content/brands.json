@@ -1,35 +1,22 @@
 [
   {
-    "id": "marque-a-exemple",
-    "name": "Marque A (exemple)",
-    "categories": [
-      "Tables de billard"
-    ],
-    "order": 1,
-    "sample": true,
-    "description": "Une ligne pour dire ce que la marque fabrique et pourquoi elle est distribuée ici : sa spécialité, son pays, le type de salles qu’elle équipe."
+    "id": "rasson",
+    "name": "Rasson",
+    "categories": ["Tables de pool"],
+    "logoNote": "logo à fournir",
+    "order": 1
   },
   {
-    "id": "marque-b-exemple",
-    "name": "Marque B (exemple)",
-    "categories": [
-      "Draps",
-      "Billes",
-      "Queues"
-    ],
-    "order": 2,
-    "sample": true,
-    "description": "Les accessoires et consommables : draps, billes, queues, avec ce qui les distingue."
+    "id": "supreme",
+    "name": "Supreme",
+    "categories": ["Tables de pool"],
+    "logoNote": "logo à fournir",
+    "order": 2
   },
   {
-    "id": "marque-c-exemple",
-    "name": "Marque C (exemple)",
-    "categories": [
-      "Baby-foot",
-      "Air hockey"
-    ],
-    "order": 3,
-    "sample": true,
-    "description": "Les équipements de salle de jeux distribués par la marque."
+    "id": "xingpai",
+    "name": "Xingpai",
+    "logoNote": "logo à fournir",
+    "order": 3
   }
 ]
