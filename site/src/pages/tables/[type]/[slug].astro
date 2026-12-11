@@ -28,9 +28,9 @@ const p = product.data;
 const name = fullName(product, brand);
 const kind = `${TYPE_LABELS[p.type]} ${feet(p.sizeFeet)}`;
 const facts = [
-  ...p.keySpecs.map((s) => ({ label: s.label, value: s.value })),
-  ...COMPARE_ROWS.filter((r) => !p.keySpecs.some((s) => s.label === r.label)).map((r) => ({ label: r.label, value: p.compare[r.key] })),
-  { label: 'Monnayeur', value: coinText(p) },
+  ...p.keySpecs.map((s) => ({ label: s.label, value: s.value, missing: undefined as string | undefined })),
+  ...COMPARE_ROWS.filter((r) => !p.keySpecs.some((s) => s.label === r.label)).map((r) => ({ label: r.label, value: p.compare[r.key], missing: r.missing })),
+  { label: 'Monnayeur', value: coinText(p), missing: undefined },
 ];
 ---
 <Base title={name} description={`${name}, table de ${kind.toLowerCase()} pour salles de jeux.${p.summary ? ' ' + p.summary : ''} Prix sur devis.`}>
@@ -56,7 +56,7 @@ const facts = [
         <div class="product__aside">
           <dl class="ub-specs">
             {facts.map((f) => (
-              <div class="ub-specs__row"><dt>{f.label}</dt>{f.value && f.label === 'Drap' ? <dd><a class="ub-link" href="/tapis">{f.value}</a></dd> : f.value ? <dd>{f.value}</dd> : <dd class="spec-tbc">{TO_CONFIRM}</dd>}</div>
+              <div class="ub-specs__row"><dt>{f.label}</dt>{f.value && f.label === 'Drap' ? <dd><a class="ub-link" href="/tapis">{f.value}</a></dd> : f.value ? <dd>{f.value}</dd> : f.missing ? <dd>{f.missing}</dd> : <dd class="spec-tbc">{TO_CONFIRM}</dd>}</div>
             ))}
           </dl>
           <p class="ub-card__price">{p.quoteNote ?? DEFAULT_QUOTE_NOTE}</p>

@@ -29,15 +29,16 @@ export function coinText(p: Product['data']): string | undefined {
   return p.coinKind && p.coinMechanism !== 'non' ? `${label}, ${COIN_KIND_LABELS[p.coinKind]}` : label;
 }
 
-/** The comparison rows, in order. Each reads one optional field; an empty one shows "À confirmer". */
-export const COMPARE_ROWS: { key: keyof Product['data']['compare']; label: string }[] = [
+/** The comparison rows, in order. Each reads one optional field; an empty one shows "À confirmer", or the row's own
+ * `missing` text for a value that is known not to be published anywhere (the weight: "-"). */
+export const COMPARE_ROWS: { key: keyof Product['data']['compare']; label: string; missing?: string }[] = [
   { key: 'playingSurface', label: 'Surface de jeu' },
   { key: 'outerSize', label: 'Encombrement' },
   { key: 'slate', label: 'Ardoise' },
   { key: 'cushions', label: 'Bandes' },
   { key: 'cloth', label: 'Drap' },
   { key: 'ballReturn', label: 'Retour des billes' },
-  { key: 'weight', label: 'Poids' },
+  { key: 'weight', label: 'Poids', missing: '-' },
 ];
 
 /** What the site shows for a value the company has not given yet. */

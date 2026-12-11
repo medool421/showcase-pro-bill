@@ -7,9 +7,11 @@ interface Props { products: Product[]; brandOf: (p: Product) => Brand; caption: 
 const { products, brandOf, caption, id } = Astro.props;
 
 const rows = [
-  ...COMPARE_ROWS.map((r) => ({ label: r.label, value: (p: Product) => p.data.compare[r.key] })),
-  { label: 'Monnayeur', value: (p: Product) => coinText(p.data) },
+  ...COMPARE_ROWS.map((r) => ({ label: r.label, missing: r.missing, value: (p: Product) => p.data.compare[r.key] })),
+  { label: 'Monnayeur', missing: undefined, value: (p: Product) => coinText(p.data) },
 ];
+// The datasheet row shows only once a model has a PDF.
+const anyDatasheet = products.some((p) => p.data.datasheet);
 ---
 <div class="compare" id={id}>
   <div class="compare__scroll" role="region" aria-label={caption} tabindex="0">
@@ -35,16 +37,16 @@ const rows = [
             <th scope="row">{r.label}</th>
             {products.map((p) => {
               const v = r.value(p);
-              return v ? <td>{v}</td> : <td class="compare__tbc">{TO_CONFIRM}</td>;
+              return v ? <td>{v}</td> : r.missing ? <td>{r.missing}</td> : <td class="compare__tbc">{TO_CONFIRM}</td>;
             })}
           </tr>
         ))}
-        <tr>
+        {anyDatasheet && <tr>
           <th scope="row">Fiche technique</th>
           {products.map((p) => (p.data.datasheet
             ? <td><a class="ub-link" href={p.data.datasheet.href} aria-label={`Fiche technique ${fullName(p, brandOf(p))}`}>Télécharger</a></td>
             : <td class="compare__tbc">{TO_CONFIRM}</td>))}
-        </tr>
+        </tr>}
       </tbody>
     </table>
   </div>
