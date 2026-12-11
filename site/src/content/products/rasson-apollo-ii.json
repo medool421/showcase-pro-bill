@@ -156,5 +156,13 @@
       ]
     }
   ],
+  "images": [
+    {
+      "src": "photos/tables/rasson-apollo-ii.jpg",
+      "alt": "Table de pool Rasson Apollo II noire, drap turquoise, vue de trois quarts",
+      "width": 1200,
+      "height": 675
+    }
+  ],
   "order": 1
 }
