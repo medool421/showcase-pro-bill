@@ -1,0 +1,19 @@
+{
+  "name": "S107",
+  "brand": "xingpai",
+  "type": "snooker",
+  "sizeFeet": 10,
+  "coinMechanism": "non",
+  "specSections": [
+    {
+      "title": "Référence",
+      "rows": [
+        {
+          "label": "Autre référence",
+          "value": "XW107-10S"
+        }
+      ]
+    }
+  ],
+  "order": 15
+}

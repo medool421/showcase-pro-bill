@@ -3,5 +3,98 @@
   "brand": "supreme",
   "type": "pool",
   "sizeFeet": 7,
+  "summary": "Référence britannique du pool anglais 7 pieds, agréée WEPF et IPA. Sa construction robuste et son ardoise de 19 mm conviennent aux bars comme aux particuliers.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "1,829 × 0,914 m"
+    },
+    {
+      "label": "Ardoise",
+      "value": "1 pièce, 19 mm"
+    },
+    {
+      "label": "Poids",
+      "value": "220 kg (217 à 230 kg)"
+    }
+  ],
+  "compare": {
+    "playingSurface": "1,829 × 0,914 m",
+    "outerSize": "2,113 × 1,197 × 0,835 m",
+    "slate": "1 pièce, 19 mm",
+    "cushions": "Caoutchouc pro, fixation 4 points",
+    "cloth": "100 % laine (Strachan 6811 ou Hainsworth)",
+    "ballReturn": "Interne, retour du même côté",
+    "weight": "220 kg (217 à 230 kg)"
+  },
+  "coinMechanism": "option",
+  "coinKind": "mecanique",
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "1,829 × 0,914 m"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "2,113 × 1,197 × 0,835 m"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise et bandes",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "1 pièce, 19 mm"
+        },
+        {
+          "label": "Bandes",
+          "value": "Caoutchouc pro, fixation 4 points"
+        }
+      ]
+    },
+    {
+      "title": "Drap",
+      "rows": [
+        {
+          "label": "Drap",
+          "value": "100 % laine (Strachan 6811 ou Hainsworth)"
+        },
+        {
+          "label": "Coloris",
+          "value": "Vert, bleu, rouge, bordeaux, noir, gris, violet"
+        }
+      ]
+    },
+    {
+      "title": "Jeu en salle",
+      "rows": [
+        {
+          "label": "Retour des billes",
+          "value": "Interne, retour du même côté"
+        },
+        {
+          "label": "Mode de jeu",
+          "value": "Jeu libre, ou monnayeur mécanique en option"
+        }
+      ]
+    },
+    {
+      "title": "Finitions",
+      "rows": [
+        {
+          "label": "Finition",
+          "value": "Noir perle, blanc, chêne, noyer, gris italien, aluminium, bois flotté"
+        },
+        {
+          "label": "Poids",
+          "value": "220 kg (217 à 230 kg)"
+        }
+      ]
+    }
+  ],
   "order": 5
 }

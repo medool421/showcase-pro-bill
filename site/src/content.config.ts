@@ -57,6 +57,8 @@ const products = defineCollection({
     coinMechanism: coinMechanism.optional(),
     /** How the coin mechanism takes payment, shown on the "Monnayeur" line instead of the label above: "Jeton ou argent". */
     coinModes: z.array(z.enum(['jeton', 'argent'])).min(1).optional(),
+    /** The kind of coin mechanism offered: "mécanique" is added to the line ("En option, mécanique"). */
+    coinKind: z.enum(['mecanique', 'electronique']).optional(),
     /** The full datasheet on the product page, grouped. */
     specSections: z.array(z.object({ title: z.string(), rows: z.array(spec).min(1) })).default([]),
     images: z.array(image).default([]),

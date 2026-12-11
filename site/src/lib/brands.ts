@@ -10,7 +10,7 @@ const urls = import.meta.glob<string>('/src/assets/brands/*.svg', { query: '?url
 export interface BrandMark {
   id: string;
   name: string;
-  /** The brand's own site when the CMS has one, else its entry on /marques. */
+  /** Its entry on /marques (the brand's own site is linked from there). */
   href: string;
   external: boolean;
   /** colour: drawn in its own colours rather than redrawn in the ink colour. */
@@ -38,8 +38,8 @@ export async function getBrandMarks(): Promise<BrandMark[]> {
     return {
       id: b.id,
       name: b.data.name,
-      href: b.data.website ?? `/marques#${b.id}`,
-      external: Boolean(b.data.website),
+      href: `/marques#${b.id}`,
+      external: false,
       logo: b.data.logo && file ? { src: file.url, alt: b.data.logo.alt, ratio: file.ratio, colour: b.data.logo.colour } : undefined,
     };
   });

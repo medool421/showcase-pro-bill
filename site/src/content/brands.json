@@ -4,9 +4,11 @@
     "name": "Rasson",
     "country": "Chine",
     "categories": [
-      "Tables de pool"
+      "Tables de pool",
+      "Tables de snooker"
     ],
     "description": "Rasson fabrique des tables de billard à Lushan, dans la province du Jiangxi, en Chine. L’entreprise a commencé en 1990 par la taille de l’ardoise de billard, puis a lancé sa propre marque en 2009. Ses tables sont aujourd’hui retenues par les grands circuits, dont la WPA, Matchroom et l’Ultimate Pool, pour des compétitions comme la Mosconi Cup et le World Pool Championship.",
+    "website": "https://www.rasson.cn",
     "logo": {
       "src": "brands/rasson.svg",
       "alt": "Rasson"
@@ -16,9 +18,11 @@
   {
     "id": "supreme",
     "name": "Supreme",
+    "country": "Royaume-Uni",
     "categories": [
       "Tables de pool"
     ],
+    "website": "https://heywoodpool.co.uk",
     "logo": {
       "src": "brands/supreme.svg",
       "alt": "Supreme Pool",
@@ -29,6 +33,11 @@
   {
     "id": "xingpai",
     "name": "Xingpai",
+    "country": "Chine",
+    "categories": [
+      "Tables de snooker"
+    ],
+    "website": "https://www.xingpaibilliards.com",
     "logo": {
       "src": "brands/xingpai.svg",
       "alt": "Xing Pai"

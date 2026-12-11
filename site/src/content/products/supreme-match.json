@@ -3,5 +3,98 @@
   "brand": "supreme",
   "type": "pool",
   "sizeFeet": 7,
+  "summary": "Le modèle haut de gamme de Supreme, avec pieds style aluminium et structure renforcée pour la stabilité. Agréée WEPF, pour les tournois et les salles exigeantes.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "1,829 × 0,914 m"
+    },
+    {
+      "label": "Ardoise",
+      "value": "1 pièce, 19 mm"
+    },
+    {
+      "label": "Poids",
+      "value": "244 kg sans monnayeur, 255 kg avec"
+    }
+  ],
+  "compare": {
+    "playingSurface": "1,829 × 0,914 m",
+    "outerSize": "2,113 × 1,197 × 0,835 m",
+    "slate": "1 pièce, 19 mm",
+    "cushions": "Caoutchouc compétition, fixation 4 points",
+    "cloth": "100 % laine (Strachan 6811, Strachan 861 ou Hainsworth)",
+    "ballReturn": "Interne, avec séparateur de bille blanche",
+    "weight": "244 kg sans monnayeur, 255 kg avec"
+  },
+  "coinMechanism": "option",
+  "coinKind": "mecanique",
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "1,829 × 0,914 m"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "2,113 × 1,197 × 0,835 m"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise et bandes",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "1 pièce, 19 mm"
+        },
+        {
+          "label": "Bandes",
+          "value": "Caoutchouc compétition, fixation 4 points"
+        }
+      ]
+    },
+    {
+      "title": "Drap",
+      "rows": [
+        {
+          "label": "Drap",
+          "value": "100 % laine (Strachan 6811, Strachan 861 ou Hainsworth)"
+        },
+        {
+          "label": "Coloris",
+          "value": "Vert, rouge, bleu, bordeaux, noir, gris, violet"
+        }
+      ]
+    },
+    {
+      "title": "Jeu en salle",
+      "rows": [
+        {
+          "label": "Retour des billes",
+          "value": "Interne, avec séparateur de bille blanche"
+        },
+        {
+          "label": "Mode de jeu",
+          "value": "Jeu libre, ou monnayeur mécanique en option"
+        }
+      ]
+    },
+    {
+      "title": "Finitions",
+      "rows": [
+        {
+          "label": "Finition",
+          "value": "Storm Grey, Metallic Brown (autres laminés sur demande)"
+        },
+        {
+          "label": "Poids",
+          "value": "244 kg sans monnayeur, 255 kg avec"
+        }
+      ]
+    }
+  ],
   "order": 6
 }

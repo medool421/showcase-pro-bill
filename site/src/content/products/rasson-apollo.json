@@ -4,6 +4,98 @@
   "type": "pool",
   "sizeFeet": 7,
   "discontinued": true,
-  "summary": "Ancien modèle, remplacé par l’Apollo II.",
+  "summary": "Table de pool anglais 7 pieds de compétition (Ultimate Pool), avec ardoise monobloc de 19 mm et châssis bois et acier. Modèle d’origine, remplacé par l’Apollo II.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "1,83 × 0,91 m"
+    },
+    {
+      "label": "Ardoise",
+      "value": "1 pièce, 19 mm"
+    },
+    {
+      "label": "Poids",
+      "value": "225 kg"
+    }
+  ],
+  "compare": {
+    "playingSurface": "1,83 × 0,91 m",
+    "outerSize": "2,12 × 1,21 × 0,80 m",
+    "slate": "1 pièce, 19 mm",
+    "cushions": "Rasson Pro L77 (36 mm)",
+    "cloth": "100 % laine (Ultimate Pool 820 ou Strachan 6811)",
+    "ballReturn": "Interne insonorisé, avec séparateur de bille blanche",
+    "weight": "225 kg"
+  },
+  "coinMechanism": "option",
+  "coinKind": "mecanique",
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "1,83 × 0,91 m"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "2,12 × 1,21 × 0,80 m"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise et bandes",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "1 pièce, 19 mm"
+        },
+        {
+          "label": "Bandes",
+          "value": "Rasson Pro L77 (36 mm), vissées à travers l’ardoise"
+        }
+      ]
+    },
+    {
+      "title": "Drap",
+      "rows": [
+        {
+          "label": "Drap",
+          "value": "100 % laine (Ultimate Pool 820 ou Strachan 6811)"
+        },
+        {
+          "label": "Coloris",
+          "value": "Teal, gris, vert, taupe, sauge"
+        }
+      ]
+    },
+    {
+      "title": "Jeu en salle",
+      "rows": [
+        {
+          "label": "Retour des billes",
+          "value": "Interne insonorisé, avec séparateur de bille blanche"
+        },
+        {
+          "label": "Mode de jeu",
+          "value": "Jeu libre, ou monnayeur mécanique en option"
+        }
+      ]
+    },
+    {
+      "title": "Finitions",
+      "rows": [
+        {
+          "label": "Finition",
+          "value": "Noir avec garnitures grises"
+        },
+        {
+          "label": "Poids",
+          "value": "225 kg"
+        }
+      ]
+    }
+  ],
   "order": 4
 }

@@ -15,14 +15,18 @@ export const DISCONTINUED_LABEL = 'Plus fabriqué';
 export const COIN_LABELS: Record<CoinMechanism, string> = { serie: 'De série', option: 'En option', non: 'Non disponible' };
 
 const COIN_MODE_LABELS = { jeton: 'jeton', argent: 'argent' } as const;
+const COIN_KIND_LABELS = { mecanique: 'mécanique', electronique: 'électronique' } as const;
 
-/** The "Monnayeur" line: the payment modes when given ("Jeton ou argent"), else the mechanism's label. */
+/** The "Monnayeur" line: the payment modes when given ("Jeton ou argent"), else the mechanism's label, with its kind
+ * when given ("En option, mécanique"). */
 export function coinText(p: Product['data']): string | undefined {
   if (p.coinModes?.length) {
     const text = p.coinModes.map((m) => COIN_MODE_LABELS[m]).join(' ou ');
     return text[0].toUpperCase() + text.slice(1);
   }
-  return p.coinMechanism ? COIN_LABELS[p.coinMechanism] : undefined;
+  if (!p.coinMechanism) return undefined;
+  const label = COIN_LABELS[p.coinMechanism];
+  return p.coinKind && p.coinMechanism !== 'non' ? `${label}, ${COIN_KIND_LABELS[p.coinKind]}` : label;
 }
 
 /** The comparison rows, in order. Each reads one optional field; an empty one shows "À confirmer". */

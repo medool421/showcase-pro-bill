@@ -12,7 +12,7 @@ import { getBrandMarks } from '../lib/brands';
 import { getCatalogue, getRealReferences, REFERENCES_THRESHOLD, typeHref } from '../lib/catalogue';
 import { COMPANY, DEMO, PHONE, QUOTE_ENDPOINT, quoteHref } from '../lib/site';
 
-const { products, groups, types } = await getCatalogue();
+const { products, groups } = await getCatalogue();
 const brandMarks = await getBrandMarks();
 
 // Opening hours sit next to the quote form. Until company.json confirms them they show marked "À confirmer" in demo
@@ -20,6 +20,10 @@ const brandMarks = await getBrandMarks();
 const hoursConfirmed = Boolean(COMPANY.confirmed?.hours);
 const showHours = COMPANY.hours.length > 0 && (hoursConfirmed || DEMO);
 const pool7 = products.filter((p) => p.data.type === 'pool' && p.data.sizeFeet === 7 && !p.data.discontinued);
+// Snooker gets one card for every brand and size, to its own page.
+const snookerGroups = groups.filter((g) => g.type === 'snooker');
+const snookerBrands = [...new Set(snookerGroups.map((g) => g.brand.data.name))];
+const snookerSizes = [...new Set(snookerGroups.map((g) => g.sizeFeet))].sort((a, b) => a - b).map(String);
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 
 // Réalisations: only real installations with a photo, and only once there are two.
@@ -30,7 +34,7 @@ const showReferences = references.length >= REFERENCES_THRESHOLD;
 // quote section takes whichever keeps the rhythm.
 const quoteDark = !showReferences;
 ---
-<Base description="Tables de billard pour salles de jeux : pool 7FT Rasson et Supreme, snooker sur demande. Aussi pour les hôtels, les cafés et les clubs. Prix sur devis.">
+<Base description="Tables de billard pour salles de jeux : pool 7FT Rasson et Supreme, snooker Rasson et Xingpai. Aussi pour les hôtels, les cafés et les clubs. Prix sur devis.">
   <HomeHero />
 
   {brandMarks.length > 0 && (
@@ -46,20 +50,25 @@ const quoteDark = !showReferences;
     <div class="container">
       <div class="section__head">
         <h2 id="catalogue-title" class="title">Le catalogue</h2>
-        <p class="lead">Des tables Rasson et Supreme, et le snooker sur demande.</p>
+        <p class="lead">Des tables de pool Rasson et Supreme, et des tables de snooker Rasson et Xingpai.</p>
       </div>
       <div class="grid grid--3">
         {/* Pool cards are titled by brand alone ("Rasson"); any other type keeps its full label ("Snooker 12FT …").
             Rasson opens the catalogue page, which is given over to Rasson; another brand opens its group on its type's
             page (/tables/pool#pool-7-supreme), where every brand is listed. */}
-        {groups.map((g) => (
+        {groups.filter((g) => g.type === 'pool').map((g) => (
           <ProductCard name={g.type === 'pool' ? g.brand.data.name : g.label}
             href={g.type === 'pool' ? `/billards/${g.brand.id}` : `${typeHref(g.type)}#${g.id}`} summary={list(g.products.filter((p) => !p.data.discontinued).map((p) => p.data.name))}
             priceNote={false} moreLabel="Voir les modèles">
             <RangePlan slot="media" variant={g.type === 'snooker' ? 'snooker' : 'pool'} />
           </ProductCard>
         ))}
-        {!types.includes('snooker') && (
+        {snookerBrands.length > 0 ? (
+          <ProductCard name="Snooker" href={typeHref('snooker')} summary={`Tables ${list(snookerBrands)}, en ${list(snookerSizes)} pieds.`}
+            priceNote={false} moreLabel="Voir les modèles">
+            <RangePlan slot="media" variant="snooker" />
+          </ProductCard>
+        ) : (
           <OnRequestCard title="Snooker professionnel" text="Gamme complète sur demande." href={quoteHref('snooker')} />
         )}
       </div>

@@ -1,0 +1,14 @@
+{
+  "name": "Sword II",
+  "brand": "rasson",
+  "type": "snooker",
+  "sizeFeet": 12,
+  "coinMechanism": "non",
+  "keySpecs": [
+    {
+      "label": "Tailles",
+      "value": "12, 10 ou 9 pieds"
+    }
+  ],
+  "order": 12
+}

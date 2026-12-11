@@ -3,117 +3,68 @@
   "brand": "rasson",
   "type": "pool",
   "sizeFeet": 7,
-  "summary": "La table officielle des championnats du monde WPA de black-ball.",
+  "summary": "Table officielle des championnats du monde WPA Blackball, avec pieds en acier et revêtement HPL résistant aux chocs. Idéale pour un usage intensif.",
   "keySpecs": [
     {
       "label": "Surface de jeu",
-      "value": "183 × 91,5 cm"
+      "value": "1,83 × 0,91 m"
     },
     {
       "label": "Ardoise",
-      "value": "Rasson 1,9 cm, monobloc"
+      "value": "1 pièce, 19 mm"
     },
     {
       "label": "Bandes",
-      "value": "Rasson Pro L77"
+      "value": "Rasson Pro L77 (35 mm)"
     }
   ],
   "compare": {
-    "playingSurface": "183 × 91,5 cm (pool anglais)",
-    "outerSize": "211 × 119,5 × 83 cm",
-    "slate": "Rasson 1,9 cm, monobloc",
-    "cushions": "Rasson Pro L77",
-    "cloth": "Choix du client",
-    "ballReturn": "Oui, bille blanche à part"
+    "playingSurface": "1,83 × 0,91 m",
+    "outerSize": "2,12 × 1,20 × 0,83 m",
+    "slate": "1 pièce, 19 mm",
+    "cushions": "Rasson Pro L77 (35 mm)",
+    "cloth": "100 % laine (Ultimate Pool Pro 820)",
+    "ballReturn": "Interne, avec fenêtre de contrôle"
   },
   "coinMechanism": "option",
-  "coinModes": ["jeton", "argent"],
+  "coinKind": "mecanique",
   "specSections": [
     {
       "title": "Dimensions",
       "rows": [
         {
           "label": "Surface de jeu",
-          "value": "183 × 91,5 cm (7FT, pool anglais)"
+          "value": "1,83 × 0,91 m"
         },
         {
-          "label": "Longueur × largeur",
-          "value": "211 × 119,5 cm"
-        },
-        {
-          "label": "Hauteur",
-          "value": "83 cm"
+          "label": "Encombrement (L × l × h)",
+          "value": "2,12 × 1,20 × 0,83 m"
         }
       ]
     },
     {
-      "title": "Ardoise",
+      "title": "Ardoise et bandes",
       "rows": [
         {
           "label": "Ardoise",
-          "value": "Rasson, 1,9 cm, une seule pièce"
+          "value": "1 pièce, 19 mm"
         },
-        {
-          "label": "Origine",
-          "value": "Minas Gerais, Brésil"
-        },
-        {
-          "label": "Planéité",
-          "value": "Écart de 0,01 cm au plus"
-        },
-        {
-          "label": "Réglage",
-          "value": "16 points"
-        }
-      ]
-    },
-    {
-      "title": "Bandes et poches",
-      "rows": [
         {
           "label": "Bandes",
-          "value": "Rasson Pro L77, qualité tournoi"
-        },
-        {
-          "label": "Gomme",
-          "value": "Environ 85 % de caoutchouc naturel"
-        },
-        {
-          "label": "Dureté",
-          "value": "Shore A 36 ± 5"
-        },
-        {
-          "label": "Rebond",
-          "value": "75 % ± 5 %"
-        },
-        {
-          "label": "Coins de poche",
-          "value": "Alliage d’aluminium"
-        },
-        {
-          "label": "Poches",
-          "value": "Garnitures TPE encastrées, sans lèvre"
+          "value": "Rasson Pro L77 (35 mm), vissées sur l’ardoise"
         }
       ]
     },
     {
-      "title": "Structure",
+      "title": "Drap",
       "rows": [
         {
-          "label": "Cadre",
-          "value": "Bois massif, placage HPL"
+          "label": "Drap",
+          "value": "100 % laine (Ultimate Pool Pro 820)"
         },
         {
-          "label": "Caisson",
-          "value": "Contreplaqué stable, ne se déforme pas"
-        },
-        {
-          "label": "Pieds",
-          "value": "Acier renforcé"
-        },
-        {
-          "label": "Vérins",
-          "value": "ABS et métal, réglables sans soulever la table"
+          "label": "Coloris",
+          "value": "Teal (autres coloris sur demande)"
         }
       ]
     },
@@ -122,19 +73,11 @@
       "rows": [
         {
           "label": "Retour des billes",
-          "value": "Retour hexagonal breveté"
-        },
-        {
-          "label": "Bille blanche",
-          "value": "Retour séparé (bille plus petite)"
-        },
-        {
-          "label": "Débloqueur",
-          "value": "BJR, libère une bille coincée"
+          "value": "Interne, avec fenêtre de contrôle"
         },
         {
           "label": "Mode de jeu",
-          "value": "Jeu libre, monnayeur ou paiement sans contact"
+          "value": "Jeu libre, ou monnayeur mécanique en option"
         }
       ]
     },
@@ -142,16 +85,8 @@
       "title": "Finitions",
       "rows": [
         {
-          "label": "Couleur",
-          "value": "Storm Black"
-        },
-        {
-          "label": "Tapis",
-          "value": "Choix du client"
-        },
-        {
-          "label": "Coins",
-          "value": "Gris mat"
+          "label": "Finition",
+          "value": "Noir (laminé HPL haute résistance), pieds acier"
         }
       ]
     }

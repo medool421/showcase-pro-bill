@@ -1,0 +1,19 @@
+{
+  "name": "S105",
+  "brand": "xingpai",
+  "type": "snooker",
+  "sizeFeet": 12,
+  "coinMechanism": "non",
+  "specSections": [
+    {
+      "title": "Référence",
+      "rows": [
+        {
+          "label": "Autre référence",
+          "value": "XW105-12S"
+        }
+      ]
+    }
+  ],
+  "order": 14
+}

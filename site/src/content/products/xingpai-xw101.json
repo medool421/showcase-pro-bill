@@ -1,0 +1,19 @@
+{
+  "name": "XW101",
+  "brand": "xingpai",
+  "type": "snooker",
+  "sizeFeet": 12,
+  "coinMechanism": "non",
+  "specSections": [
+    {
+      "title": "Référence",
+      "rows": [
+        {
+          "label": "Autre référence",
+          "value": "S101-12S"
+        }
+      ]
+    }
+  ],
+  "order": 13
+}
