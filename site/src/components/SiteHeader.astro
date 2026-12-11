@@ -4,12 +4,41 @@
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
+import MegaMenuShowcase from './menus/MegaMenuShowcase.astro';
 import { MAIN_NAV, SUPPORT_NAV, PHONE, QUOTE_HREF, currentSection, telHref } from '../lib/site';
-import { showReferences } from '../lib/catalogue';
+import { showReferences, getCatalogue } from '../lib/catalogue';
 const current = currentSection(Astro.url.pathname);
 // Réalisations is listed only once two real installations are published.
 const withRefs = await showReferences();
+const { brands, products } = await getCatalogue();
 const mainNav = MAIN_NAV.filter((it) => it.href !== '/realisations' || withRefs);
+// Billards opens a list of the brands that have tables, each to its own page (/billards/rasson).
+const BILLARDS_HREF = '/tables';
+const brandLinks = brands.map((b) => ({ label: b.data.name, href: `/billards/${b.id}` }));
+const path = Astro.url.pathname.replace(/\/$/, '');
+const billardsCurrent = current === BILLARDS_HREF || path.startsWith('/billards/');
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+// Desktop: the kit's Mega Menu Showcase. Billards opens a panel with link columns and one tile per brand; the other
+// entries stay plain links. The phone menu below keeps its own list.
+const megaMenus = mainNav.map((it) => (it.href === BILLARDS_HREF && brandLinks.length > 0
+  ? {
+      label: it.label,
+      current: billardsCurrent,
+      columns: [
+        { title: 'Marques', links: [...brandLinks, { label: 'Toutes les marques', href: BILLARDS_HREF }] },
+        { title: 'Catalogue', links: [
+          { label: 'Comparer les tables 7FT', href: '/tables/pool#comparatif' },
+          { label: 'Tapis de billard', href: '/tapis' },
+        ] },
+      ],
+      tiles: brands.map((b, i) => ({
+        label: `Billards ${b.data.name}`,
+        caption: list(products.filter((p) => p.data.brand.id === b.id && !p.data.discontinued).map((p) => p.data.name)),
+        href: `/billards/${b.id}`,
+        tone: (i % 2 ? 'accent' : 'primary') as 'primary' | 'accent',
+      })),
+    }
+  : { label: it.label, href: it.href, current: it.href === current }));
 ---
 <header class="ub-header" data-site-header>
   <div class="ub-header__inner">
@@ -17,9 +46,9 @@ const mainNav = MAIN_NAV.filter((it) => it.href !== '/realisations' || withRefs)
       <img class="ub-logo__dark" src="/logo-dark.png" alt="" width="244" height="160" />
       <img class="ub-logo__light" src="/logo-light.png" alt="" width="244" height="160" />
     </a>
-    <nav class="ub-nav" aria-label="Navigation principale">
-      {mainNav.map((it) => <a href={it.href} class="ub-nav__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
-    </nav>
+    <div class="ub-nav site-mm">
+      <MegaMenuShowcase menus={megaMenus} label="Navigation principale" />
+    </div>
     <div class="ub-header__actions">
       <ThemeSwitch />
       <Button variant="primary" href={QUOTE_HREF} aria-label="Demander un devis" aria-current={current === QUOTE_HREF ? 'page' : undefined}>
@@ -33,7 +62,15 @@ const mainNav = MAIN_NAV.filter((it) => it.href !== '/realisations' || withRefs)
   </div>
   <nav id="site-menu" class="ub-menu" aria-label="Menu" hidden>
     <div class="ub-menu__list">
-      {mainNav.map((it) => <a href={it.href} class="ub-menu__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>)}
+      {mainNav.map((it) => (it.href === BILLARDS_HREF && brandLinks.length > 0 ? (
+        <div class="menu-group">
+          <p class="ub-menu__link menu-group__title">{it.label}</p>
+          {brandLinks.map((b) => <a href={b.href} class="menu-group__link" aria-current={path === b.href ? 'page' : undefined}>{b.label}</a>)}
+          <a href={BILLARDS_HREF} class="menu-group__link" aria-current={path === BILLARDS_HREF ? 'page' : undefined}>Toutes les marques</a>
+        </div>
+      ) : (
+        <a href={it.href} class="ub-menu__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>
+      )))}
     </div>
     <div class="ub-menu__foot">
       <div class="ub-menu__more">

@@ -2,13 +2,13 @@
 // Models side by side: one column per model, one row per field from the CMS. A field the company has not given shows
 // "À confirmer", set apart in italic so it never reads as a value. On narrow screens the table scrolls sideways and
 // the field names stay pinned.
-import { COMPARE_ROWS, COIN_LABELS, TO_CONFIRM, fullName, productHref, type Brand, type Product } from '../lib/catalogue';
+import { COMPARE_ROWS, coinText, TO_CONFIRM, fullName, productHref, type Brand, type Product } from '../lib/catalogue';
 interface Props { products: Product[]; brandOf: (p: Product) => Brand; caption: string; id?: string }
 const { products, brandOf, caption, id } = Astro.props;
 
 const rows = [
   ...COMPARE_ROWS.map((r) => ({ label: r.label, value: (p: Product) => p.data.compare[r.key] })),
-  { label: 'Monnayeur', value: (p: Product) => (p.data.coinMechanism ? COIN_LABELS[p.data.coinMechanism] : undefined) },
+  { label: 'Monnayeur', value: (p: Product) => coinText(p.data) },
 ];
 ---
 <div class="compare" id={id}>

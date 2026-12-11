@@ -1,0 +1,76 @@
+---
+// The cloths a client can choose for a table, one block per brand (src/content/cloths.json), each with its ranges and
+// colours. A brand without ranges yet shows an empty note in demo mode and nothing on the live site.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import ToProvide from '../components/ToProvide.astro';
+import { DEMO, quoteHref } from '../lib/site';
+import { getBrandMarks } from '../lib/brands';
+
+const marks = new Map((await getBrandMarks()).map((m) => [m.id, m]));
+const cloths = (await getCollection('cloths'))
+  .filter((c) => marks.has(c.data.brand.id) && (DEMO || c.data.ranges.length > 0))
+  .sort((a, b) => a.data.order - b.data.order);
+const names = cloths.map((c) => marks.get(c.data.brand.id)!.name);
+---
+<Base title="Tapis de billard" description={`Les tapis de billard au choix pour votre table${names.length ? ' : ' + names.join(', ') : ''}. Prix sur devis.`}>
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Tapis de billard</h1>
+        <p class="lead">Le tapis est au choix du client. Voici les marques et les coloris disponibles ; le devis précise celui de votre table.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-label="Tapis par marque">
+    <div class="container">
+      {cloths.length > 0 ? (
+        <ul class="brand-list">
+          {cloths.map((c) => {
+            const m = marks.get(c.data.brand.id)!;
+            return (
+              <li class="brand" id={c.id}>
+                <div class="brand__logo">
+                  {m.logo?.colour
+                    ? <img src={m.logo.src} alt={m.logo.alt} loading="lazy" decoding="async" />
+                    : m.logo
+                    ? <span class="brand__mark" role="img" aria-label={m.logo.alt} style={`--logo-src: url(${JSON.stringify(m.logo.src)})`}></span>
+                    : <span class="brand__logo-empty" role="img" aria-label={`Logo de ${m.name} à fournir`}>Logo à fournir</span>}
+                </div>
+                <div class="brand__body">
+                  <h2 class="heading">{m.name}</h2>
+                  {c.data.description && <p class="brand__text">{c.data.description}</p>}
+                  {c.data.ranges.length > 0 ? c.data.ranges.map((r) => (
+                    <div class="cloth-range">
+                      <h3 class="cloth-range__name">{r.name}</h3>
+                      {r.note && <p class="brand__text">{r.note}</p>}
+                      {r.colours.length > 0 && (
+                        <ul class="cloth-swatches">
+                          {r.colours.map((col) => (
+                            <li class="cloth-swatch">
+                              {col.hex && <span class="cloth-swatch__chip" style={`background: ${col.hex}`} aria-hidden="true"></span>}
+                              <span>{col.name}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )) : <p class="empty-note">Gammes et coloris à fournir.</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="empty-note">La liste des tapis disponibles sera publiée ici prochainement.</p>
+      )}
+      <div class="section__foot">
+        <ToProvide items={['Pour chaque marque de tapis : les gammes proposées et leurs coloris', 'Si possible, le nuancier de la marque (codes couleur ou photos des échantillons)']} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock title="Un coloris en tête ?" text="Indiquez la marque et la couleur du tapis dans votre demande : un conseiller vous rappelle." href={quoteHref()} />
+</Base>

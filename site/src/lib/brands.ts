@@ -13,7 +13,8 @@ export interface BrandMark {
   /** The brand's own site when the CMS has one, else its entry on /marques. */
   href: string;
   external: boolean;
-  logo?: { src: string; alt: string; ratio: number };
+  /** colour: drawn in its own colours rather than redrawn in the ink colour. */
+  logo?: { src: string; alt: string; ratio: number; colour: boolean };
 }
 
 /** The file's URL and its width over height (from the viewBox, or width and height). Undefined if the file is missing. */
@@ -39,7 +40,7 @@ export async function getBrandMarks(): Promise<BrandMark[]> {
       name: b.data.name,
       href: b.data.website ?? `/marques#${b.id}`,
       external: Boolean(b.data.website),
-      logo: b.data.logo && file ? { src: file.url, alt: b.data.logo.alt, ratio: file.ratio } : undefined,
+      logo: b.data.logo && file ? { src: file.url, alt: b.data.logo.alt, ratio: file.ratio, colour: b.data.logo.colour } : undefined,
     };
   });
 }

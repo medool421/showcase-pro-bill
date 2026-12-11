@@ -3,5 +3,7 @@
   "brand": "rasson",
   "type": "pool",
   "sizeFeet": 7,
-  "order": 3
+  "discontinued": true,
+  "summary": "Ancien modèle, remplacé par le Vanquish II.",
+  "order": 5
 }

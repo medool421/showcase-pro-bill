@@ -9,7 +9,7 @@ import ReferenceCard from '../components/ReferenceCard.astro';
 import QuoteForm from '../components/QuoteForm.tsx';
 import LogoCarousel from '../components/LogoCarousel.astro';
 import { getBrandMarks } from '../lib/brands';
-import { getCatalogue, getRealReferences, REFERENCES_THRESHOLD } from '../lib/catalogue';
+import { getCatalogue, getRealReferences, REFERENCES_THRESHOLD, typeHref } from '../lib/catalogue';
 import { COMPANY, DEMO, PHONE, QUOTE_ENDPOINT, quoteHref } from '../lib/site';
 
 const { products, groups, types } = await getCatalogue();
@@ -19,7 +19,7 @@ const brandMarks = await getBrandMarks();
 // mode and are left out of the live site.
 const hoursConfirmed = Boolean(COMPANY.confirmed?.hours);
 const showHours = COMPANY.hours.length > 0 && (hoursConfirmed || DEMO);
-const pool7 = products.filter((p) => p.data.type === 'pool' && p.data.sizeFeet === 7);
+const pool7 = products.filter((p) => p.data.type === 'pool' && p.data.sizeFeet === 7 && !p.data.discontinued);
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 
 // Réalisations: only real installations with a photo, and only once there are two.
@@ -30,14 +30,14 @@ const showReferences = references.length >= REFERENCES_THRESHOLD;
 // quote section takes whichever keeps the rhythm.
 const quoteDark = !showReferences;
 ---
-<Base description="Tables de billard pour salles de jeux : pool 7 pieds Rasson et Supreme, snooker sur demande. Aussi pour les hôtels, les cafés et les clubs. Prix sur devis.">
+<Base description="Tables de billard pour salles de jeux : pool 7FT Rasson et Supreme, snooker sur demande. Aussi pour les hôtels, les cafés et les clubs. Prix sur devis.">
   <HomeHero />
 
   {brandMarks.length > 0 && (
     <section class="section section--salle brands-strip" data-theme="dark" aria-labelledby="marques-title">
       <div class="container">
         <h2 id="marques-title" class="heading brands-strip__title">Marques que nous distribuons</h2>
-        <LogoCarousel brands={brandMarks} variant="grid" label="Marques distribuées" />
+        <LogoCarousel brands={brandMarks} variant="marquee" label="Marques distribuées" />
       </div>
     </section>
   )}
@@ -46,11 +46,15 @@ const quoteDark = !showReferences;
     <div class="container">
       <div class="section__head">
         <h2 id="catalogue-title" class="title">Le catalogue</h2>
-        <p class="lead">Des tables de pool 7 pieds Rasson et Supreme, et le snooker sur demande.</p>
+        <p class="lead">Des tables Rasson et Supreme, et le snooker sur demande.</p>
       </div>
       <div class="grid grid--3">
+        {/* Pool cards are titled by brand alone ("Rasson"); any other type keeps its full label ("Snooker 12FT …").
+            Rasson opens the catalogue page, which is given over to Rasson; another brand opens its group on its type's
+            page (/tables/pool#pool-7-supreme), where every brand is listed. */}
         {groups.map((g) => (
-          <ProductCard name={g.label} href={`/tables#${g.id}`} summary={list(g.products.map((p) => p.data.name))}
+          <ProductCard name={g.type === 'pool' ? g.brand.data.name : g.label}
+            href={g.type === 'pool' ? `/billards/${g.brand.id}` : `${typeHref(g.type)}#${g.id}`} summary={list(g.products.filter((p) => !p.data.discontinued).map((p) => p.data.name))}
             priceNote={false} moreLabel="Voir les modèles">
             <RangePlan slot="media" variant={g.type === 'snooker' ? 'snooker' : 'pool'} />
           </ProductCard>
@@ -61,7 +65,7 @@ const quoteDark = !showReferences;
       </div>
       {pool7.length > 1 && (
         <div class="section__foot">
-          <Button variant="ghost" href="/tables#comparatif" icon="arrow">Comparer les {pool7.length} modèles 7 pieds</Button>
+          <Button variant="ghost" href={`${typeHref('pool')}#comparatif`} icon="arrow">Comparer les {pool7.length} modèles 7FT</Button>
         </div>
       )}
     </div>

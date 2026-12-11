@@ -37,12 +37,12 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 
 ## Pages
 
-Home, Tables (the catalogue, with filters by type and brand and the 7-foot comparison), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Sur-mesure, Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
+Home, Tables (the catalogue, with filters by type and brand and the 7-foot comparison), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
 
 ## The catalogue
 
-- The site lists professional tables for salles de jeux only: pool 7 pieds (Rasson: Apollo, Apollo V2, Vanquish, Iron Man; Supreme: Winner, Match) and snooker.
-- Each product has a brand, a type (`pool` or `snooker`) and a size in feet; the catalogue groups them as "Pool 7 pieds Rasson".
+- The site lists professional tables for salles de jeux only: pool 7FT (Rasson: Apollo II, Vanquish II, Ironman, plus Apollo and Vanquish marked `discontinued`; Supreme: Winner, Match) and snooker.
+- Each product has a brand, a type (`pool` or `snooker`) and a size in feet; the catalogue groups them as "Pool 7FT Rasson".
 - A type gets its filter and its page (`/tables/snooker`) as soon as one product of it is published. Until then snooker shows one card, "Snooker professionnel, gamme complète sur demande", with the quote button.
 - Comparison fields (`compare`) and the coin mechanism are optional: an empty one shows "À confirmer" on the site. Never fill one in from memory or from another site.
 - Réalisations (home section and navigation) appear once two real installations with a photo exist (not samples).
@@ -53,6 +53,7 @@ Home, Tables (the catalogue, with filters by type and brand and the 7-foot compa
 - Real photographs only. Until a photo exists, the frame shows an empty slot that says what to shoot.
 - No prices: every model is "sur devis".
 - Never invent a fact (history, address, delivery area, warranty, brand). Leave it out and list it in a `ToProvide` marker; FAQ questions without a confirmed answer are `"pending": true`.
+- Product specs may come from the company or from the manufacturer's official site (the Rasson specs come from rasson.cn, English pool pages). Write them in French in our own words; never copy a dealer's or a forum's figures.
 - Client types are Hôtel, Salle de jeux, Café, Club. Add one only once a real client of that type exists.
 - French numbers with a no-break space before the unit: `2,54 × 1,27 m`.
 

@@ -22,21 +22,10 @@
     "group": "Projet et devis",
     "order": 3,
     "question": "Quelle surface faut-il pour une table ?",
-    "answer": "Comptez la surface de jeu, plus une longueur de queue (environ 1,47 m) tout autour. Pour une table de pool 7 pieds, cela fait environ 4,92 × 3,93 m.",
+    "answer": "Comptez la surface de jeu, plus une longueur de queue (environ 1,47 m) tout autour. Pour une table de pool 7FT, cela fait environ 4,92 × 3,93 m.",
     "link": {
       "label": "Calculer pour votre format",
       "href": "/solutions#surface"
-    }
-  },
-  {
-    "id": "sur-mesure",
-    "group": "Projet et devis",
-    "order": 4,
-    "question": "Peut-on commander une table aux dimensions de sa salle ?",
-    "answer": "Oui : le format, le bois, le drap et les finitions se définissent avec vous, à partir des plans de la salle.",
-    "link": {
-      "label": "Le sur-mesure",
-      "href": "/sur-mesure"
     }
   },
   {

@@ -1,0 +1,160 @@
+{
+  "name": "Ironman",
+  "brand": "rasson",
+  "type": "pool",
+  "sizeFeet": 7,
+  "summary": "La table officielle des championnats du monde WPA de black-ball.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "183 × 91,5 cm"
+    },
+    {
+      "label": "Ardoise",
+      "value": "Rasson 1,9 cm, monobloc"
+    },
+    {
+      "label": "Bandes",
+      "value": "Rasson Pro L77"
+    }
+  ],
+  "compare": {
+    "playingSurface": "183 × 91,5 cm (pool anglais)",
+    "outerSize": "211 × 119,5 × 83 cm",
+    "slate": "Rasson 1,9 cm, monobloc",
+    "cushions": "Rasson Pro L77",
+    "cloth": "Choix du client",
+    "ballReturn": "Oui, bille blanche à part"
+  },
+  "coinMechanism": "option",
+  "coinModes": ["jeton", "argent"],
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "183 × 91,5 cm (7FT, pool anglais)"
+        },
+        {
+          "label": "Longueur × largeur",
+          "value": "211 × 119,5 cm"
+        },
+        {
+          "label": "Hauteur",
+          "value": "83 cm"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "Rasson, 1,9 cm, une seule pièce"
+        },
+        {
+          "label": "Origine",
+          "value": "Minas Gerais, Brésil"
+        },
+        {
+          "label": "Planéité",
+          "value": "Écart de 0,01 cm au plus"
+        },
+        {
+          "label": "Réglage",
+          "value": "16 points"
+        }
+      ]
+    },
+    {
+      "title": "Bandes et poches",
+      "rows": [
+        {
+          "label": "Bandes",
+          "value": "Rasson Pro L77, qualité tournoi"
+        },
+        {
+          "label": "Gomme",
+          "value": "Environ 85 % de caoutchouc naturel"
+        },
+        {
+          "label": "Dureté",
+          "value": "Shore A 36 ± 5"
+        },
+        {
+          "label": "Rebond",
+          "value": "75 % ± 5 %"
+        },
+        {
+          "label": "Coins de poche",
+          "value": "Alliage d’aluminium"
+        },
+        {
+          "label": "Poches",
+          "value": "Garnitures TPE encastrées, sans lèvre"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Cadre",
+          "value": "Bois massif, placage HPL"
+        },
+        {
+          "label": "Caisson",
+          "value": "Contreplaqué stable, ne se déforme pas"
+        },
+        {
+          "label": "Pieds",
+          "value": "Acier renforcé"
+        },
+        {
+          "label": "Vérins",
+          "value": "ABS et métal, réglables sans soulever la table"
+        }
+      ]
+    },
+    {
+      "title": "Jeu en salle",
+      "rows": [
+        {
+          "label": "Retour des billes",
+          "value": "Retour hexagonal breveté"
+        },
+        {
+          "label": "Bille blanche",
+          "value": "Retour séparé (bille plus petite)"
+        },
+        {
+          "label": "Débloqueur",
+          "value": "BJR, libère une bille coincée"
+        },
+        {
+          "label": "Mode de jeu",
+          "value": "Jeu libre, monnayeur ou paiement sans contact"
+        }
+      ]
+    },
+    {
+      "title": "Finitions",
+      "rows": [
+        {
+          "label": "Couleur",
+          "value": "Storm Black"
+        },
+        {
+          "label": "Tapis",
+          "value": "Choix du client"
+        },
+        {
+          "label": "Coins",
+          "value": "Gris mat"
+        }
+      ]
+    }
+  ],
+  "order": 3
+}

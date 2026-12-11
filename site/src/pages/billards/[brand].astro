@@ -1,0 +1,62 @@
+---
+// One brand's tables: /billards/rasson, /billards/supreme. A page exists for every brand with a published table; the
+// header's Billards menu lists the same brands. Models the maker no longer builds stay on the cards (tagged) but are
+// left out of the intro and the comparison.
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import CatalogueGroup from '../../components/CatalogueGroup.astro';
+import CompareTable from '../../components/CompareTable.astro';
+import ToProvide from '../../components/ToProvide.astro';
+import { getCatalogue, type Brand } from '../../lib/catalogue';
+
+export const getStaticPaths = (async () => {
+  const { brands } = await getCatalogue();
+  return brands.map((brand) => ({ params: { brand: brand.id }, props: { brand } }));
+}) satisfies GetStaticPaths;
+
+interface Props { brand: Brand }
+const { brand } = Astro.props;
+const name = brand.data.name;
+
+const { products, brandOf, groups } = await getCatalogue();
+const mine = groups.filter((g) => g.brand.id === brand.id);
+const current = products.filter((p) => brandOf(p).id === brand.id && !p.data.discontinued);
+const pool7 = current.filter((p) => p.data.type === 'pool' && p.data.sizeFeet === 7);
+const models = current.map((p) => p.data.name);
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+---
+<Base title={`Tables de billard ${name}`} description={`Les tables de billard ${name} pour les salles de jeux${models.length ? ' : ' + list(models) : ''}. Prix sur devis.`}>
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Billards {name}</h1>
+        {/* The lead presents the brand (its description in brands.json); the line under it names the models. */}
+        <p class="lead">{brand.data.description ?? `${name}, des tables de billard pour les salles de jeux.`}</p>
+        <p class="brand-page__models">
+          {models.length > 0 ? `Les modèles ${name} : ${list(models)}. ` : ''}Chaque modèle se décline en plusieurs finitions, le devis précise la vôtre.
+        </p>
+        {!brand.data.description && (
+          <ToProvide items={[`Une présentation de ${name} : origine, savoir-faire, compétitions ou références (le site officiel de la marque suffit)`]} />
+        )}
+      </div>
+    </div>
+  </div>
+
+  <div class="container section section--after-head catalogue">
+    <div class="cat-groups">
+      {mine.map((g) => <CatalogueGroup group={g} />)}
+    </div>
+  </div>
+
+  {pool7.length > 1 && (
+    <section class="section section--jour" data-theme="light" id="comparatif" aria-labelledby="comparatif-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 id="comparatif-title" class="title">Comparer les tables {name}</h2>
+          <p class="lead">Les modèles côte à côte. Une valeur que nous n’avons pas encore confirmée reste marquée « À confirmer ».</p>
+        </div>
+        <CompareTable products={pool7} brandOf={brandOf} caption={`Comparatif des tables de pool 7FT ${name}`} />
+      </div>
+    </section>
+  )}
+</Base>

@@ -3,5 +3,7 @@
   "brand": "rasson",
   "type": "pool",
   "sizeFeet": 7,
-  "order": 1
+  "discontinued": true,
+  "summary": "Ancien modèle, remplacé par l’Apollo II.",
+  "order": 4
 }

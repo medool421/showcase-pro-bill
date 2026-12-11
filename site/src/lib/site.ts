@@ -23,9 +23,12 @@ export const SITE_NAME = 'Pro Billard';
 
 export interface NavItem { label: string; href: string }
 
+export const SNOOKER_HREF = '/tables/snooker';
+
 export const MAIN_NAV: NavItem[] = [
-  { label: 'Tables', href: '/tables' },
-  { label: 'Sur-mesure', href: '/sur-mesure' },
+  { label: 'Billards', href: '/tables' },
+  /** /tables/snooker is always built: "sur demande" until a snooker model is published. */
+  { label: 'Snooker', href: SNOOKER_HREF },
   { label: 'Services', href: '/services' },
   { label: 'Réalisations', href: '/realisations' },
   { label: 'À propos', href: '/a-propos' },
@@ -42,7 +45,10 @@ export const QUOTE_HREF = '/devis';
 /** The main section a path belongs to, for aria-current. */
 export function currentSection(pathname: string): string | undefined {
   const path = pathname.replace(/\/+$/, '') || '/';
-  return [...MAIN_NAV, ...SUPPORT_NAV].find((it) => path === it.href || path.startsWith(it.href + '/'))?.href;
+  // The longest matching href wins, so /tables/snooker is Snooker, not Billards.
+  return [...MAIN_NAV, ...SUPPORT_NAV]
+    .filter((it) => path === it.href || path.startsWith(it.href + '/'))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 }
 
 /** Drops sample entries outside demo mode, so example content can never reach the real site. */

@@ -1,17 +1,21 @@
 ---
 // Brand logos in a row. Two variants:
-// - "grid": a static, centred row that wraps (the one used today, for a handful of brands). No motion.
-// - "marquee": for a longer list later. The row scrolls slowly, pauses while the pointer or keyboard focus is in it,
-//   and stands still (wrapping like the grid) under reduced motion. The second copy that makes the loop seamless is
-//   hidden from screen readers and from the keyboard.
+// - "grid": a static, centred row that wraps. No motion.
+// - "marquee": the one used on the home page. The row scrolls slowly, pauses while the pointer or keyboard focus is
+//   in it, and stands still (wrapping like the grid) under reduced motion. The extra copies that make the loop
+//   seamless are hidden from screen readers and from the keyboard.
 // Logos are SVGs redrawn in the ink colour (ivory on the dark ground) through a CSS mask, so any one-colour or
-// full-colour file comes out monochrome. A brand without a logo shows its name in the display serif.
+// full-colour file comes out monochrome; a logo marked colour (a shaded one that one colour would make unreadable)
+// keeps its own colours. A brand without a logo shows its name in the display serif.
 import type { BrandMark } from '../lib/brands';
 interface Props { brands: BrandMark[]; variant?: 'grid' | 'marquee'; label: string }
 const { brands, variant = 'grid', label } = Astro.props;
-const copies = variant === 'marquee' ? [false, true] : [false];
+// The loop moves by one copy, so the copies after the first must cover the row's width: with only a few brands,
+// more copies (all but the first hidden) keep at least eight logos following on screen.
+const count = variant === 'marquee' ? 1 + Math.max(1, Math.ceil(8 / Math.max(1, brands.length))) : 1;
+const copies = Array.from({ length: count }, (_, i) => i > 0);
 ---
-<div class:list={['logos', `logos--${variant}`]}>
+<div class:list={['logos', `logos--${variant}`]} style={variant === 'marquee' ? `--logo-copies: ${count}` : undefined}>
   <div class="logos__track">
     {copies.map((duplicate) => (
       <ul class="logos__list" aria-label={duplicate ? undefined : label} aria-hidden={duplicate ? "true" : undefined} inert={duplicate || undefined}>
@@ -19,8 +23,11 @@ const copies = variant === 'marquee' ? [false, true] : [false];
           <li class="logos__item">
             <a class="logos__link" href={b.href} tabindex={duplicate ? -1 : undefined}
               rel={b.external ? 'noopener' : undefined}>
-              {b.logo ? (
-                <span class="logos__mark" role="img" aria-label={b.logo.alt}
+              {b.logo?.colour ? (
+                <img class="logos__img" src={b.logo.src} alt={b.logo.alt} width={Math.round(80 * b.logo.ratio)} height="80"
+                  loading="lazy" decoding="async" />
+              ) : b.logo ? (
+                <span class:list={['logos__mark', { 'logos__mark--stacked': b.logo.ratio < 2.5 }]} role="img" aria-label={b.logo.alt}
                   style={`--logo-src: url(${JSON.stringify(b.logo.src)}); --logo-ratio: ${b.logo.ratio.toFixed(3)}`}></span>
               ) : (
                 <span class="logos__word">{b.name}</span>

@@ -1,10 +1,10 @@
 ---
-// One catalogue group ("Pool 7 pieds Rasson") with its product cards. The cards are all photographs or, until every
+// One catalogue group ("Pool 7FT Rasson") with its product cards. The cards are all photographs or, until every
 // model of the group has one, all drawn tables: never one photo beside drawings. data-type and data-brand let the
 // catalogue's filters hide the group.
 import ProductCard from './ProductCard.astro';
 import RangePlan from './RangePlan.astro';
-import { productHref, type Group } from '../lib/catalogue';
+import { DISCONTINUED_LABEL, productHref, type Group } from '../lib/catalogue';
 interface Props { group: Group }
 const { group } = Astro.props;
 
@@ -19,6 +19,7 @@ const count = group.products.length;
   <div class="grid grid--3">
     {group.products.map((p) => (
       <ProductCard name={p.data.name} href={productHref(p)} summary={p.data.summary} specs={p.data.keySpecs}
+        range={p.data.discontinued ? DISCONTINUED_LABEL : undefined} tone="neutral"
         image={p.data.images[0]} headingLevel={3} hint="La table montée, vue de trois quarts.">
         {!allPhotos && <RangePlan slot="media" variant={group.type === 'snooker' ? 'snooker' : 'pool'} />}
       </ProductCard>

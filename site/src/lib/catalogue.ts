@@ -1,5 +1,5 @@
 // Catalogue queries shared by the pages. The catalogue is professional tables only, grouped by type, size and brand
-// ("Pool 7 pieds Rasson"). A type appears (its filter, its category page) only once a product of it is published.
+// ("Pool 7FT Rasson"). A type appears (its filter, its category page) only once a product of it is published.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { published } from './site';
 
@@ -9,7 +9,21 @@ export type TableType = Product['data']['type'];
 export type CoinMechanism = NonNullable<Product['data']['coinMechanism']>;
 
 export const TYPE_LABELS: Record<TableType, string> = { pool: 'Pool', snooker: 'Snooker' };
+/** The tag on a model the maker no longer builds. */
+export const DISCONTINUED_LABEL = 'Plus fabriqué';
+
 export const COIN_LABELS: Record<CoinMechanism, string> = { serie: 'De série', option: 'En option', non: 'Non disponible' };
+
+const COIN_MODE_LABELS = { jeton: 'jeton', argent: 'argent' } as const;
+
+/** The "Monnayeur" line: the payment modes when given ("Jeton ou argent"), else the mechanism's label. */
+export function coinText(p: Product['data']): string | undefined {
+  if (p.coinModes?.length) {
+    const text = p.coinModes.map((m) => COIN_MODE_LABELS[m]).join(' ou ');
+    return text[0].toUpperCase() + text.slice(1);
+  }
+  return p.coinMechanism ? COIN_LABELS[p.coinMechanism] : undefined;
+}
 
 /** The comparison rows, in order. Each reads one optional field; an empty one shows "À confirmer". */
 export const COMPARE_ROWS: { key: keyof Product['data']['compare']; label: string }[] = [
@@ -29,8 +43,8 @@ export const DEFAULT_QUOTE_NOTE = 'Sur devis, selon la finition et la quantité'
 
 export interface Group { id: string; type: TableType; sizeFeet: number; brand: Brand; label: string; products: Product[] }
 
-/** "7 pieds" */
-export const feet = (n: number) => `${n} pieds`;
+/** "7FT" */
+export const feet = (n: number) => `${n}FT`;
 
 export async function getCatalogue() {
   const brands = (await getCollection('brands')).sort((a, b) => a.data.order - b.data.order);

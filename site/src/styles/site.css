@@ -284,6 +284,7 @@ main { flex: 1 0 auto; }
 .brand:last-child { border-block-end: 1px solid var(--line); }
 .brand__logo { inline-size: 160px; aspect-ratio: 3 / 2; display: grid; place-items: center; }
 .brand__logo img { max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+.brand__mark { inline-size: 100%; block-size: 100%; background: var(--ink); -webkit-mask: var(--logo-src) center / contain no-repeat; mask: var(--logo-src) center / contain no-repeat; }
 .brand__logo-empty { --c: var(--line-strong); display: grid; place-items: center; inline-size: 100%; block-size: 100%; font-size: 13px; line-height: 20px; color: var(--ink-muted);
   background:
     linear-gradient(var(--c), var(--c)) 0 0 / 12px 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px 12px,
@@ -397,13 +398,20 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .logos__link:hover, .logos__link:focus-visible { opacity: 1; }
 .logos__link:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .logos__mark { display: block; block-size: var(--logo-h); inline-size: calc(var(--logo-h) * var(--logo-ratio, 3)); max-inline-size: 12rem; background: currentColor; -webkit-mask: var(--logo-src) center / contain no-repeat; mask: var(--logo-src) center / contain no-repeat; }
+/* A stacked logo (a mark over the name, under 2.5 times as wide as tall) is drawn taller, so its name reads at about
+   the size of the others. */
+.logos__mark--stacked { --logo-h: 64px; }
+/* A logo in its own colours (Supreme): shown exactly as supplied, on a transparent background, never dimmed. */
+.logos__img { display: block; block-size: 80px; inline-size: auto; }
+.logos__link:has(.logos__img) { opacity: 1; }
 .logos__word { font: 500 32px/var(--logo-h) var(--font-serif); letter-spacing: .01em; white-space: nowrap; }
-/* Marquee (not used yet): one slow loop over two copies, paused under the pointer or keyboard focus */
-.logos--marquee { overflow: hidden; }
-.logos--marquee .logos__track { display: flex; inline-size: max-content; animation: logos-loop 40s linear infinite; }
+/* Marquee (home "Marques"): a slow loop that moves by one copy of the row, paused under the pointer or keyboard
+   focus. The edges fade into the ground. */
+.logos--marquee { --logo-copies: 2; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.logos--marquee .logos__track { display: flex; inline-size: max-content; animation: logos-loop 30s linear infinite; }
 .logos--marquee .logos__list { flex-wrap: nowrap; padding-inline-end: var(--space-16); }
 .logos--marquee:hover .logos__track, .logos--marquee:focus-within .logos__track { animation-play-state: paused; }
-@keyframes logos-loop { to { transform: translateX(calc(var(--logo-dir) * 50%)); } }
+@keyframes logos-loop { to { transform: translateX(calc(var(--logo-dir) * 100% / var(--logo-copies))); } }
 @media (prefers-reduced-motion: reduce) {
   .logos__link { transition: none; }
   .logos--marquee .logos__track { animation: none; inline-size: auto; }
@@ -421,3 +429,51 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   .logos__list { column-gap: var(--space-6); }
   .logos__link { min-inline-size: 9rem; }
 }
+
+/* Cloths page (/tapis): each brand's ranges, then their colours as small swatches. */
+.cloth-range { display: grid; gap: var(--space-2); margin-block-start: var(--space-4); }
+.cloth-range__name { font-size: 17px; line-height: 26px; font-weight: 600; }
+.cloth-swatches { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); padding: 0; list-style: none; }
+.cloth-swatch { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 15px; line-height: 24px; }
+.cloth-swatch__chip { inline-size: 24px; block-size: 24px; border-radius: 50%; border: 1px solid var(--line-strong); }
+
+/* Phone menu: the brands are listed under Billards. */
+.menu-group { display: grid; }
+.menu-group__title { margin: 0; }
+.menu-group__link { display: flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-6); color: var(--ink-muted); text-decoration: none; font: 500 20px/28px var(--font-serif); border-radius: var(--radius-sm); }
+.menu-group__link:hover, .menu-group__link[aria-current="page"] { color: var(--brass-text); }
+.menu-group__link:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
+
+/* /tables: one card per brand. The whole card is one link (the title's ::after covers it). */
+.brand-cards { display: grid; gap: var(--space-6); padding: 0; list-style: none; }
+@media (min-width: 720px) { .brand-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.brand-card { position: relative; display: grid; gap: var(--space-3); align-content: start; padding: var(--space-8); border: 1px solid var(--line); border-radius: var(--radius-sm); transition: border-color 200ms; }
+.brand-card:hover { border-color: var(--brass-text); }
+.brand-card__logo { block-size: 72px; inline-size: 200px; display: flex; align-items: center; }
+.brand-card__logo img { display: block; block-size: 100%; inline-size: auto; max-inline-size: 100%; object-fit: contain; }
+.brand-card__logo .brand__mark { -webkit-mask-position: left center; mask-position: left center; }
+.brand-card__word { font: 500 32px/40px var(--font-serif); color: var(--ink); }
+.brand-card__link { color: inherit; text-decoration: none; }
+.brand-card__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-sm); }
+.brand-card__link:focus-visible { outline: none; }
+.brand-card__link:focus-visible::after { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
+.brand-card__models { color: var(--ink-muted); }
+.brand-card__more { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--brass-text); font: 500 14px/20px var(--font-sans); letter-spacing: .02em; }
+@media (prefers-reduced-motion: reduce) { .brand-card { transition: none; } }
+.brand-page__models { max-width: var(--measure); margin-block-start: var(--space-4); color: var(--ink-muted); }
+
+/* Header, desktop: the kit's Mega Menu Showcase (src/components/menus). Its colour names are mapped to the site's
+   tokens, the menu bar sits flat in the header, and panels open across the header's width. */
+.site-mm { --c-border: var(--line); --c-bg: var(--surface); --c-bg-1: var(--surface-raised); --c-bg-2: var(--surface-alt);
+  --c-text-1: var(--ink); --c-text-2: var(--ink); --c-primary-light: var(--brass); --c-accent: var(--baize); --c-success: var(--walnut);
+  --c-on-primary: var(--on-brass); --r-lg: var(--radius-sm); --r-xl: var(--radius-md); --sp-2: var(--space-2); --sp-3: var(--space-3);
+  --sp-4: var(--space-4); --sp-5: 20px; --sp-6: var(--space-6); }
+.ub-header__inner { position: relative; }
+.ub-header .site-mm .mm { position: static; width: auto; }
+.ub-header .site-mm .mm .mm__bar { padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ub-header .site-mm .mm__trigger, .ub-header .site-mm .mm__link { padding-inline: var(--space-3); font: 500 14px/20px var(--font-sans); letter-spacing: .02em; }
+.ub-header .site-mm .mm__trigger:hover, .ub-header .site-mm .mm__link:hover, .ub-header .site-mm .mm__trigger[aria-expanded="true"] { color: var(--brass-text); background: none; }
+.ub-header .site-mm .mm__trigger.is-current, .ub-header .site-mm .mm__link[aria-current="page"] { color: var(--brass-text); }
+.ub-header .site-mm .mm__panel { inset-inline: var(--space-8); margin-inline: auto; width: min(var(--mm-panel-width), calc(100% - 2 * var(--space-8))); }
+.ub-header .site-mm .mms__title { font: 500 12px/16px var(--font-sans); letter-spacing: .12em; color: var(--ink-muted); }
+.ub-header .site-mm .mms__tile-label { font: 500 24px/30px var(--font-serif); }

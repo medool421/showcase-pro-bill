@@ -2,21 +2,64 @@
   {
     "id": "rasson",
     "name": "Rasson",
-    "categories": ["Tables de pool"],
-    "logoNote": "logo à fournir",
+    "country": "Chine",
+    "categories": [
+      "Tables de pool"
+    ],
+    "description": "Rasson fabrique des tables de billard à Lushan, dans la province du Jiangxi, en Chine. L’entreprise a commencé en 1990 par la taille de l’ardoise de billard, puis a lancé sa propre marque en 2009. Ses tables sont aujourd’hui retenues par les grands circuits, dont la WPA, Matchroom et l’Ultimate Pool, pour des compétitions comme la Mosconi Cup et le World Pool Championship.",
+    "logo": {
+      "src": "brands/rasson.svg",
+      "alt": "Rasson"
+    },
     "order": 1
   },
   {
     "id": "supreme",
     "name": "Supreme",
-    "categories": ["Tables de pool"],
-    "logoNote": "logo à fournir",
+    "categories": [
+      "Tables de pool"
+    ],
+    "logo": {
+      "src": "brands/supreme.svg",
+      "alt": "Supreme Pool",
+      "colour": true
+    },
     "order": 2
   },
   {
     "id": "xingpai",
     "name": "Xingpai",
-    "logoNote": "logo à fournir",
+    "logo": {
+      "src": "brands/xingpai.svg",
+      "alt": "Xing Pai"
+    },
     "order": 3
+  },
+  {
+    "id": "ultimate-pool",
+    "name": "Ultimate Pool",
+    "logo": {
+      "src": "brands/ultimate-pool.svg",
+      "alt": "Ultimate Pool"
+    },
+    "order": 4
+  },
+  {
+    "id": "cpba",
+    "name": "CPBA",
+    "logo": {
+      "src": "brands/cpba.svg",
+      "alt": "CPBA"
+    },
+    "order": 5
+  },
+  {
+    "id": "aramith",
+    "name": "Aramith",
+    "logo": {
+      "src": "brands/aramith.svg",
+      "alt": "Aramith Billiard Balls"
+    },
+    "order": 6
   }
 ]

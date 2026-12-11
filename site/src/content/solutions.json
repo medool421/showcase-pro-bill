@@ -20,7 +20,7 @@
         "text": "Des clients qui découvrent le jeu et d’autres qui jouent souvent : la table doit convenir aux deux."
       }
     ],
-    "typical": "Une ou deux tables de pool 7 pieds, dans la finition qui va avec la salle.",
+    "typical": "Une ou deux tables de pool 7FT, dans la finition qui va avec la salle.",
     "image": {
       "src": "photos/solutions/hotels.jpg",
       "alt": "Table de billard dans le salon d’un hôtel, près de la cheminée et du bar",
@@ -49,7 +49,7 @@
         "text": "Assez d’espace autour de chaque table pour jouer sans gêner la table voisine."
       }
     ],
-    "typical": "Plusieurs tables de pool 7 pieds du même modèle, Rasson ou Supreme.",
+    "typical": "Plusieurs tables de pool 7FT du même modèle, Rasson ou Supreme.",
     "image": {
       "src": "photos/solutions/salles-de-jeux.jpg",
       "alt": "Salle de jeux avec de nombreuses tables de pool éclairées",
@@ -67,7 +67,7 @@
     "needs": [
       {
         "title": "Le bon format",
-        "text": "Une table de pool 7 pieds, avec assez de place autour pour jouer sans gêner la salle."
+        "text": "Une table de pool 7FT, avec assez de place autour pour jouer sans gêner la salle."
       },
       {
         "title": "La solidité",
@@ -78,7 +78,7 @@
         "text": "Un drap qui se brosse facilement et des billes faciles à remplacer."
       }
     ],
-    "typical": "Une table de pool 7 pieds.",
+    "typical": "Une table de pool 7FT.",
     "image": {
       "src": "photos/solutions/cafes.jpg",
       "alt": "Table de billard dans un café, des clients en pleine partie",
@@ -107,7 +107,7 @@
         "text": "Pool ou snooker, selon ce que joue le club."
       }
     ],
-    "typical": "Des tables de pool 7 pieds, ou du snooker sur demande.",
+    "typical": "Des tables de pool 7FT, ou du snooker sur demande.",
     "image": {
       "src": "photos/solutions/clubs.jpg",
       "alt": "Salle de club, un joueur en pleine partie sous le tableau des scores",

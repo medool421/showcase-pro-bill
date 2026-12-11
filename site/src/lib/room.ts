@@ -1,10 +1,10 @@
 // Room planner geometry, shared by the server render and the browser script.
-// Formats: the sizes the catalogue sells (pool 7 pieds) and snooker. Rule used: the playing surface plus one cue length on every side, so a player can draw the cue back from any
+// Formats: the sizes the catalogue sells (pool 7FT) and snooker. Rule used: the playing surface plus one cue length on every side, so a player can draw the cue back from any
 // cushion. Between two tables the space is shared (one cue length between them). All lengths in centimetres.
 
 export const FORMATS = {
-  '7': { label: '7 pieds', l: 198, w: 99 },
-  snooker: { label: 'Snooker 12 pieds', l: 357, w: 178 },
+  '7': { label: '7FT', l: 198, w: 99 },
+  snooker: { label: 'Snooker 12FT', l: 357, w: 178 },
 } as const;
 export const CUES = {
   standard: { label: 'Standard (1,47 m)', len: 147 },

@@ -25,7 +25,7 @@ export const coinMechanism = z.enum(['serie', 'option', 'non']);
 
 /**
  * The fields the comparison table shows, all optional. A value the company has not given stays empty and the site
- * shows "À confirmer": never fill one in from memory or from another site.
+ * shows "À confirmer": fill one in only from the company or the manufacturer's official site, never from memory.
  */
 const compare = z.object({
   playingSurface: z.string(),
@@ -37,7 +37,7 @@ const compare = z.object({
   weight: z.string(),
 }).partial();
 
-/** One professional table. The catalogue groups products by type, size and brand: "Pool 7 pieds Rasson". */
+/** One professional table. The catalogue groups products by type, size and brand: "Pool 7FT Rasson". */
 const products = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/products' }),
   schema: z.object({
@@ -47,12 +47,16 @@ const products = defineCollection({
     type: tableType,
     /** Nominal size in feet: 7 for a 7-foot pool table. */
     sizeFeet: z.number().int().positive(),
+    /** The maker no longer builds it: the card says so, and the comparison tables leave it out. */
+    discontinued: z.boolean().default(false),
     /** One or two sentences, only once the company has supplied them. */
     summary: z.string().optional(),
     /** At most three, shown on the card. */
     keySpecs: z.array(spec).max(3).default([]),
     compare: compare.default({}),
     coinMechanism: coinMechanism.optional(),
+    /** How the coin mechanism takes payment, shown on the "Monnayeur" line instead of the label above: "Jeton ou argent". */
+    coinModes: z.array(z.enum(['jeton', 'argent'])).min(1).optional(),
     /** The full datasheet on the product page, grouped. */
     specSections: z.array(z.object({ title: z.string(), rows: z.array(spec).min(1) })).default([]),
     images: z.array(image).default([]),
@@ -100,7 +104,8 @@ const solutions = defineCollection({
  * Brands the company distributes, shown in the home page's "Marques" section and on /marques.
  * logo: an SVG in src/assets/brands/, written "brands/rasson.svg" (one colour is enough: the site redraws it in
  * ivory). Until the file exists, leave logo out and set logoNote to "logo à fournir": the site shows the brand name
- * as a wordmark instead.
+ * as a wordmark instead. colour: true shows the logo in its own colours instead, for a shaded logo that one colour
+ * would make unreadable. scripts/build-brand-logo.mjs makes either kind from the brand's image.
  */
 const brands = defineCollection({
   loader: file('src/content/brands.json'),
@@ -113,6 +118,7 @@ const brands = defineCollection({
     logo: z.object({
       src: z.string().regex(/^brands\/[\w-]+\.svg$/, 'Un fichier SVG dans src/assets/brands/'),
       alt: z.string(),
+      colour: z.boolean().default(false),
     }).optional(),
     logoNote: z.literal('logo à fournir').optional(),
     order: z.number().int().default(0),
@@ -133,4 +139,28 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { products, references, solutions, brands, faq };
+/**
+ * The cloths a client can choose for a table, shown on /tapis, one block per brand in `order`. To add a brand: add it
+ * to brands.json (with its logo), then one entry here with its ranges. A colour's hex is only the swatch on screen;
+ * leave it out until the brand's colour card gives it, and the swatch shows the name alone.
+ */
+const cloths = defineCollection({
+  loader: file('src/content/cloths.json'),
+  schema: z.object({
+    brand: reference('brands'),
+    /** One or two sentences on the brand's cloths, only once the company has supplied them. */
+    description: z.string().optional(),
+    ranges: z.array(z.object({
+      name: z.string(),
+      /** What the range is for, e.g. "Pool, jeu intensif". */
+      note: z.string().optional(),
+      colours: z.array(z.object({
+        name: z.string(),
+        hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Une couleur #rrggbb').optional(),
+      })).default([]),
+    })).default([]),
+    order: z.number().int().default(0),
+  }),
+});
+
+export const collections = { products, references, solutions, brands, faq, cloths };

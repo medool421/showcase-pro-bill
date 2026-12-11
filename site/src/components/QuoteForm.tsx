@@ -9,7 +9,7 @@ interface Values { societe: string; type: string; nom: string; telephone: string
 type Errors = Partial<Record<Key, string>>;
 
 const CLIENT_TYPES = [['hotel', 'Hôtel'], ['salle', 'Salle de jeux'], ['cafe', 'Café'], ['club', 'Club'], ['autre', 'Autre']] as const;
-const PROJECTS: [Project, string][] = [['pool', 'Pool 7 pieds'], ['snooker', 'Snooker']];
+const PROJECTS: [Project, string][] = [['pool', 'Pool 7FT'], ['snooker', 'Snooker']];
 const LABELS: Record<Key, string> = { societe: 'Société ou établissement', type: 'Type d’établissement', nom: 'Nom et prénom', telephone: 'Téléphone', email: 'E-mail', ville: 'Ville', message: 'Votre message' };
 const EMPTY: Values = { societe: '', type: '', nom: '', telephone: '', email: '', ville: '', projets: [], message: '', website: '' };
 
