@@ -10,6 +10,8 @@ const image = z.object({
   alt: z.string(),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
+  /** True for a photo with a transparent background (a cut-out product shot): its frame shows no colour behind it. */
+  cutout: z.boolean().optional(),
 });
 
 const spec = z.object({ label: z.string(), value: z.string() });
@@ -24,7 +26,7 @@ export const tableType = z.enum(['pool', 'snooker']);
 export const coinMechanism = z.enum(['serie', 'option', 'non']);
 
 /**
- * The fields the comparison table shows, all optional. A value the company has not given stays empty and the site
+ * The spec fields every product page lists, all optional. A value the company has not given stays empty and the site
  * shows "À confirmer": fill one in only from the company or the manufacturer's official site, never from memory.
  */
 const compare = z.object({
@@ -47,7 +49,7 @@ const products = defineCollection({
     type: tableType,
     /** Nominal size in feet: 7 for a 7-foot pool table. */
     sizeFeet: z.number().int().positive(),
-    /** The maker no longer builds it: the card says so, and the comparison tables leave it out. */
+    /** The maker no longer builds it: the card says so, and the brand intro leaves it out. */
     discontinued: z.boolean().default(false),
     /** One or two sentences, only once the company has supplied them. */
     summary: z.string().optional(),

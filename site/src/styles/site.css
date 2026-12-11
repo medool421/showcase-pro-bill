@@ -22,9 +22,8 @@ img { max-width: 100%; }
 .container--narrow { max-width: calc(880px + 2 * var(--space-8)); }
 .section { padding-block: var(--space-16); }
 .section--alt { background: var(--surface-alt); }
-/* A section held in Salle whatever the theme (it carries data-theme="dark"), for pages that alternate light and dark. */
+/* A section on the main dark surface (it carries data-theme="dark"). */
 .section--salle { background: var(--surface); color: var(--ink); }
-.section--jour { background: var(--surface); color: var(--ink); }
 .section__head { display: grid; gap: var(--space-3); max-width: var(--measure); margin-block-end: var(--space-12); }
 .section__foot { margin-block-start: var(--space-12); }
 @media (min-width: 900px) {
@@ -53,14 +52,13 @@ img { max-width: 100%; }
 
 /* Home hero: one scene, always in Salle (the section carries data-theme="dark").
    Below 900px: the words sit over the top of the picture (the ceiling) under a dark fade, the table shows beneath
-   them, then the chips. The picture is pulled down by --hh-drop so the table clears the words.
+   them. The picture is pulled down by --hh-drop so the table clears the words.
    From 900px: the picture fills the whole hero and a dark overlay on the start side carries the words.
    --hh-toward-start points that overlay at the text, so the scene mirrors for right-to-left. */
 .home-hero { --hh-toward-start: to left; --hh-drop: var(--space-32); position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--surface); color: var(--ink); }
 [dir="rtl"] .home-hero { --hh-toward-start: to right; }
 .home-hero__media { grid-row: 1 / 3; grid-column: 1; z-index: -1; position: relative; margin-block-start: var(--hh-drop); aspect-ratio: 4 / 5; overflow: hidden; }
 .home-hero__text { grid-row: 1; grid-column: 1; display: grid; justify-items: start; gap: var(--space-4); padding-block-start: var(--space-8); inline-size: 100%; }
-.home-hero__entries { grid-row: 3; grid-column: 1; inline-size: 100%; padding-block-end: var(--space-12); }
 .home-hero picture { display: contents; }
 .home-hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .home-hero__shade { position: absolute; inset: 0; background:
@@ -93,9 +91,6 @@ img { max-width: 100%; }
 
 .home-hero__sub { max-width: 34ch; font-size: 17px; line-height: 28px; }
 .home-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin-block-start: var(--space-4); }
-.home-hero__entries ul { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; list-style: none; }
-.home-hero__chip { display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-4); box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--ink); font: 500 14px/20px var(--font-sans); letter-spacing: .02em; text-decoration: none; transition: border-color 200ms; }
-.home-hero__chip:hover { border-color: var(--ink); }
 /* Not yet confirmed or not yet supplied: a dashed edge and a note, never presented as fact. */
 
 @media (min-width: 600px) {
@@ -108,7 +103,6 @@ img { max-width: 100%; }
   .home-hero__media { grid-row: auto; grid-column: auto; position: absolute; inset: 0; margin: 0; aspect-ratio: auto; }
   .home-hero__text { grid-row: 2; padding-block-start: var(--space-16); }
   .home-hero__text .display { max-inline-size: 36rem; }
-  .home-hero__entries { grid-row: 3; padding-block: var(--space-8) var(--space-16); }
   .home-hero__sub { font-size: 20px; line-height: 32px; }
   .home-hero__shade { background:
     linear-gradient(to top, var(--surface) 0, var(--surface) 7rem, transparent 42%),
@@ -123,7 +117,6 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .home-hero--art .home-hero__light { animation: none; }
   .home-hero--art .home-hero__media::after { display: none; }
-  .home-hero__chip { transition: none; }
 }
 
 /* Equipment categories: a quiet list of italic serif links */
@@ -325,16 +318,9 @@ main { flex: 1 0 auto; }
 .contact__list { font-size: 17px; line-height: 28px; }
 .contact__line { display: block; }
 
-/* Theme: tell the browser which scheme each part uses (form controls, scrollbars) */
+/* The site is always dark: tell the browser (form controls, scrollbars) */
 :root, [data-theme="dark"] { color-scheme: dark; }
-[data-theme="light"] { color-scheme: light; }
 
-/* Theme switch in the header: same footprint and colour as the menu toggle; shows the glyph of the theme it switches to */
-.theme-switch { display: none; align-items: center; justify-content: center; flex: none; inline-size: var(--tap); block-size: var(--tap); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); cursor: pointer; transition: color 200ms; }
-.js .theme-switch { display: inline-flex; }
-.theme-switch:hover { color: var(--brass-text); }
-html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="light"]) .theme-switch .ub-icon--moon { display: none; }
-@media (prefers-reduced-motion: reduce) { .theme-switch { transition: none; } }
 
 /* Range plan: a range card's table drawn from above under its lamp, until every range in the row has a photo. */
 .range-plan { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-md); background: var(--surface); }
@@ -351,8 +337,6 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 @media (prefers-reduced-motion: reduce) { .range-plan svg { transition: none; } .ub-card:hover .range-plan svg { transform: none; } }
 
 /* Home hero: the secondary venues, introduced by a quiet lead-in */
-.home-hero__entries { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.home-hero__also { color: var(--ink-muted); font-size: 15px; line-height: 24px; }
 
 /* Catalogue: filters, then one group per type, size and brand */
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-12); margin-block-end: var(--space-12); }
@@ -365,21 +349,9 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 /* A type sold on request: the drawn table, one line, the quote button */
 .on-request-card__action { margin-block-start: var(--space-2); }
 
-/* A value not confirmed yet, in a spec list or the comparison: italic and muted, never read as a value */
-.spec-tbc, .compare__tbc { color: var(--ink-muted); font-family: var(--font-serif); font-style: italic; }
+/* A value not confirmed yet, in a spec list: italic and muted, never read as a value */
+.spec-tbc { color: var(--ink-muted); font-family: var(--font-serif); font-style: italic; }
 
-/* Comparison table: models in columns, fields in rows; scrolls sideways on narrow screens with the field names pinned */
-.compare__scroll { overflow-x: auto; border-block: 1px solid var(--line); }
-.compare__scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.compare__table { inline-size: 100%; min-inline-size: 760px; border-collapse: collapse; font-size: 15px; line-height: 24px; }
-.compare__table th, .compare__table td { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; border-block-end: 1px solid var(--line); }
-.compare__table tbody tr:last-child > * { border-block-end: 0; }
-.compare__table thead th, .compare__table thead td { padding-block: var(--space-4); border-block-end-color: var(--line-strong); }
-.compare__table tbody th { color: var(--ink-muted); font-weight: 500; white-space: nowrap; }
-.compare__table tbody th, .compare__table thead td { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface); }
-.compare__brand { display: block; color: var(--ink-muted); font-size: 13px; line-height: 20px; font-weight: 400; }
-.compare__model { color: var(--ink); font: 600 20px/26px var(--font-serif); text-decoration: none; }
-.compare__model:hover { color: var(--brass-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
 /* Venue page: the links under "Configuration courante" */
 .planner-link { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
@@ -437,7 +409,20 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .cloth-swatch { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 15px; line-height: 24px; }
 .cloth-swatch__chip { inline-size: 24px; block-size: 24px; border-radius: 50%; border: 1px solid var(--line-strong); }
 
-/* Phone menu: the brands are listed under Billards. */
+/* Header: Billards opens the list of brands (desktop), and lists them under its name in the phone menu. */
+.nav-drop { position: relative; display: flex; }
+.nav-drop__toggle { gap: var(--space-1); background: none; border: 0; cursor: pointer; }
+.nav-drop__toggle .ub-icon { transition: transform 200ms; }
+.nav-drop__toggle[aria-expanded="true"] .ub-icon { transform: rotate(180deg); }
+.nav-drop__toggle.is-current { color: var(--brass-text); }
+.nav-drop__panel { position: absolute; inset-block-start: calc(100% + var(--space-2)); inset-inline-start: 0; z-index: 20; display: grid; min-inline-size: 200px;
+  padding: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgb(0 0 0 / .28); }
+.nav-drop__panel[hidden] { display: none; }
+.nav-drop__link { display: flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-3); color: var(--ink); text-decoration: none; font: 500 14px/20px var(--font-sans); letter-spacing: .02em; border-radius: var(--radius-sm); }
+.nav-drop__link:hover, .nav-drop__link[aria-current="page"] { color: var(--brass-text); }
+.nav-drop__link:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
+.nav-drop__link--all { margin-block-start: var(--space-1); border-block-start: 1px solid var(--line); border-radius: 0; color: var(--ink-muted); }
+@media (prefers-reduced-motion: reduce) { .nav-drop__toggle .ub-icon { transition: none; } }
 .menu-group { display: grid; }
 .menu-group__title { margin: 0; }
 .menu-group__link { display: flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-6); color: var(--ink-muted); text-decoration: none; font: 500 20px/28px var(--font-serif); border-radius: var(--radius-sm); }
@@ -462,18 +447,14 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 @media (prefers-reduced-motion: reduce) { .brand-card { transition: none; } }
 .brand-page__models { max-width: var(--measure); margin-block-start: var(--space-4); color: var(--ink-muted); }
 
-/* Header, desktop: the kit's Mega Menu Showcase (src/components/menus). Its colour names are mapped to the site's
-   tokens, the menu bar sits flat in the header, and panels open across the header's width. */
-.site-mm { --c-border: var(--line); --c-bg: var(--surface); --c-bg-1: var(--surface-raised); --c-bg-2: var(--surface-alt);
-  --c-text-1: var(--ink); --c-text-2: var(--ink); --c-primary-light: var(--brass); --c-accent: var(--baize); --c-success: var(--walnut);
-  --c-on-primary: var(--on-brass); --r-lg: var(--radius-sm); --r-xl: var(--radius-md); --sp-2: var(--space-2); --sp-3: var(--space-3);
-  --sp-4: var(--space-4); --sp-5: 20px; --sp-6: var(--space-6); }
-.ub-header__inner { position: relative; }
-.ub-header .site-mm .mm { position: static; width: auto; }
-.ub-header .site-mm .mm .mm__bar { padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.ub-header .site-mm .mm__trigger, .ub-header .site-mm .mm__link { padding-inline: var(--space-3); font: 500 14px/20px var(--font-sans); letter-spacing: .02em; }
-.ub-header .site-mm .mm__trigger:hover, .ub-header .site-mm .mm__link:hover, .ub-header .site-mm .mm__trigger[aria-expanded="true"] { color: var(--brass-text); background: none; }
-.ub-header .site-mm .mm__trigger.is-current, .ub-header .site-mm .mm__link[aria-current="page"] { color: var(--brass-text); }
-.ub-header .site-mm .mm__panel { inset-inline: var(--space-8); margin-inline: auto; width: min(var(--mm-panel-width), calc(100% - 2 * var(--space-8))); }
-.ub-header .site-mm .mms__title { font: 500 12px/16px var(--font-sans); letter-spacing: .12em; color: var(--ink-muted); }
-.ub-header .site-mm .mms__tile-label { font: 500 24px/30px var(--font-serif); }
+/* A cut-out photo (transparent background) sits straight on the page, with no frame colour behind it. */
+.ub-photo--cutout .ub-photo__frame { background: transparent; }
+
+/* Phones and tablets (the width where the menu button replaces the nav): no quote button, the logo centred and
+   the menu button at the end. The three-column grid keeps the logo in the true middle. */
+@container (max-width: 1039px) {
+  .ub-header__inner { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .ub-header__inner > .ub-logo { grid-column: 2; }
+  .ub-header__inner > .ub-header__actions { grid-column: 3; justify-self: end; margin-inline-start: 0; }
+  .site-header__quote { display: none; }
+}

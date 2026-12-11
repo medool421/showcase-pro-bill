@@ -17,13 +17,6 @@ const tall = localImage(hp?.srcPortrait) ?? wide;
 const wideSet = wide && tall !== wide ? await getImage({ src: wide, widths: widthsFor(wide), format: 'webp', quality: 80 }) : undefined;
 const photo = Boolean(hp);
 
-// Salles de jeux are the audience; hotels, cafés and clubs come second, as chips to their own pages.
-const entries = [
-  { label: 'Hôtels', href: '/solutions/hotels' },
-  { label: 'Cafés & lounges', href: '/solutions/cafes' },
-  { label: 'Clubs', href: '/solutions/clubs' },
-];
-
 // The table, long side vertical. Bed 432 × 912 inside a walnut rail; sights at the real pitch (an eighth of the
 // length, a quarter of the width); the head string on the second sight.
 const W = 520, H = 1000, R = 44;
@@ -65,17 +58,12 @@ const headString = R + 2 * pitch;
   </div>
 
   <div class="container home-hero__text">
-    <h1 id="hero-title" class="display">Tables de billard pour salles de jeux</h1>
-    <p class="lead home-hero__sub">Pool 7FT Rasson et Supreme, snooker Rasson et Xingpai : des tables faites pour jouer toute la journée.</p>
+    <h1 id="hero-title" class="display">LA PRÉCISION AU PLUS HAUT NIVEAU</h1>
+    <p class="lead home-hero__sub">Revendeur exclusif au Maroc de marques internationales telles que Xing Pai et Rasson. Des tables conçues pour répondre aux exigences des clubs et des joueurs de haut niveau.</p>
     <div class="home-hero__actions">
       <Button variant="primary" size="lg" href={QUOTE_HREF}>Demander un devis</Button>
       <Button variant="ghost" href="/tables" icon="arrow">Voir le catalogue</Button>
     </div>
   </div>
-
-  <nav class="container home-hero__entries" aria-labelledby="hero-also">
-    <p id="hero-also" class="home-hero__also">Aussi pour</p>
-    <ul>{entries.map((e) => <li><a class="home-hero__chip" href={e.href}>{e.label}</a></li>)}</ul>
-  </nav>
 
 </section>

@@ -31,20 +31,20 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 | `src/data/company.json` | Phone, WhatsApp, e-mail, address, hours. Empty fields are not shown anywhere: fill them once the company confirms them. |
 | `src/content/` | Products, brands, references, client types (Solutions) and FAQ as JSON. The shapes in `src/content.config.ts` match the Sanity schema, so the pages will not change when the content moves to the CMS. |
 | `cms/schemas/product.js` | The Sanity schema for a table, field for field the same as the `products` collection. Ready for when the CMS is set up. |
-| `src/lib/catalogue.ts` | Catalogue queries: groups (type, size, brand), the comparison rows, and when Réalisations appears. |
+| `src/lib/catalogue.ts` | Catalogue queries: groups (type, size, brand), the spec rows every product page lists, and when Réalisations appears. |
 | `src/lib/room.ts` | The room planner on Solutions: playing surface plus one cue length on every side, shared between neighbouring tables. |
 | `src/components/ToProvide.astro` | The "À fournir" marker: lists facts the company still has to supply on a page. Demo mode only. |
 
 ## Pages
 
-Home, Tables (the catalogue, with filters by type and brand and the 7-foot comparison), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
+Home, Tables (a choice of brand), one page per brand (`/billards/<brand>`), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
 
 ## The catalogue
 
 - The site lists professional tables for salles de jeux only: pool 7FT (Rasson: Apollo II, Vanquish II, Ironman, plus Apollo and Vanquish marked `discontinued`; Supreme: Winner, Match) and snooker.
 - Each product has a brand, a type (`pool` or `snooker`) and a size in feet; the catalogue groups them as "Pool 7FT Rasson".
 - A type gets its filter and its page (`/tables/snooker`) as soon as one product of it is published. Until then snooker shows one card, "Snooker professionnel, gamme complète sur demande", with the quote button.
-- Comparison fields (`compare`) and the coin mechanism are optional: an empty one shows "À confirmer" on the site. Never fill one in from memory or from another site.
+- Spec fields (`compare`, listed on every product page) and the coin mechanism are optional: an empty one shows "À confirmer" on the site. Never fill one in from memory or from another site.
 - Réalisations (home section and navigation) appear once two real installations with a photo exist (not samples).
 
 ## Content rules

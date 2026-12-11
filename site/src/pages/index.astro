@@ -12,14 +12,13 @@ import { getBrandMarks } from '../lib/brands';
 import { getCatalogue, getRealReferences, REFERENCES_THRESHOLD, typeHref } from '../lib/catalogue';
 import { COMPANY, DEMO, PHONE, QUOTE_ENDPOINT, quoteHref } from '../lib/site';
 
-const { products, groups } = await getCatalogue();
+const { groups } = await getCatalogue();
 const brandMarks = await getBrandMarks();
 
 // Opening hours sit next to the quote form. Until company.json confirms them they show marked "À confirmer" in demo
 // mode and are left out of the live site.
 const hoursConfirmed = Boolean(COMPANY.confirmed?.hours);
 const showHours = COMPANY.hours.length > 0 && (hoursConfirmed || DEMO);
-const pool7 = products.filter((p) => p.data.type === 'pool' && p.data.sizeFeet === 7 && !p.data.discontinued);
 // Snooker gets one card for every brand and size, to its own page.
 const snookerGroups = groups.filter((g) => g.type === 'snooker');
 const snookerBrands = [...new Set(snookerGroups.map((g) => g.brand.data.name))];
@@ -72,11 +71,6 @@ const quoteDark = !showReferences;
           <OnRequestCard title="Snooker professionnel" text="Gamme complète sur demande." href={quoteHref('snooker')} />
         )}
       </div>
-      {pool7.length > 1 && (
-        <div class="section__foot">
-          <Button variant="ghost" href={`${typeHref('pool')}#comparatif`} icon="arrow">Comparer les {pool7.length} modèles 7FT</Button>
-        </div>
-      )}
     </div>
   </section>
 

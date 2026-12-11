@@ -3,7 +3,8 @@
 // which resizes it into WebP with a srcset. Any other src (an absolute URL, later a Sanity image) stays a plain <img>.
 import type { ImageMetadata } from 'astro';
 
-export interface Photo { src: string; alt: string; width: number; height: number; srcset?: string; sizes?: string }
+/** cutout: the photo has a transparent background, so its frame shows no colour behind it. */
+export interface Photo { src: string; alt: string; width: number; height: number; srcset?: string; sizes?: string; cutout?: boolean }
 
 const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/**/*.{jpg,jpeg,png,webp}', { eager: true });
 

@@ -6,7 +6,6 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SampleNotice from '../components/SampleNotice.astro';
 import { SITE_NAME } from '../lib/site';
-import { THEME_COLORS, THEME_KEY } from '../lib/theme';
 
 interface Props {
   /** Page title, without the site name. Omit on the home page. */
@@ -23,21 +22,11 @@ const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} : tables de 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content={THEME_COLORS.dark} />
+    <meta name="theme-color" content="#100e0b" />
     <meta name="color-scheme" content="dark" />
-    <!-- Before the first paint: mark JavaScript as available and apply a saved theme, so nothing flashes or moves. -->
-    <script is:inline define:vars={{ key: THEME_KEY, colors: THEME_COLORS }}>
-      var d = document.documentElement;
-      d.classList.add('js');
-      try {
-        var t = localStorage.getItem(key);
-        if (t === 'light' || t === 'dark') {
-          d.dataset.theme = t;
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', colors[t]);
-          document.querySelector('meta[name="color-scheme"]').setAttribute('content', t);
-        }
-      } catch (e) {}
-    </script>
+    <!-- The site is always in Salle (dark); theme-color matches `surface` in tokens.css and tints the browser's address bar.
+         Before the first paint: mark JavaScript as available, so nothing flashes or moves. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

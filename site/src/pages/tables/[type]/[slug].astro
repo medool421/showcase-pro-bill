@@ -65,14 +65,13 @@ const facts = [
             {p.datasheet
               ? <Button variant="ghost" href={p.datasheet.href} icon="download">Fiche technique</Button>
               : p.specSections.length > 0 && <Button variant="ghost" href="#fiche">Fiche technique</Button>}
-            {p.type === 'pool' && p.sizeFeet === 7 && !p.discontinued && <Button variant="ghost" href={`${typeHref(p.type)}#comparatif`} icon="arrow">Comparer les modèles</Button>}
           </div>
         </div>
       </div>
     </div>
 
     {p.specSections.length > 0 && (
-      <section class="section section--jour" data-theme="light" id="fiche">
+      <section class="section section--alt" id="fiche">
         <div class="container">
           <div class="spec-wrap">
             <SpecTable model={name} sections={p.specSections} download={p.datasheet} />
