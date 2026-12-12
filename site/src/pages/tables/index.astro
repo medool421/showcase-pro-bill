@@ -1,17 +1,19 @@
 ---
-// The catalogue's front door: one card per brand with tables, each to its own page (/billards/rasson), like the
+// The catalogue's front door: one card per brand with pool tables, each to its own page (/billards/rasson), like the
 // header's Billards menu. Snooker has its own page (/tables/snooker), opened from the header.
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import ExclusiveBadge from '../../components/ExclusiveBadge.astro';
 import { getCatalogue } from '../../lib/catalogue';
 import { getBrandMarks } from '../../lib/brands';
 
-const { products, brands } = await getCatalogue();
+const { products, brandsByType } = await getCatalogue();
+const brands = brandsByType.pool;
 const marks = new Map((await getBrandMarks()).map((m) => [m.id, m]));
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 const cards = brands.map((b) => {
-  const models = products.filter((p) => p.data.brand.id === b.id && !p.data.discontinued).map((p) => p.data.name);
-  return { id: b.id, name: b.data.name, logo: marks.get(b.id)?.logo, models, href: `/billards/${b.id}` };
+  const models = products.filter((p) => p.data.brand.id === b.id && p.data.type === 'pool' && !p.data.discontinued).map((p) => p.data.name);
+  return { id: b.id, name: b.data.name, exclusive: b.data.exclusive, logo: marks.get(b.id)?.logo, models, href: `/billards/${b.id}` };
 });
 ---
 <Base title="Tables de billard" description={`Tables de billard pour les salles de jeux, par marque : ${list(cards.map((c) => c.name))}. Prix sur devis.`}>
@@ -35,6 +37,7 @@ const cards = brands.map((b) => {
               ? <span class="brand__mark" aria-hidden="true" style={`--logo-src: url(${JSON.stringify(c.logo.src)})`}></span>
               : <span class="brand-card__word" aria-hidden="true">{c.name}</span>}
           </div>
+          {c.exclusive && <ExclusiveBadge />}
           <h2 class="heading"><a class="brand-card__link" href={c.href}>Billards {c.name}</a></h2>
           {c.models.length > 0 && <p class="brand-card__models">{list(c.models)}</p>}
           <span class="brand-card__more" aria-hidden="true">Voir les tables<Icon name="arrow" size={18} /></span>

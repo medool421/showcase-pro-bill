@@ -71,7 +71,10 @@ export async function getCatalogue() {
 
   const types = (Object.keys(TYPE_LABELS) as TableType[]).filter((t) => products.some((p) => p.data.type === t));
   const usedBrands = brands.filter((b) => products.some((p) => p.data.brand.id === b.id));
-  return { products, brands: usedBrands, brandOf, groups, types };
+  // The brands per type: Billards lists the pool brands, Snooker the snooker brands.
+  const brandsByType = Object.fromEntries((Object.keys(TYPE_LABELS) as TableType[]).map((t) =>
+    [t, usedBrands.filter((b) => products.some((p) => p.data.brand.id === b.id && p.data.type === t))])) as Record<TableType, Brand[]>;
+  return { products, brands: usedBrands, brandsByType, brandOf, groups, types };
 }
 
 /** The full name a visitor knows the table by: "Rasson Apollo". */
@@ -79,6 +82,10 @@ export const fullName = (p: Product, brand: Brand) => `${brand.data.name} ${p.da
 
 export const typeHref = (type: TableType) => `/tables/${type}`;
 export const productHref = (p: Product) => `/tables/${p.data.type}/${p.id}`;
+
+/** One brand's tables of one type: /billards/rasson (pool), /snooker/rasson (snooker). */
+export const BRAND_PATH: Record<TableType, string> = { pool: '/billards', snooker: '/snooker' };
+export const brandHref = (type: TableType, brandId: string) => `${BRAND_PATH[type]}/${brandId}`;
 
 /** Real installations only (never samples, even in demo mode), with a photo. */
 export async function getRealReferences() {

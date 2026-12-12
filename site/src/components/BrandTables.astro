@@ -1,0 +1,45 @@
+---
+// One brand's tables of one type, the body of /billards/<brand> (pool) and /snooker/<brand> (snooker). Models the
+// maker no longer builds stay on the cards (tagged) but are left out of the intro.
+import Base from '../layouts/Base.astro';
+import CatalogueGroup from './CatalogueGroup.astro';
+import ToProvide from './ToProvide.astro';
+import ExclusiveBadge from './ExclusiveBadge.astro';
+import { getCatalogue, type Brand, type TableType } from '../lib/catalogue';
+
+interface Props { brand: Brand; type: TableType }
+const { brand, type } = Astro.props;
+const name = brand.data.name;
+const kind = type === 'snooker' ? 'snooker' : 'billard';
+const heading = type === 'snooker' ? `Snooker ${name}` : `Billards ${name}`;
+
+const { products, brandOf, groups } = await getCatalogue();
+const mine = groups.filter((g) => g.brand.id === brand.id && g.type === type);
+const current = products.filter((p) => brandOf(p).id === brand.id && p.data.type === type && !p.data.discontinued);
+const models = current.map((p) => p.data.name);
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+---
+<Base title={`Tables de ${kind} ${name}`} description={`Les tables de ${kind} ${name} pour les salles de jeux${models.length ? ' : ' + list(models) : ''}. Prix sur devis.`}>
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        {brand.data.exclusive && <ExclusiveBadge />}
+        <h1 class="display">{heading}</h1>
+        {/* The lead presents the brand (its description in brands.json); the line under it names the models. */}
+        <p class="lead">{brand.data.description ?? `${name}, des tables de ${kind} pour les salles de jeux.`}</p>
+        <p class="brand-page__models">
+          {models.length > 0 ? `Les modèles ${name} : ${list(models)}. ` : ''}Chaque modèle se décline en plusieurs finitions, le devis précise la vôtre.
+        </p>
+        {!brand.data.description && (
+          <ToProvide items={[`Une présentation de ${name} : origine, savoir-faire, compétitions ou références (le site officiel de la marque suffit)`]} />
+        )}
+      </div>
+    </div>
+  </div>
+
+  <div class="container section section--after-head catalogue">
+    <div class="cat-groups">
+      {mine.map((g) => <CatalogueGroup group={g} />)}
+    </div>
+  </div>
+</Base>

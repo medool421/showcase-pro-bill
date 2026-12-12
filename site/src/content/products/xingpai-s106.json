@@ -1,0 +1,102 @@
+{
+  "name": "S106-12S",
+  "brand": "xingpai",
+  "type": "snooker",
+  "sizeFeet": 12,
+  "coinMechanism": "non",
+  "summary": "Une table de snooker au bon rapport qualité-prix, parmi les plus vendues dans les clubs du monde entier.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "356 × 178 cm"
+    },
+    {
+      "label": "Ardoise",
+      "value": "4,5 cm, classe A"
+    },
+    {
+      "label": "Drap",
+      "value": "Hainsworth Smart"
+    }
+  ],
+  "compare": {
+    "playingSurface": "356 × 178 cm (snooker 12 pieds)",
+    "outerSize": "385 × 206 × 85 cm",
+    "slate": "4,5 cm, classe A",
+    "cushions": "Bande acier à ressort type 1, Northern Rubber (Royaume-Uni)",
+    "cloth": "Hainsworth Smart",
+    "weight": "1 327,13 kg"
+  },
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "356 × 178 cm"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "385 × 206 × 85 cm"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "4,5 cm, classe A"
+        }
+      ]
+    },
+    {
+      "title": "Bandes et drap",
+      "rows": [
+        {
+          "label": "Bandes",
+          "value": "Bande acier à ressort type 1, Northern Rubber (Royaume-Uni)"
+        },
+        {
+          "label": "Rail de bande",
+          "value": "Acier au carbone"
+        },
+        {
+          "label": "Drap",
+          "value": "Hainsworth Smart"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Caisson et pieds",
+          "value": "Chêne et pin importés"
+        },
+        {
+          "label": "Chauffage",
+          "value": "Non"
+        },
+        {
+          "label": "Poids",
+          "value": "1 327,13 kg"
+        }
+      ]
+    },
+    {
+      "title": "Fournis avec la table",
+      "rows": [
+        {
+          "label": "Billes",
+          "value": "1 jeu Aramith Super Crystal (Belgique)"
+        },
+        {
+          "label": "Accessoires",
+          "value": "4 queues, 1 tête de râteau courte, triangle, housse, 12 craies, brosse"
+        }
+      ]
+    }
+  ],
+  "order": 15
+}

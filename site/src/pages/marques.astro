@@ -1,4 +1,5 @@
 ---
+import ExclusiveBadge from '../components/ExclusiveBadge.astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Tag from '../components/Tag.astro';
@@ -10,7 +11,7 @@ import { getBrandMarks } from '../lib/brands';
 const brands = published(await getCollection('brands')).sort((a, b) => a.data.order - b.data.order);
 const logos = new Map((await getBrandMarks()).map((m) => [m.id, m.logo]));
 ---
-<Base title="Marques" description="Les marques de tables de billard distribuées par Pro Billard : Rasson, Supreme et Xingpai.">
+<Base title="Marques" description="Les marques de tables de billard distribuées par Pro Billard : Rasson, Supreme et Xing Pai.">
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
@@ -38,6 +39,7 @@ const logos = new Map((await getBrandMarks()).map((m) => [m.id, m.logo]));
               <div class="brand__body">
                 {b.data.categories.length > 0 && <Tag tone="neutral">{b.data.categories.map((c, i) => (i ? c.toLowerCase() : c)).join(', ')}</Tag>}
                 <h2 class="heading">{b.data.name}</h2>
+                {b.data.exclusive && <ExclusiveBadge />}
                 {b.data.country && <p class="brand__country">{b.data.country}</p>}
                 {b.data.description && <p class="brand__text">{b.data.description}</p>}
                 {b.data.website && <p><a class="ub-link" href={b.data.website} rel="noopener">Site de la marque</a></p>}

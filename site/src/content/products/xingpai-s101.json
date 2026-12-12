@@ -1,0 +1,102 @@
+{
+  "name": "S101-12S",
+  "brand": "xingpai",
+  "type": "snooker",
+  "sizeFeet": 12,
+  "coinMechanism": "non",
+  "summary": "La table officielle du Championnat du monde de snooker, du UK Championship et du Masters, pour les compétitions internationales et les grands clubs.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "356 × 178 cm"
+    },
+    {
+      "label": "Ardoise",
+      "value": "5 cm, classe S"
+    },
+    {
+      "label": "Drap",
+      "value": "Strachan 6811 #10"
+    }
+  ],
+  "compare": {
+    "playingSurface": "356 × 178 cm (snooker 12 pieds)",
+    "outerSize": "385 × 206 × 85 cm",
+    "slate": "5 cm, classe S",
+    "cushions": "Bande de tournoi professionnelle, Northern Rubber (Royaume-Uni)",
+    "cloth": "Strachan 6811 #10",
+    "weight": "1 456,68 kg"
+  },
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "356 × 178 cm"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "385 × 206 × 85 cm"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "5 cm, classe S, rectifiée en 9 passes"
+        }
+      ]
+    },
+    {
+      "title": "Bandes et drap",
+      "rows": [
+        {
+          "label": "Bandes",
+          "value": "Bande de tournoi professionnelle, Northern Rubber (Royaume-Uni)"
+        },
+        {
+          "label": "Rail de bande",
+          "value": "Acier à ressort au manganèse 65"
+        },
+        {
+          "label": "Drap",
+          "value": "Strachan 6811 #10"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Pieds",
+          "value": "Chêne ou catalpa importé"
+        },
+        {
+          "label": "Chauffage",
+          "value": "Oui, système à température constante au graphène"
+        },
+        {
+          "label": "Poids",
+          "value": "1 456,68 kg"
+        }
+      ]
+    },
+    {
+      "title": "Fournis avec la table",
+      "rows": [
+        {
+          "label": "Billes",
+          "value": "1 jeu Aramith Super Crystal (Belgique)"
+        },
+        {
+          "label": "Accessoires",
+          "value": "Éclairage de table, 4 queues G-012TE, 2 têtes de râteau longues, 1 courte, triangle en bois, râtelier, housse, tableau de score électronique, brosse en crin de 30 cm, 10 procédés de 10 mm, 60 craies, outil de réparation des queues"
+        }
+      ]
+    }
+  ],
+  "order": 13
+}

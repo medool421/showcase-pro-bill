@@ -1,0 +1,6 @@
+---
+// The badge on a brand for which Pro Billard is the official and exclusive dealer in Morocco (exclusive: true in brands.json).
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<span class:list={['exclusive-badge', cls]}>Distributeur officiel et exclusif au Maroc</span>

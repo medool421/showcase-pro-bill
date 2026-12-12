@@ -3,19 +3,25 @@
 // without JavaScript the footer still lists every page.
 import Button from './Button.astro';
 import Icon from './Icon.astro';
-import { MAIN_NAV, SUPPORT_NAV, PHONE, QUOTE_HREF, currentSection, telHref } from '../lib/site';
-import { showReferences, getCatalogue } from '../lib/catalogue';
+import { MAIN_NAV, SUPPORT_NAV, PHONE, QUOTE_HREF, SNOOKER_HREF, currentSection, telHref } from '../lib/site';
+import { showReferences, getCatalogue, brandHref, BRAND_PATH, type TableType } from '../lib/catalogue';
 const current = currentSection(Astro.url.pathname);
 // Réalisations is listed only once two real installations are published.
 const withRefs = await showReferences();
-const { brands } = await getCatalogue();
+const { brandsByType } = await getCatalogue();
 const mainNav = MAIN_NAV.filter((it) => it.href !== '/realisations' || withRefs);
-// Billards opens a list of the brands that have tables, each to its own page (/billards/rasson): a dropdown on
-// desktop, a group in the phone menu.
-const BILLARDS_HREF = '/tables';
-const brandLinks = brands.map((b) => ({ label: b.data.name, href: `/billards/${b.id}` }));
+// Billards and Snooker each open a list of their brands, each to its own page (/billards/rasson, /snooker/xingpai):
+// a dropdown on desktop, a group in the phone menu. "Toutes les marques" goes to the entry's own page.
 const path = Astro.url.pathname.replace(/\/$/, '');
-const billardsCurrent = current === BILLARDS_HREF || path.startsWith('/billards/');
+const DROPS: Record<string, TableType> = { '/tables': 'pool', [SNOOKER_HREF]: 'snooker' };
+const dropOf = (href: string) => {
+  const type = DROPS[href];
+  if (!type) return undefined;
+  const links = brandsByType[type].map((b) => ({ label: b.data.name, href: brandHref(type, b.id) }));
+  const isCurrent = current === href || path.startsWith(BRAND_PATH[type] + '/');
+  return links.length > 0 ? { id: `nav-${type}`, links, isCurrent } : undefined;
+};
+const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href) }));
 ---
 <header class="ub-header" data-site-header>
   <div class="ub-header__inner">
@@ -24,15 +30,15 @@ const billardsCurrent = current === BILLARDS_HREF || path.startsWith('/billards/
       <img class="ub-logo__light" src="/logo-light.png" alt="" width="244" height="160" />
     </a>
     <nav class="ub-nav" aria-label="Navigation principale">
-      {mainNav.map((it) => (it.href === BILLARDS_HREF && brandLinks.length > 0 ? (
+      {nav.map((it) => (it.drop ? (
         <div class="nav-drop" data-nav-drop>
-          <button type="button" class:list={['ub-nav__link', 'nav-drop__toggle', { 'is-current': billardsCurrent }]}
-            aria-expanded="false" aria-controls="nav-billards">
+          <button type="button" class:list={['ub-nav__link', 'nav-drop__toggle', { 'is-current': it.drop.isCurrent }]}
+            aria-expanded="false" aria-controls={it.drop.id}>
             {it.label}<Icon name="chevron" size={16} />
           </button>
-          <div id="nav-billards" class="nav-drop__panel" hidden>
-            {brandLinks.map((b) => <a href={b.href} class="nav-drop__link" aria-current={path === b.href ? 'page' : undefined}>{b.label}</a>)}
-            <a href={BILLARDS_HREF} class="nav-drop__link nav-drop__link--all" aria-current={path === BILLARDS_HREF ? 'page' : undefined}>Toutes les marques</a>
+          <div id={it.drop.id} class="nav-drop__panel" hidden>
+            {it.drop.links.map((b) => <a href={b.href} class="nav-drop__link" aria-current={path === b.href ? 'page' : undefined}>{b.label}</a>)}
+            <a href={it.href} class="nav-drop__link nav-drop__link--all" aria-current={path === it.href ? 'page' : undefined}>Toutes les marques</a>
           </div>
         </div>
       ) : (
@@ -51,11 +57,11 @@ const billardsCurrent = current === BILLARDS_HREF || path.startsWith('/billards/
   </div>
   <nav id="site-menu" class="ub-menu" aria-label="Menu" hidden>
     <div class="ub-menu__list">
-      {mainNav.map((it) => (it.href === BILLARDS_HREF && brandLinks.length > 0 ? (
+      {nav.map((it) => (it.drop ? (
         <div class="menu-group">
           <p class="ub-menu__link menu-group__title">{it.label}</p>
-          {brandLinks.map((b) => <a href={b.href} class="menu-group__link" aria-current={path === b.href ? 'page' : undefined}>{b.label}</a>)}
-          <a href={BILLARDS_HREF} class="menu-group__link" aria-current={path === BILLARDS_HREF ? 'page' : undefined}>Toutes les marques</a>
+          {it.drop.links.map((b) => <a href={b.href} class="menu-group__link" aria-current={path === b.href ? 'page' : undefined}>{b.label}</a>)}
+          <a href={it.href} class="menu-group__link" aria-current={path === it.href ? 'page' : undefined}>Toutes les marques</a>
         </div>
       ) : (
         <a href={it.href} class="ub-menu__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>

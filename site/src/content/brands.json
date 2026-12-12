@@ -1,6 +1,7 @@
 [
   {
     "id": "rasson",
+    "exclusive": true,
     "name": "Rasson",
     "country": "Chine",
     "categories": [
@@ -32,8 +33,10 @@
   },
   {
     "id": "xingpai",
-    "name": "Xingpai",
+    "exclusive": true,
+    "name": "Xing Pai",
     "country": "Chine",
+    "description": "Xing Pai fabrique des tables de billard depuis 1987, à Pékin, en Chine. La marque est aujourd’hui le fournisseur officiel des tables du World Snooker Tour : sa S101 est la table du Championnat du monde de snooker, du UK Championship et du Masters. Ses tables ont été validées par la WPBSA, l’EBSA et l’IBSF, et plus de 300 000 tables ont été produites, pour plus de 70 pays. Xing Pai a été la première marque chinoise du billard certifiée ISO 9001 et ISO 14001.",
     "categories": [
       "Tables de snooker"
     ],

@@ -1,16 +1,91 @@
 {
-  "name": "S105",
+  "name": "S105-12S",
   "brand": "xingpai",
   "type": "snooker",
   "sizeFeet": 12,
   "coinMechanism": "non",
+  "summary": "Une table de snooker 12 pieds pour les clubs, avec ardoise de 4,5 cm, bandes Northern Rubber et drap Hainsworth Smart.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "356 × 178 cm"
+    },
+    {
+      "label": "Ardoise",
+      "value": "4,5 cm"
+    },
+    {
+      "label": "Drap",
+      "value": "Hainsworth Smart"
+    }
+  ],
+  "compare": {
+    "playingSurface": "356 × 178 cm (snooker 12 pieds)",
+    "outerSize": "385 × 206 × 85 cm",
+    "slate": "4,5 cm",
+    "cushions": "Bande acier à ressort type 1, Northern Rubber (Royaume-Uni)",
+    "cloth": "Hainsworth Smart",
+    "weight": "1 299,43 kg"
+  },
   "specSections": [
     {
-      "title": "Référence",
+      "title": "Dimensions",
       "rows": [
         {
-          "label": "Autre référence",
-          "value": "XW105-12S"
+          "label": "Surface de jeu",
+          "value": "356 × 178 cm"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "385 × 206 × 85 cm"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "4,5 cm"
+        }
+      ]
+    },
+    {
+      "title": "Bandes et drap",
+      "rows": [
+        {
+          "label": "Bandes",
+          "value": "Bande acier à ressort type 1, Northern Rubber (Royaume-Uni)"
+        },
+        {
+          "label": "Drap",
+          "value": "Hainsworth Smart"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Bois",
+          "value": "Chêne et pin importés"
+        },
+        {
+          "label": "Chauffage",
+          "value": "Non"
+        },
+        {
+          "label": "Poids",
+          "value": "1 299,43 kg"
+        }
+      ]
+    },
+    {
+      "title": "Fournis avec la table",
+      "rows": [
+        {
+          "label": "Billes",
+          "value": "1 jeu Aramith Super Crystal (Belgique)"
         }
       ]
     }
