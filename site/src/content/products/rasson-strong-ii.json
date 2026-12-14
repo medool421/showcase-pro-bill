@@ -4,5 +4,107 @@
   "type": "snooker",
   "sizeFeet": 12,
   "coinMechanism": "non",
+  "summary": "Table de snooker 12FT aux pieds tournés et filets métalliques, table officielle du Champion of Champions (2018-2020, puis 2022-2026). Chauffage de l’ardoise intégré.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "357 × 178 cm"
+    },
+    {
+      "label": "Ardoise",
+      "value": "45 mm, 5 pièces"
+    },
+    {
+      "label": "Bandes",
+      "value": "Northern Rubber"
+    }
+  ],
+  "compare": {
+    "playingSurface": "357 × 178 cm (snooker 12FT)",
+    "outerSize": "384 × 205 × 85 cm",
+    "slate": "45 mm, 5 pièces",
+    "cushions": "Northern Rubber",
+    "cloth": "Vert (autres coloris sur demande)",
+    "ballReturn": "Non, billes gardées dans les poches"
+  },
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "357 × 178 cm"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "384 × 205 × 85 cm"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise et réglage",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "45 mm, 5 pièces, rectifiée à moins de 0,1 mm"
+        },
+        {
+          "label": "Structure",
+          "value": "Cadre acier et bois : 3 profilés en acier n° 5 et 30 vis de réglage fin, 6 par ardoise"
+        }
+      ]
+    },
+    {
+      "title": "Bandes et drap",
+      "rows": [
+        {
+          "label": "Bandes",
+          "value": "Northern Rubber"
+        },
+        {
+          "label": "Rail",
+          "value": "Placage Adamath-bambou, résistant aux rayures, à l’humidité et à la chaleur"
+        },
+        {
+          "label": "Renfort de bande",
+          "value": "Plaque d’acier de 10 mm"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Poches",
+          "value": "Poches à panier (les billes y restent), en cuir de vachette pleine fleur importé, coins en laiton, 4 rails anti-chute"
+        },
+        {
+          "label": "Chauffage",
+          "value": "Chauffage sous l’ardoise, à thermostat"
+        },
+        {
+          "label": "Compétition",
+          "value": "Table officielle du Champion of Champions 2018-2020 et 2022-2026"
+        }
+      ]
+    },
+    {
+      "title": "Finitions",
+      "rows": [
+        {
+          "label": "Table",
+          "value": "Noir ou gris"
+        },
+        {
+          "label": "Filets",
+          "value": "Argent ou or"
+        },
+        {
+          "label": "Drap",
+          "value": "Vert (autres coloris sur demande)"
+        }
+      ]
+    }
+  ],
   "order": 11
 }

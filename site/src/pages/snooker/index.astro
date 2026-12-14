@@ -1,18 +1,26 @@
 ---
 // /snooker, the header's Snooker link: one card per snooker brand, each to its page (/snooker/rasson), like /billards.
-// Until a snooker model is in the CMS it shows one "sur demande" card to the quote form. /tables/snooker redirects here.
+// Below the brands, every snooker table on the site, with a size filter (10FT, 12FT…) shown once JavaScript runs;
+// without it all the tables stay listed. Until a snooker model is in the CMS it shows one "sur demande" card to the
+// quote form. /tables/snooker redirects here.
 import Base from '../../layouts/Base.astro';
 import BrandCards from '../../components/BrandCards.astro';
 import OnRequestCard from '../../components/OnRequestCard.astro';
-import { getCatalogue, brandHref } from '../../lib/catalogue';
+import ProductCard from '../../components/ProductCard.astro';
+import RangePlan from '../../components/RangePlan.astro';
+import { getCatalogue, brandHref, productHref, feet, BEST_SELLER_LABEL } from '../../lib/catalogue';
 import { quoteHref } from '../../lib/site';
 
-const { products, brandsByType } = await getCatalogue();
+const { products, brandsByType, brandOf } = await getCatalogue();
 const cards = brandsByType.snooker.map((b) => ({
   id: b.id, name: b.data.name, exclusive: b.data.exclusive, href: brandHref('snooker', b.id),
   models: products.filter((p) => p.data.brand.id === b.id && p.data.type === 'snooker' && !p.data.discontinued).map((p) => p.data.name),
 }));
 const names = cards.map((c) => c.name);
+// All the snooker tables, smallest size first, then in catalogue order; the sizes for the filter.
+const tables = products.filter((p) => p.data.type === 'snooker' && !p.data.discontinued)
+  .sort((a, b) => a.data.sizeFeet - b.data.sizeFeet);
+const sizes = [...new Set(tables.map((p) => p.data.sizeFeet))];
 ---
 <Base title="Tables de snooker" description={`Tables de snooker ${names.join(' et ')} pour les salles de jeux. Prix sur devis.`}>
   <div class="page-head">
@@ -34,7 +42,50 @@ const names = cards.map((c) => c.name);
 
   <div class="container section section--after-head">
     {cards.length > 0 ? (
-      <BrandCards cards={cards} prefix="Snooker" moreLabel="Voir les tables" />
+      <>
+        <BrandCards cards={cards} prefix="Snooker" moreLabel="Voir les tables" />
+        <section class="snooker-all" aria-labelledby="snooker-all-title">
+          <h2 id="snooker-all-title" class="title">Toutes nos tables de snooker</h2>
+          {sizes.length > 1 && (
+            <form class="size-filter" data-size-filter hidden>
+              <fieldset>
+                <legend class="ub-field__label">Taille</legend>
+                <div class="ub-chips__list">
+                  <label class="ub-chip"><input type="radio" class="ub-sr" name="size" value="" checked /><span class="ub-chip__face">Toutes ({tables.length})</span></label>
+                  {sizes.map((n) => (
+                    <label class="ub-chip"><input type="radio" class="ub-sr" name="size" value={n} /><span class="ub-chip__face">{feet(n)} ({tables.filter((p) => p.data.sizeFeet === n).length})</span></label>
+                  ))}
+                </div>
+              </fieldset>
+            </form>
+          )}
+          {/* Phones only: one table per row, or two (like a shop's grid view). Shown once JavaScript runs. */}
+          <div class="view-toggle" role="group" aria-label="Affichage des tables" data-view-toggle hidden>
+            <button type="button" class="view-toggle__btn" data-view="1" aria-pressed="true" aria-label="Une table par ligne">
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+            </button>
+            <button type="button" class="view-toggle__btn" data-view="2" aria-pressed="false" aria-label="Deux tables par ligne">
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="5.5" height="5.5" rx="1.2" /><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.2" /><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.2" /><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.2" /></g></svg>
+            </button>
+          </div>
+          <p class="ub-sr" aria-live="polite" data-size-count></p>
+          <div class="grid grid--3 snooker-grid" data-view="1">
+            {tables.map((p) => {
+              const brand = brandOf(p);
+              const props = { name: `${brand.data.name} ${p.data.name}`, href: productHref(p), summary: p.data.summary, specs: p.data.keySpecs,
+                range: `Snooker ${feet(p.data.sizeFeet)}`, tone: 'neutral' as const, headingLevel: 3 as const,
+                badge: p.data.bestSeller ? BEST_SELLER_LABEL : undefined };
+              return (
+                <div data-size={p.data.sizeFeet} style={`view-transition-name: snooker-${p.id}`}>
+                  {p.data.images.length > 0 ? <ProductCard {...props} image={p.data.images[0]} /> : (
+                    <ProductCard {...props}><RangePlan slot="media" variant="snooker" /></ProductCard>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </>
     ) : (
       <div class="grid grid--3">
         <OnRequestCard title="Snooker professionnel" text="Gamme complète sur demande." href={quoteHref('snooker')} />
@@ -42,3 +93,40 @@ const names = cards.map((c) => c.name);
     )}
   </div>
 </Base>
+
+<script>
+  // The size filter: hides the tables of the other sizes and says how many are shown.
+  const form = document.querySelector<HTMLFormElement>('[data-size-filter]');
+  const count = document.querySelector<HTMLElement>('[data-size-count]');
+  if (form && count) {
+    const items = [...document.querySelectorAll<HTMLElement>('[data-size]')];
+    form.hidden = false;
+    const apply = () => {
+      const size = String(new FormData(form).get('size') ?? '');
+      let shown = 0;
+      for (const el of items) { el.hidden = !!size && el.dataset.size !== size; if (!el.hidden) shown++; }
+      count.textContent = `${shown} ${shown > 1 ? 'tables affichées' : 'table affichée'}`;
+    };
+    form.addEventListener('change', apply);
+    addEventListener('pageshow', apply);
+  }
+
+  // One or two tables per row on phones. The change animates where the browser supports view transitions.
+  const toggle = document.querySelector<HTMLElement>('[data-view-toggle]');
+  const grid = document.querySelector<HTMLElement>('.snooker-grid');
+  if (toggle && grid) {
+    toggle.hidden = false;
+    const buttons = [...toggle.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    const setView = (view: string) => {
+      grid.dataset.view = view;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+    };
+    for (const b of buttons) b.addEventListener('click', () => {
+      const view = b.dataset.view ?? '1';
+      if (view === grid.dataset.view) return;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!still && 'startViewTransition' in document) (document as any).startViewTransition(() => setView(view));
+      else setView(view);
+    });
+  }
+</script>

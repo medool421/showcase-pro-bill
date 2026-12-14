@@ -11,6 +11,7 @@ export type CoinMechanism = NonNullable<Product['data']['coinMechanism']>;
 export const TYPE_LABELS: Record<TableType, string> = { pool: 'Pool', snooker: 'Snooker' };
 /** The tag on a model the maker no longer builds. */
 export const DISCONTINUED_LABEL = 'Plus fabriqué';
+export const BEST_SELLER_LABEL = 'Best-seller';
 
 export const COIN_LABELS: Record<CoinMechanism, string> = { serie: 'De série', option: 'En option', non: 'Non disponible' };
 

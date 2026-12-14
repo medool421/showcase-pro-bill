@@ -4,10 +4,106 @@
   "type": "snooker",
   "sizeFeet": 12,
   "coinMechanism": "non",
+  "summary": "Table de snooker 12FT au design inspiré d’une lame, table officielle du Champion of Champions 2021. Ardoise de 45 mm et bandes Rasson L77.",
   "keySpecs": [
     {
-      "label": "Tailles",
-      "value": "12FT, 10FT ou 9FT"
+      "label": "Surface de jeu",
+      "value": "357 × 178 cm"
+    },
+    {
+      "label": "Ardoise",
+      "value": "45 mm, 5 pièces"
+    },
+    {
+      "label": "Bandes",
+      "value": "Rasson L77 (fabriquées à Taïwan)"
+    }
+  ],
+  "compare": {
+    "playingSurface": "357 × 178 cm (snooker 12FT)",
+    "outerSize": "384 × 205 × 85 cm",
+    "slate": "45 mm, 5 pièces",
+    "cushions": "Rasson L77 (fabriquées à Taïwan)",
+    "cloth": "Vert (autres coloris sur demande)",
+    "ballReturn": "Non, billes gardées dans les poches"
+  },
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "357 × 178 cm"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "384 × 205 × 85 cm"
+        },
+        {
+          "label": "Tailles",
+          "value": "12FT, 10FT ou 9FT"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise et réglage",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "45 mm, 5 pièces, rectifiée à moins de 0,1 mm"
+        },
+        {
+          "label": "Structure",
+          "value": "Cadre en bois massif de 40 mm, 6 vis de réglage fin par ardoise"
+        }
+      ]
+    },
+    {
+      "title": "Bandes et drap",
+      "rows": [
+        {
+          "label": "Bandes",
+          "value": "Rasson L77 (fabriquées à Taïwan)"
+        },
+        {
+          "label": "Rail",
+          "value": "Placage Adamath-bambou, résistant aux rayures, à l’humidité et à la chaleur"
+        },
+        {
+          "label": "Renfort de bande",
+          "value": "Plaque d’acier de 10 mm"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Poches",
+          "value": "Poches à panier (les billes y restent), en cuir de vachette pleine fleur importé, coins en laiton, 4 rails anti-chute"
+        },
+        {
+          "label": "Compétition",
+          "value": "Table officielle du Champion of Champions 2021"
+        }
+      ]
+    },
+    {
+      "title": "Finitions",
+      "rows": [
+        {
+          "label": "Table",
+          "value": "Noir ou gris"
+        },
+        {
+          "label": "Filets",
+          "value": "Argent ou or"
+        },
+        {
+          "label": "Drap",
+          "value": "Vert (autres coloris sur demande)"
+        }
+      ]
     }
   ],
   "order": 12

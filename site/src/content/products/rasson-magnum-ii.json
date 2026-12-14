@@ -4,5 +4,107 @@
   "type": "snooker",
   "sizeFeet": 12,
   "coinMechanism": "non",
+  "summary": "Table de snooker 12FT au design inspiré de l’automobile, pieds en cône à filets aluminium. Ardoise de 50 mm sur poutres aluminium et chauffage intégré.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "357 × 178 cm"
+    },
+    {
+      "label": "Ardoise",
+      "value": "50 mm, 5 pièces"
+    },
+    {
+      "label": "Bandes",
+      "value": "Northern Rubber"
+    }
+  ],
+  "compare": {
+    "playingSurface": "357 × 178 cm (snooker 12FT)",
+    "outerSize": "384 × 205 × 85 cm",
+    "slate": "50 mm, 5 pièces",
+    "cushions": "Northern Rubber",
+    "cloth": "Vert (autres coloris sur demande), Hainsworth Precision en option",
+    "ballReturn": "Non, billes gardées dans les poches"
+  },
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "357 × 178 cm"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "384 × 205 × 85 cm"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise et réglage",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "50 mm, 5 pièces, rectifiée à moins de 0,1 mm"
+        },
+        {
+          "label": "Structure",
+          "value": "Caisse en bois massif de 50 mm, poutres en alliage d’aluminium brevetées, réglage LevelBox Plus en 30 points"
+        }
+      ]
+    },
+    {
+      "title": "Bandes et drap",
+      "rows": [
+        {
+          "label": "Bandes",
+          "value": "Northern Rubber"
+        },
+        {
+          "label": "Rail",
+          "value": "Placage Adamath-Wood, résistant aux rayures, à l’humidité et à la chaleur"
+        },
+        {
+          "label": "Renfort de bande",
+          "value": "Plaque d’acier"
+        },
+        {
+          "label": "Drap",
+          "value": "Hainsworth Precision en option"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Poches",
+          "value": "Poches à panier (les billes y restent), en cuir de vachette pleine fleur importé, coins en laiton, 4 rails anti-chute"
+        },
+        {
+          "label": "Pieds",
+          "value": "Platine en alliage d’aluminium, hauteur et niveau réglables"
+        },
+        {
+          "label": "Chauffage",
+          "value": "Chauffage sous l’ardoise, à thermostat"
+        }
+      ]
+    },
+    {
+      "title": "Finitions",
+      "rows": [
+        {
+          "label": "Table",
+          "value": "Noir, filets argent"
+        },
+        {
+          "label": "Drap",
+          "value": "Vert (autres coloris sur demande)"
+        }
+      ]
+    }
+  ],
   "order": 10
 }

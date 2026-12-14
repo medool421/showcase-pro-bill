@@ -11,11 +11,14 @@ interface Props {
   id?: string;
   /** 4/3 for products (default), 3/2 for venues. */
   ratio?: string;
+  /** A short badge over the photo's corner, e.g. "Best-seller". */
+  badge?: string;
 }
-const { name, href, range, tone = 'baize', summary, specs = [], image, priceNote = 'Sur devis', moreLabel = 'Voir la fiche', headingLevel = 3, hint, id, ratio = '4/3' } = Astro.props;
+const { name, href, range, tone = 'baize', summary, specs = [], image, priceNote = 'Sur devis', moreLabel = 'Voir la fiche', headingLevel = 3, hint, id, ratio = '4/3', badge } = Astro.props;
 const H = `h${headingLevel}` as 'h2' | 'h3';
 ---
 <article class="ub-card ub-product" id={id}>
+  {badge && <span class="best-badge best-badge--card">{badge}</span>}
   {Astro.slots.has('media') ? <slot name="media" /> : <PhotoFrame image={image} alt={name} ratio={ratio} hint={hint} sizes="(min-width: 1040px) 33vw, (min-width: 640px) 50vw, 100vw" />}
   <div class="ub-card__body">
     {range && <Tag tone={tone}>{range}</Tag>}

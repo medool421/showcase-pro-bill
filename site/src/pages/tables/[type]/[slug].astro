@@ -9,7 +9,7 @@ import SpecTable from '../../../components/SpecTable.astro';
 import Tag from '../../../components/Tag.astro';
 import QuoteForm from '../../../components/QuoteForm.tsx';
 import {
-  getCatalogue, fullName, feet, brandHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, DISCONTINUED_LABEL, TYPE_LABELS,
+  getCatalogue, fullName, feet, brandHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, DISCONTINUED_LABEL, BEST_SELLER_LABEL, TYPE_LABELS,
   type Brand, type Product,
 } from '../../../lib/catalogue';
 import { DEMO, PHONE, QUOTE_ENDPOINT, SNOOKER_HREF } from '../../../lib/site';
@@ -47,6 +47,7 @@ const facts = [
       <div class="product__head">
         <Tag tone="baize">{kind}</Tag>
         {p.discontinued && <Tag tone="neutral">{DISCONTINUED_LABEL}</Tag>}
+        {p.bestSeller && <span class="best-badge">{BEST_SELLER_LABEL}</span>}
         <h1 class="display">{name}</h1>
         {p.summary && <p class="lead">{p.summary}</p>}
       </div>

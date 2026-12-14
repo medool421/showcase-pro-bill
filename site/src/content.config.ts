@@ -67,6 +67,8 @@ const products = defineCollection({
     datasheet: z.object({ href: z.string(), meta: z.string() }).optional(),
     /** The line next to the quote button. Defaults to "Sur devis, selon la finition et la quantité". */
     quoteNote: z.string().optional(),
+    /** A "Best-seller" badge on the product's card and page. */
+    bestSeller: z.boolean().default(false),
     order: z.number().int().default(0),
     sample: z.boolean().default(false),
   }),
