@@ -23,7 +23,7 @@
     "outerSize": "2,12 × 1,20 × 0,83 m",
     "slate": "1 pièce, 19 mm",
     "cushions": "Rasson Pro L77 (35 mm)",
-    "cloth": "100 % laine (Ultimate Pool Pro 820)",
+    "cloth": "100 % laine",
     "ballReturn": "Interne, avec fenêtre de contrôle"
   },
   "coinMechanism": "option",
@@ -60,7 +60,7 @@
       "rows": [
         {
           "label": "Drap",
-          "value": "100 % laine (Ultimate Pool Pro 820)"
+          "value": "100 % laine"
         },
         {
           "label": "Coloris",

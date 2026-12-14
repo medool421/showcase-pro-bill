@@ -418,6 +418,8 @@ main { flex: 1 0 auto; }
 .nav-drop__panel { position: absolute; inset-block-start: calc(100% + var(--space-2)); inset-inline-start: 0; z-index: 20; display: grid; min-inline-size: 200px;
   padding: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgb(0 0 0 / .28); }
 .nav-drop__panel[hidden] { display: none; }
+/* Invisible bridge over the gap between the link and its list, so the mouse can reach the list without it closing. */
+.nav-drop__panel::before { content: ""; position: absolute; inset-inline: 0; inset-block-end: 100%; block-size: var(--space-2); }
 .nav-drop__link { display: flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-3); color: var(--ink); text-decoration: none; font: 500 14px/20px var(--font-sans); letter-spacing: .02em; border-radius: var(--radius-sm); }
 .nav-drop__link:hover, .nav-drop__link[aria-current="page"] { color: var(--brass-text); }
 .nav-drop__link:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
@@ -462,3 +464,94 @@ main { flex: 1 0 auto; }
 /* Distributeur officiel et exclusif au Maroc: a small brass-outlined label on the brands Pro Billard sells exclusively */
 .exclusive-badge { display: inline-flex; align-items: center; justify-self: start; align-self: start; inline-size: fit-content; padding: var(--space-1) var(--space-3);
   border: 1px solid var(--brass); border-radius: 999px; color: var(--brass-text); font: 500 12px/16px var(--font-sans); letter-spacing: .12em; text-transform: uppercase; }
+
+/* The kit's Product Toolbar (no longer used on any page), its colours and type mapped to the site's */
+.site-toolbar { --c-border: var(--line); --c-text-1: var(--ink); --c-text-2: var(--ink-muted); --c-primary: var(--brass);
+  --c-bg-elev: var(--surface-raised); --r-md: var(--radius-sm); --sp-2: var(--space-2); --sp-5: 20px; --sp-6: var(--space-6); margin-block-start: var(--space-8); }
+.site-toolbar .p-toolbar { margin-block-end: 0; }
+.site-toolbar .p-toolbar__title { font: 500 clamp(40px, 6vw, 64px)/1.1 var(--font-serif); letter-spacing: 0; }
+.site-toolbar .p-toolbar__desc { font-size: 17px; line-height: 28px; }
+.site-toolbar .p-toolbar__count span { color: var(--brass-text); }
+.site-toolbar .custom-select { min-height: var(--tap); font: 500 15px/20px var(--font-sans); }
+.site-toolbar .custom-select:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
+.site-toolbar .select-label { margin-inline-start: 0; font-weight: 500; }
+.sort-grid { padding: 0; list-style: none; }
+
+/* The toolbar's filters (no longer used), one dropdown per group (Marque, Taille) holding checkboxes */
+.check-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.check-drop { position: relative; }
+.check-drop__toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding-inline: var(--space-4) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--ink); font: 500 15px/20px var(--font-sans); cursor: pointer; list-style: none; transition: border-color 200ms; }
+.check-drop__toggle::-webkit-details-marker { display: none; }
+.check-drop__toggle:hover, .check-drop[open] .check-drop__toggle { border-color: var(--ink); }
+.check-drop__toggle:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
+.check-drop__toggle .ub-icon { transition: transform 200ms; }
+.check-drop[open] .check-drop__toggle .ub-icon { transform: rotate(180deg); }
+.check-drop__count { color: var(--brass-text); }
+.check-drop__count:empty { display: none; }
+.check-drop__panel { position: absolute; inset-block-start: calc(100% + var(--space-2)); inset-inline-end: 0; z-index: 20; display: grid; gap: var(--space-1); min-inline-size: 200px; margin: 0;
+  padding: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgb(0 0 0 / .28); }
+.check-filters__option { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); padding-inline: var(--space-3); border-radius: var(--radius-sm); color: var(--ink); font: 500 15px/20px var(--font-sans); cursor: pointer; }
+.check-filters__option:hover { background: var(--surface-alt); }
+.check-filters__option:has(input:checked) { color: var(--brass-text); }
+.check-filters__option input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--brass); cursor: pointer; }
+.check-filters__option:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
+@container (max-width: 640px) { .check-drop__panel { inset-inline: 0 auto; } }
+@media (prefers-reduced-motion: reduce) { .check-drop__toggle, .check-drop__toggle .ub-icon { transition: none; } }
+
+/* /tables: the brand cards' contents centred (logo, badge, name, models, link) */
+.brand-card { justify-items: center; text-align: center; }
+.brand-card__logo { justify-content: center; }
+.brand-card__logo .brand__mark { -webkit-mask-position: center; mask-position: center; }
+.brand-card .exclusive-badge { justify-self: center; justify-content: center; text-align: center; }
+
+/* /marques on phones: everything centred (title, logos, badges, texts, closing call to action) */
+@media (max-width: 719px) {
+  .marques-head .page-head__inner, .marques-list, .marques-list + .cta-block { text-align: center; }
+  .marques-head .page-head__inner, .marques-list .brand, .marques-list .brand__body { justify-items: center; }
+  .marques-head .lead, .marques-list .brand__body { margin-inline: auto; }
+  .marques-list .exclusive-badge { justify-self: center; justify-content: center; text-align: center; }
+  .marques-list + .cta-block .band__inner { justify-items: center; }
+  .marques-list + .cta-block .lead { margin-inline: auto; }
+  .marques-list + .cta-block .hero__actions { justify-content: center; }
+}
+
+/* /billes/<brand>: the brand's sets */
+.balls-grid { padding: 0; list-style: none; }
+/* The box photos are shown whole, not cropped to the card's frame. */
+.balls-grid .ub-photo__frame img { object-fit: contain; }
+/* A ball set's page: the box photo shown whole. */
+.ball-photo .ub-photo__frame img { object-fit: contain; }
+
+/* /billes and a ball set's page on phones: every section centred. Specs stack (name above value); the quote form's
+   fields stay left-aligned so they read and fill like every other form, only its heading and texts are centred. */
+@media (max-width: 719px) {
+  .billes-page .page-head__inner, .billes-page .product__head,
+  .billes-page .ub-card__body, .billes-page .product__aside { text-align: center; justify-items: center; }
+  .billes-page .page-head__inner .lead, .billes-page .product__head .lead { margin-inline: auto; }
+  .billes-page .crumbs ol { justify-content: center; }
+  .billes-page .ub-card__body { align-items: center; }
+  .billes-page .ub-specs { inline-size: 100%; }
+  .billes-page .ub-specs__row { flex-direction: column; align-items: center; gap: 0; text-align: center; }
+  .billes-page .ub-specs__row dt, .billes-page .ub-specs__row dd { text-align: center; }
+  .billes-page .ub-card__foot, .billes-page .product__actions { justify-content: center; }
+  .billes-page .ub-form__title, .billes-page .ub-form__intro, .billes-page .quote-model, .billes-page .ub-form__aside { text-align: center; }
+}
+
+/* "Après votre demande" and "Horaires" (home page and /devis) on phones: centred, numbers kept beside each step. */
+@media (max-width: 719px) {
+  .quote-aside { justify-items: center; margin-inline: auto; text-align: center; }
+  .quote-steps { padding-inline-start: 0; list-style-position: inside; }
+  .quote-hours { inline-size: 100%; justify-items: center; }
+  .quote-hours__list li { flex-direction: column; align-items: center; gap: 0; }
+}
+
+/* Phone menu (#site-menu): every section under the finger or the pointer turns brass on a lighter band (hover, and
+   :active for a tap), the group titles (Billards, Snooker, Accessoires) included. */
+#site-menu .ub-menu__link, #site-menu .menu-group__link, #site-menu .ub-menu__more a { transition: color 150ms, background-color 150ms; }
+#site-menu .ub-menu__link:hover, #site-menu .ub-menu__link:active, #site-menu .menu-group__link:hover, #site-menu .menu-group__link:active { color: var(--brass-text); background: var(--surface-alt); }
+.ub-menu__more a:active { color: var(--brass-text); }
+@media (prefers-reduced-motion: reduce) { a.ub-menu__link, .menu-group__link, .ub-menu__more a { transition: none; } }
+/* The menu button itself (☰ / ✕): gold on a lighter square under the pointer or the finger, like the menu's sections. */
+.ub-header__toggle { transition: color 150ms, background-color 150ms; }
+.ub-header__toggle:hover, .ub-header__toggle:active { color: var(--brass-text); background: var(--surface-alt); }
+@media (prefers-reduced-motion: reduce) { .ub-header__toggle { transition: none; } }

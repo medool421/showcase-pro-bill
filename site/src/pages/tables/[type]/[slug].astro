@@ -9,10 +9,10 @@ import SpecTable from '../../../components/SpecTable.astro';
 import Tag from '../../../components/Tag.astro';
 import QuoteForm from '../../../components/QuoteForm.tsx';
 import {
-  getCatalogue, fullName, feet, typeHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, DISCONTINUED_LABEL, TYPE_LABELS,
+  getCatalogue, fullName, feet, brandHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, DISCONTINUED_LABEL, TYPE_LABELS,
   type Brand, type Product,
 } from '../../../lib/catalogue';
-import { DEMO, PHONE, QUOTE_ENDPOINT } from '../../../lib/site';
+import { DEMO, PHONE, QUOTE_ENDPOINT, SNOOKER_HREF } from '../../../lib/site';
 
 export const getStaticPaths = (async () => {
   const { products, brandOf } = await getCatalogue();
@@ -39,8 +39,8 @@ const facts = [
       <nav class="crumbs" aria-label="Fil d’Ariane">
         <ol>
           <li><a href="/">Accueil</a></li>
-          <li><a href="/tables">Tables</a></li>
-          <li><a href={typeHref(p.type)}>{TYPE_LABELS[p.type]}</a></li>
+          {p.type === 'snooker' ? <li><a href={SNOOKER_HREF}>Snooker</a></li> : <li><a href="/billards">Billards</a></li>}
+          <li><a href={brandHref(p.type, brand.id)}>{brand.data.name}</a></li>
           <li aria-current="page">{name}</li>
         </ol>
       </nav>

@@ -4,7 +4,7 @@
   "type": "snooker",
   "sizeFeet": 12,
   "coinMechanism": "non",
-  "summary": "Une table de snooker 12 pieds pour les clubs, avec ardoise de 4,5 cm, bandes Northern Rubber et drap Hainsworth Smart.",
+  "summary": "Une table de snooker 12FT pour les clubs, avec ardoise de 4,5 cm, bandes Northern Rubber et drap Hainsworth Smart.",
   "keySpecs": [
     {
       "label": "Surface de jeu",
@@ -20,7 +20,7 @@
     }
   ],
   "compare": {
-    "playingSurface": "356 × 178 cm (snooker 12 pieds)",
+    "playingSurface": "356 × 178 cm (snooker 12FT)",
     "outerSize": "385 × 206 × 85 cm",
     "slate": "4,5 cm",
     "cushions": "Bande acier à ressort type 1, Northern Rubber (Royaume-Uni)",

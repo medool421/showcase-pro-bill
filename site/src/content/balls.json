@@ -1,0 +1,76 @@
+[
+  {
+    "id": "aramith-casino-pool-anglais",
+    "brand": "aramith",
+    "name": "Aramith Casino, pool anglais",
+    "game": "Pool anglais",
+    "summary": "Le jeu Casino de pool anglais, dans la gamme Aramith Premier (boîte verte) : le meilleur compromis entre qualité et prix selon Aramith, en résine phénolique Aramith Premier.",
+    "specs": [
+      {
+        "label": "Jeu",
+        "value": "7 rouges, 7 jaunes, la noire n° 8 et la blanche"
+      },
+      {
+        "label": "Matière",
+        "value": "Résine phénolique Aramith Premier"
+      },
+      {
+        "label": "Durée de vie",
+        "value": "Jusqu’à 5 fois plus longue que les autres matières"
+      },
+      {
+        "label": "Contrôle",
+        "value": "Chaque bille contrôlée sur 7 critères : densité, équilibre, diamètre, sphéricité, couleur, poli et brillance"
+      },
+      {
+        "label": "Fabrication",
+        "value": "Belgique (Saluc)"
+      }
+    ],
+    "image": {
+      "src": "photos/billes/aramith-casino-pool-anglais.webp",
+      "alt": "Jeu de billes Aramith Casino de pool anglais, rouges et jaunes, dans sa boîte verte",
+      "width": 792,
+      "height": 887,
+      "cutout": true
+    },
+    "order": 1
+  },
+  {
+    "id": "super-aramith-pro-cup-pool-anglais",
+    "brand": "aramith",
+    "name": "Super Aramith Pro-Cup, pool anglais",
+    "game": "Pool anglais",
+    "summary": "« The Official 8 Pool ball set » : le jeu de pool anglais haut de gamme d’Aramith, en résine Super Aramith Pro, avec la blanche à points rouges.",
+    "specs": [
+      {
+        "label": "Jeu",
+        "value": "7 rouges, 7 jaunes, la noire n° 8 et la blanche à points rouges"
+      },
+      {
+        "label": "Matière",
+        "value": "Résine phénolique Super Aramith Pro, la plus haut de gamme d’Aramith"
+      },
+      {
+        "label": "Contrôle",
+        "value": "Chaque bille calibrée une à une, pour un jeu homogène"
+      },
+      {
+        "label": "Surface",
+        "value": "Vitrifiée et durcie à cœur, résistante aux rayures et aux chocs, use moins le tapis"
+      },
+      {
+        "label": "Fabrication",
+        "value": "Belgique (Saluc)"
+      }
+    ],
+    "image": {
+      "src": "photos/billes/super-aramith-pro-cup-pool-anglais.webp",
+      "alt": "Jeu de billes Super Aramith Pro-Cup de pool anglais, rouges et jaunes, dans sa boîte bleue",
+      "width": 1403,
+      "height": 1377,
+      "cutout": true
+    },
+    "order": 2
+  }
+]

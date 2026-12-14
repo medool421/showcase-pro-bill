@@ -1,0 +1,44 @@
+---
+// /snooker, the header's Snooker link: one card per snooker brand, each to its page (/snooker/rasson), like /billards.
+// Until a snooker model is in the CMS it shows one "sur demande" card to the quote form. /tables/snooker redirects here.
+import Base from '../../layouts/Base.astro';
+import BrandCards from '../../components/BrandCards.astro';
+import OnRequestCard from '../../components/OnRequestCard.astro';
+import { getCatalogue, brandHref } from '../../lib/catalogue';
+import { quoteHref } from '../../lib/site';
+
+const { products, brandsByType } = await getCatalogue();
+const cards = brandsByType.snooker.map((b) => ({
+  id: b.id, name: b.data.name, exclusive: b.data.exclusive, href: brandHref('snooker', b.id),
+  models: products.filter((p) => p.data.brand.id === b.id && p.data.type === 'snooker' && !p.data.discontinued).map((p) => p.data.name),
+}));
+const names = cards.map((c) => c.name);
+---
+<Base title="Tables de snooker" description={`Tables de snooker ${names.join(' et ')} pour les salles de jeux. Prix sur devis.`}>
+  <div class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li aria-current="page">Snooker</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <h1 class="display">Tables de snooker</h1>
+        <p class="lead">{cards.length > 0
+          ? 'Choisissez une marque pour voir ses tables.'
+          : 'Tables de snooker professionnelles pour les salles de jeux et les clubs, sur demande. Dites-nous votre salle et votre usage : nous vous proposons les modèles adaptés.'}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container section section--after-head">
+    {cards.length > 0 ? (
+      <BrandCards cards={cards} prefix="Snooker" moreLabel="Voir les tables" />
+    ) : (
+      <div class="grid grid--3">
+        <OnRequestCard title="Snooker professionnel" text="Gamme complète sur demande." href={quoteHref('snooker')} />
+      </div>
+    )}
+  </div>
+</Base>

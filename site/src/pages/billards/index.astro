@@ -1,0 +1,29 @@
+---
+// /billards, the catalogue's front door (the header's Billards link): one card per brand with pool tables, each to its
+// own page (/billards/rasson). Snooker has its own page (/snooker). /tables redirects here.
+import Base from '../../layouts/Base.astro';
+import BrandCards from '../../components/BrandCards.astro';
+import { getCatalogue } from '../../lib/catalogue';
+
+const { products, brandsByType } = await getCatalogue();
+const brands = brandsByType.pool;
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+const cards = brands.map((b) => {
+  const models = products.filter((p) => p.data.brand.id === b.id && p.data.type === 'pool' && !p.data.discontinued).map((p) => p.data.name);
+  return { id: b.id, name: b.data.name, exclusive: b.data.exclusive, models, href: `/billards/${b.id}` };
+});
+---
+<Base title="Tables de billard" description={`Tables de billard pour les salles de jeux, par marque : ${list(cards.map((c) => c.name))}. Prix sur devis.`}>
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Tables de billard</h1>
+        <p class="lead">Choisissez une marque pour voir ses tables.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container section section--after-head">
+    <BrandCards cards={cards} prefix="Billards" moreLabel="Voir les tables" />
+  </div>
+</Base>

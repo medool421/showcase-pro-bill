@@ -11,17 +11,17 @@ import { getBrandMarks } from '../lib/brands';
 const brands = published(await getCollection('brands')).sort((a, b) => a.data.order - b.data.order);
 const logos = new Map((await getBrandMarks()).map((m) => [m.id, m.logo]));
 ---
-<Base title="Marques" description="Les marques de tables de billard distribuées par Pro Billard : Rasson, Supreme et Xing Pai.">
-  <div class="page-head">
+<Base title="Marques" description="Les marques avec lesquelles travaille Pro Billard : Rasson, Supreme et Xing Pai pour les tables, CPBA pour les draps, Aramith et Dynaspheres pour les billes.">
+  <div class="page-head marques-head">
     <div class="container">
       <div class="page-head__inner">
         <h1 class="display">Marques</h1>
-        <p class="lead">Les fabricants dont nous distribuons les tables, et ce que chacun apporte à une salle de jeux.</p>
+        <p class="lead">Les marques avec lesquelles nous travaillons : tables de billard et de snooker, draps et billes.</p>
       </div>
     </div>
   </div>
 
-  <section class="section section--after-head" aria-label="Liste des marques">
+  <section class="section section--after-head marques-list" aria-label="Liste des marques">
     <div class="container">
       {brands.length > 0 ? (
         <ul class="brand-list">
@@ -38,11 +38,9 @@ const logos = new Map((await getBrandMarks()).map((m) => [m.id, m.logo]));
               </div>
               <div class="brand__body">
                 {b.data.categories.length > 0 && <Tag tone="neutral">{b.data.categories.map((c, i) => (i ? c.toLowerCase() : c)).join(', ')}</Tag>}
-                <h2 class="heading">{b.data.name}</h2>
                 {b.data.exclusive && <ExclusiveBadge />}
                 {b.data.country && <p class="brand__country">{b.data.country}</p>}
                 {b.data.description && <p class="brand__text">{b.data.description}</p>}
-                {b.data.website && <p><a class="ub-link" href={b.data.website} rel="noopener">Site de la marque</a></p>}
               </div>
             </li>
           ))}

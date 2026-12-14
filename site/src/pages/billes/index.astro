@@ -1,0 +1,31 @@
+---
+// The balls' front door: one card per ball brand, each to its own page (/billes/aramith), like /tables for tables.
+import Base from '../../layouts/Base.astro';
+import BrandCards from '../../components/BrandCards.astro';
+import { getBallBrands, ballBrandHref } from '../../lib/balls';
+
+const groups = await getBallBrands();
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+const cards = groups.map(({ brand, sets }) => ({
+  id: brand.id, name: brand.data.name, exclusive: brand.data.exclusive,
+  models: sets.map((s) => s.data.name.split(',')[0]), href: ballBrandHref(brand.id),
+}));
+---
+<Base title="Billes de billard" description={`Les jeux de billes de billard que nous proposons, par marque${cards.length ? ' : ' + list(cards.map((c) => c.name)) : ''}.`}>
+  <div class="page-head billes-page">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Billes de billard</h1>
+        <p class="lead">Choisissez une marque pour voir ses jeux de billes.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container section section--after-head">
+    {cards.length > 0 ? (
+      <BrandCards cards={cards} prefix="Billes" moreLabel="Voir les billes" />
+    ) : (
+      <p class="empty-note">La liste des billes disponibles sera publiée ici prochainement.</p>
+    )}
+  </div>
+</Base>

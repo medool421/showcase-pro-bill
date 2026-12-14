@@ -37,13 +37,13 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 
 ## Pages
 
-Home, Tables (a choice of brand), one page per brand (`/billards/<brand>`), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
+Home, Billards (`/billards`, a choice of brand; `/tables` redirects there), one page per brand (`/billards/<brand>`), Snooker (`/snooker`, a choice of brand, then `/snooker/<brand>`; `/tables/snooker` redirects there), Billes (`/billes`, a choice of brand, then `/billes/<brand>` and `/billes/<brand>/<set>`), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
 
 ## The catalogue
 
 - The site lists professional tables for salles de jeux only: pool 7FT (Rasson: Apollo II, Vanquish II, Ironman, plus Apollo and Vanquish marked `discontinued`; Supreme: Winner, Match) and snooker.
 - Each product has a brand, a type (`pool` or `snooker`) and a size in feet; the catalogue groups them as "Pool 7FT Rasson".
-- A type gets its filter and its page (`/tables/snooker`) as soon as one product of it is published. Until then snooker shows one card, "Snooker professionnel, gamme complète sur demande", with the quote button.
+- A type gets its filter and its page as soon as one product of it is published. Until then snooker shows one card, "Snooker professionnel, gamme complète sur demande", with the quote button.
 - Spec fields (`compare`, listed on every product page) and the coin mechanism are optional: an empty one shows "À confirmer" on the site. Never fill one in from memory or from another site.
 - Réalisations (home section and navigation) appear once two real installations with a photo exist (not samples).
 

@@ -1,0 +1,33 @@
+---
+// One card per brand, each to that brand's page: /billards, /snooker and /billes. The heading reads
+// "<prefix> <brand>" (Billards Rasson, Snooker Xing Pai, Billes Aramith); models lists what the brand offers there.
+import Icon from './Icon.astro';
+import ExclusiveBadge from './ExclusiveBadge.astro';
+import { getBrandMarks } from '../lib/brands';
+
+export interface BrandCard { id: string; name: string; exclusive: boolean; models: string[]; href: string }
+interface Props { cards: BrandCard[]; prefix: string; moreLabel: string }
+const { cards, prefix, moreLabel } = Astro.props;
+const marks = new Map((await getBrandMarks()).map((m) => [m.id, m]));
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+---
+<ul class="brand-cards">
+  {cards.map((c) => {
+    const logo = marks.get(c.id)?.logo;
+    return (
+      <li class="brand-card">
+        <div class="brand-card__logo">
+          {logo?.colour
+            ? <img src={logo.src} alt="" loading="lazy" decoding="async" />
+            : logo
+            ? <span class="brand__mark" aria-hidden="true" style={`--logo-src: url(${JSON.stringify(logo.src)})`}></span>
+            : <span class="brand-card__word" aria-hidden="true">{c.name}</span>}
+        </div>
+        {c.exclusive && <ExclusiveBadge />}
+        <h2 class="heading"><a class="brand-card__link" href={c.href}>{prefix} {c.name}</a></h2>
+        {c.models.length > 0 && <p class="brand-card__models">{list(c.models)}</p>}
+        <span class="brand-card__more" aria-hidden="true">{moreLabel}<Icon name="arrow" size={18} /></span>
+      </li>
+    );
+  })}
+</ul>

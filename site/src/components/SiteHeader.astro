@@ -10,18 +10,23 @@ const current = currentSection(Astro.url.pathname);
 const withRefs = await showReferences();
 const { brandsByType } = await getCatalogue();
 const mainNav = MAIN_NAV.filter((it) => it.href !== '/realisations' || withRefs);
-// Billards and Snooker each open a list of their brands, each to its own page (/billards/rasson, /snooker/xingpai):
+// Billards and Snooker each open a list of their brands (/billards/rasson, /snooker/xingpai); Accessoires opens its own
+// list (Billes de billard, Tapis de billard):
 // a dropdown on desktop, a group in the phone menu. "Toutes les marques" goes to the entry's own page.
 const path = Astro.url.pathname.replace(/\/$/, '');
-const DROPS: Record<string, TableType> = { '/tables': 'pool', [SNOOKER_HREF]: 'snooker' };
-const dropOf = (href: string) => {
+const DROPS: Record<string, TableType> = { '/billards': 'pool', [SNOOKER_HREF]: 'snooker' };
+const under = (href: string) => path === href || path.startsWith(href + '/');
+const dropOf = (href: string, own?: { label: string; href: string }[]) => {
+  // An entry with its own list (Accessoires): those links, no "Toutes les marques".
+  if (own) return { id: `nav-${href.replace(/\W/g, '')}`, links: own, isCurrent: own.some((l) => under(l.href)), all: false };
   const type = DROPS[href];
   if (!type) return undefined;
   const links = brandsByType[type].map((b) => ({ label: b.data.name, href: brandHref(type, b.id) }));
-  const isCurrent = current === href || path.startsWith(BRAND_PATH[type] + '/');
-  return links.length > 0 ? { id: `nav-${type}`, links, isCurrent } : undefined;
+  // Also current on the type's product pages (/tables/snooker/xingpai-s101).
+  const isCurrent = current === href || path.startsWith(BRAND_PATH[type] + '/') || path.startsWith(`/tables/${type}/`);
+  return links.length > 0 ? { id: `nav-${type}`, links, isCurrent, all: true } : undefined;
 };
-const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href) }));
+const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href, it.links) }));
 ---
 <header class="ub-header" data-site-header>
   <div class="ub-header__inner">
@@ -38,7 +43,7 @@ const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href) }));
           </button>
           <div id={it.drop.id} class="nav-drop__panel" hidden>
             {it.drop.links.map((b) => <a href={b.href} class="nav-drop__link" aria-current={path === b.href ? 'page' : undefined}>{b.label}</a>)}
-            <a href={it.href} class="nav-drop__link nav-drop__link--all" aria-current={path === it.href ? 'page' : undefined}>Toutes les marques</a>
+            {it.drop.all && <a href={it.href} class="nav-drop__link nav-drop__link--all" aria-current={path === it.href ? 'page' : undefined}>Toutes les marques</a>}
           </div>
         </div>
       ) : (
@@ -61,7 +66,7 @@ const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href) }));
         <div class="menu-group">
           <p class="ub-menu__link menu-group__title">{it.label}</p>
           {it.drop.links.map((b) => <a href={b.href} class="menu-group__link" aria-current={path === b.href ? 'page' : undefined}>{b.label}</a>)}
-          <a href={it.href} class="menu-group__link" aria-current={path === it.href ? 'page' : undefined}>Toutes les marques</a>
+          {it.drop.all && <a href={it.href} class="menu-group__link" aria-current={path === it.href ? 'page' : undefined}>Toutes les marques</a>}
         </div>
       ) : (
         <a href={it.href} class="ub-menu__link" aria-current={it.href === current ? 'page' : undefined}>{it.label}</a>
@@ -77,12 +82,30 @@ const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href) }));
 </header>
 
 <script>
-  // Billards: a click opens the brand list; a click outside, Escape or focus leaving it closes it.
-  for (const drop of document.querySelectorAll<HTMLElement>('[data-nav-drop]')) {
+  // Billards / Snooker: with a mouse the brand list opens on hover; a click (keyboard, touch) still opens it.
+  // A click outside, Escape or focus leaving it closes it.
+  const drops = [...document.querySelectorAll<HTMLElement>('[data-nav-drop]')];
+  for (const drop of drops) {
     const button = drop.querySelector<HTMLButtonElement>('button')!;
     const panel = drop.querySelector<HTMLElement>('.nav-drop__panel')!;
     const setOpen = (open: boolean) => { button.setAttribute('aria-expanded', String(open)); panel.hidden = !open; };
-    button.addEventListener('click', () => setOpen(panel.hidden));
+    let closeTimer = 0;
+    let mouse = false;
+    drop.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(closeTimer);
+      // Only one list open at a time.
+      for (const other of drops) if (other !== drop) other.dispatchEvent(new CustomEvent('nav-drop:close'));
+      setOpen(true);
+    });
+    drop.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      closeTimer = window.setTimeout(() => setOpen(false), 200);
+    });
+    drop.addEventListener('nav-drop:close', () => { clearTimeout(closeTimer); setOpen(false); });
+    button.addEventListener('pointerdown', (e) => { mouse = e.pointerType === 'mouse'; });
+    // A mouse click after the hover keeps the list open instead of closing it.
+    button.addEventListener('click', () => { setOpen(mouse ? true : panel.hidden); mouse = false; });
     document.addEventListener('click', (e) => { if (!drop.contains(e.target as Node)) setOpen(false); });
     drop.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); button.focus(); } });
     drop.addEventListener('focusout', (e) => { const next = e.relatedTarget as Node | null; if (next && !drop.contains(next)) setOpen(false); });

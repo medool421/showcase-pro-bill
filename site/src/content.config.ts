@@ -118,7 +118,6 @@ const brands = defineCollection({
     country: z.string().optional(),
     categories: z.array(z.string()).default([]),
     description: z.string().optional(),
-    website: z.url().optional(),
     /** Pro Billard is the brand's exclusive dealer in Morocco: a badge says so on its pages and cards. */
     exclusive: z.boolean().default(false),
     logo: z.object({
@@ -169,4 +168,22 @@ const cloths = defineCollection({
   }),
 });
 
-export const collections = { products, references, solutions, brands, faq, cloths };
+/**
+ * Billiard ball sets, shown on /billes, grouped by brand. Specs only from the manufacturer's official site; a photo is
+ * a "photos/billes/..." file (cutout: true when its background is transparent).
+ */
+const balls = defineCollection({
+  loader: file('src/content/balls.json'),
+  schema: z.object({
+    brand: reference('brands'),
+    name: z.string(),
+    /** The game the set is for, e.g. "Pool anglais". */
+    game: z.string(),
+    summary: z.string(),
+    specs: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+    image: z.object({ src: z.string(), alt: z.string(), width: z.number(), height: z.number(), cutout: z.boolean().optional() }).optional(),
+    order: z.number().int().default(0),
+  }),
+});
+
+export const collections = { products, references, solutions, brands, faq, cloths, balls };

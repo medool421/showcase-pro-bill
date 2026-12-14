@@ -21,14 +21,17 @@ export const PHONE = COMPANY.phone;
 
 export const SITE_NAME = 'Pro Billard';
 
-export interface NavItem { label: string; href: string }
+/** links: the entry opens a list of these instead of being a plain link (Accessoires). */
+export interface NavItem { label: string; href: string; links?: NavItem[] }
 
-export const SNOOKER_HREF = '/tables/snooker';
+export const SNOOKER_HREF = '/snooker';
 
 export const MAIN_NAV: NavItem[] = [
-  { label: 'Billards', href: '/tables' },
-  /** /tables/snooker is always built: "sur demande" until a snooker model is published. */
+  { label: 'Billards', href: '/billards' },
+  /** /snooker is always built: "sur demande" until a snooker model is published. */
   { label: 'Snooker', href: SNOOKER_HREF },
+  /** A list, not a page: its href only marks the menu as current on the accessory pages. */
+  { label: 'Accessoires', href: '/billes', links: [{ label: 'Billes de billard', href: '/billes' }, { label: 'Tapis de billard', href: '/tapis' }] },
   { label: 'Services', href: '/services' },
   { label: 'Réalisations', href: '/realisations' },
   { label: 'À propos', href: '/a-propos' },
@@ -45,7 +48,7 @@ export const QUOTE_HREF = '/devis';
 /** The main section a path belongs to, for aria-current. */
 export function currentSection(pathname: string): string | undefined {
   const path = pathname.replace(/\/+$/, '') || '/';
-  // The longest matching href wins, so /tables/snooker is Snooker, not Billards.
+  // The longest matching href wins, so a deeper href wins over a shorter one.
   return [...MAIN_NAV, ...SUPPORT_NAV]
     .filter((it) => path === it.href || path.startsWith(it.href + '/'))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;

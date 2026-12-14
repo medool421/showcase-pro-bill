@@ -8,8 +8,7 @@
       "Tables de pool",
       "Tables de snooker"
     ],
-    "description": "Rasson fabrique des tables de billard à Lushan, dans la province du Jiangxi, en Chine. L’entreprise a commencé en 1990 par la taille de l’ardoise de billard, puis a lancé sa propre marque en 2009. Ses tables sont aujourd’hui retenues par les grands circuits, dont la WPA, Matchroom et l’Ultimate Pool, pour des compétitions comme la Mosconi Cup et le World Pool Championship.",
-    "website": "https://www.rasson.cn",
+    "description": "Rasson fabrique des tables de billard à Lushan, dans la province du Jiangxi, en Chine. L’entreprise a commencé en 1990 par la taille de l’ardoise de billard, puis a lancé sa propre marque en 2009. Ses tables sont aujourd’hui retenues par les grands circuits, dont la WPA et Matchroom, pour des compétitions comme la Mosconi Cup et le World Pool Championship.",
     "logo": {
       "src": "brands/rasson.svg",
       "alt": "Rasson"
@@ -23,7 +22,7 @@
     "categories": [
       "Tables de pool"
     ],
-    "website": "https://heywoodpool.co.uk",
+    "description": "Supreme est fabriqué au Royaume-Uni depuis 1985 par Heywood Pool & Snooker, dans ses ateliers de Heywood, dans le Lancashire. La marque conçoit et assemble des tables de pool anglais, faites à la main, pour la maison comme pour les salles de jeux. Ses tables sont reconnues par des champions du monde et par les instances du pool, et sont distribuées dans le monde entier.",
     "logo": {
       "src": "brands/supreme.svg",
       "alt": "Supreme Pool",
@@ -40,7 +39,6 @@
     "categories": [
       "Tables de snooker"
     ],
-    "website": "https://www.xingpaibilliards.com",
     "logo": {
       "src": "brands/xingpai.svg",
       "alt": "Xing Pai"
@@ -48,17 +46,13 @@
     "order": 3
   },
   {
-    "id": "ultimate-pool",
-    "name": "Ultimate Pool",
-    "logo": {
-      "src": "brands/ultimate-pool.svg",
-      "alt": "Ultimate Pool"
-    },
-    "order": 4
-  },
-  {
     "id": "cpba",
     "name": "CPBA",
+    "country": "Chine",
+    "categories": [
+      "Draps de billard"
+    ],
+    "description": "CPBA fabrique des draps de billard professionnels. La marque est née en 2004, après huit ans de recherche, de développement et d’essais, et ne fait qu’une chose : du drap de billard. Tissé en laine australienne à haute ténacité, il donne une roule régulière et garde ses qualités de jeu après un usage intensif. Les draps CPBA sont utilisés dans des tournois professionnels à travers le monde, et la marque organise elle-même des compétitions internationales.",
     "logo": {
       "src": "brands/cpba.svg",
       "alt": "CPBA"
@@ -68,10 +62,29 @@
   {
     "id": "aramith",
     "name": "Aramith",
+    "country": "Belgique",
+    "categories": [
+      "Billes de billard"
+    ],
+    "description": "Aramith fabrique des billes de billard en Belgique, où elle est le seul fabricant de billes de billard. Produites par l’entreprise Saluc et vendues dans plus de 85 pays, ses billes sont utilisées par plus de 85 % des joueurs dans le monde et dans pratiquement tous les grands tournois, au pool, au snooker comme au carambole. Aramith fait partie du même groupe que les draps Iwan Simonis et Strachan.",
     "logo": {
       "src": "brands/aramith.svg",
       "alt": "Aramith Billiard Balls"
     },
     "order": 6
+  },
+  {
+    "id": "dynaspheres",
+    "name": "Dynaspheres",
+    "country": "Belgique",
+    "categories": [
+      "Billes de billard"
+    ],
+    "description": "Dynaspheres fabrique des billes de billard en résine phénolique. La marque a été créée en 2010 par GDM Sports, en Belgique, pour concurrencer le seul fabricant de ce type de billes à l’époque. La fabrication d’un jeu dure 23 jours, en 49 étapes et 54 contrôles, et des jeux sont vérifiés en Chine, chez le fabricant XinBiing, puis à nouveau à leur arrivée au centre technique de Ranst, en Belgique. Sur toute la gamme, l’écart de poids entre les billes d’un même jeu ne dépasse pas 1,5 g. La marque propose des billes de pool, de pool anglais et de snooker.",
+    "logo": {
+      "src": "brands/dynaspheres.svg",
+      "alt": "Dynaspheres"
+    },
+    "order": 7
   }
 ]

@@ -1,0 +1,62 @@
+---
+// A ball set's page: /billes/<brand>/<set>, from src/content/balls.json. Photo, every spec, then the quote form with the set's name.
+import type { GetStaticPaths } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Button from '../../../components/Button.astro';
+import PhotoFrame from '../../../components/PhotoFrame.astro';
+import Tag from '../../../components/Tag.astro';
+import QuoteForm from '../../../components/QuoteForm.tsx';
+import { DEMO, PHONE, QUOTE_ENDPOINT } from '../../../lib/site';
+import { getBallBrands, ballBrandHref } from '../../../lib/balls';
+
+export const getStaticPaths = (async () =>
+  (await getBallBrands()).flatMap(({ brand, sets }) => sets.map((set) => ({ params: { brand: brand.id, slug: set.id }, props: { set, brand } })))
+) satisfies GetStaticPaths;
+
+interface Props { set: CollectionEntry<'balls'>; brand: CollectionEntry<'brands'> }
+const { set, brand } = Astro.props;
+const s = set.data;
+---
+<Base title={s.name} description={`${s.name}, jeu de billes de ${s.game.toLowerCase()} ${brand.data.name}. ${s.summary}`}>
+  <article class="billes-page">
+    <div class="container product">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li><a href="/billes">Billes</a></li>
+          <li><a href={ballBrandHref(brand.id)}>{brand.data.name}</a></li>
+          <li aria-current="page">{s.name}</li>
+        </ol>
+      </nav>
+      <div class="product__head">
+        <Tag tone="baize">{`${brand.data.name} · ${s.game}`}</Tag>
+        <h1 class="display">{s.name}</h1>
+        <p class="lead">{s.summary}</p>
+      </div>
+      <div class="product__body">
+        <div class="ball-photo">
+          <PhotoFrame image={s.image} alt={s.name} ratio="4/3" priority sizes="(min-width: 900px) 58vw, 100vw" />
+        </div>
+        <div class="product__aside">
+          <dl class="ub-specs">
+            {s.specs.map((f) => <div class="ub-specs__row"><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+          </dl>
+          <div class="product__actions">
+            <Button variant="primary" href="#devis">Demander un devis</Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="section section--alt billes-page" id="devis">
+    <div class="container">
+      <div class="quote-layout">
+        <QuoteForm client:visible model={s.name}
+          intro="Indiquez combien de jeux il vous faut et pour quelle salle : un conseiller vous rappelle avec un devis."
+          endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
+      </div>
+    </div>
+  </section>
+</Base>

@@ -9,8 +9,8 @@ import ReferenceCard from '../components/ReferenceCard.astro';
 import QuoteForm from '../components/QuoteForm.tsx';
 import LogoCarousel from '../components/LogoCarousel.astro';
 import { getBrandMarks } from '../lib/brands';
-import { getCatalogue, getRealReferences, REFERENCES_THRESHOLD, typeHref } from '../lib/catalogue';
-import { COMPANY, DEMO, PHONE, QUOTE_ENDPOINT, quoteHref } from '../lib/site';
+import { getCatalogue, getRealReferences, REFERENCES_THRESHOLD, brandHref } from '../lib/catalogue';
+import { COMPANY, DEMO, PHONE, QUOTE_ENDPOINT, quoteHref, SNOOKER_HREF } from '../lib/site';
 
 const { groups } = await getCatalogue();
 const brandMarks = await getBrandMarks();
@@ -57,13 +57,13 @@ const quoteDark = !showReferences;
             page (/tables/pool#pool-7-supreme), where every brand is listed. */}
         {groups.filter((g) => g.type === 'pool').map((g) => (
           <ProductCard name={g.type === 'pool' ? g.brand.data.name : g.label}
-            href={g.type === 'pool' ? `/billards/${g.brand.id}` : `${typeHref(g.type)}#${g.id}`} summary={list(g.products.filter((p) => !p.data.discontinued).map((p) => p.data.name))}
+            href={brandHref(g.type, g.brand.id)} summary={list(g.products.filter((p) => !p.data.discontinued).map((p) => p.data.name))}
             priceNote={false} moreLabel="Voir les modèles">
             <RangePlan slot="media" variant={g.type === 'snooker' ? 'snooker' : 'pool'} />
           </ProductCard>
         ))}
         {snookerBrands.length > 0 ? (
-          <ProductCard name="Snooker" href={typeHref('snooker')} summary={`Tables ${list(snookerBrands)}, en ${list(snookerSizes)} pieds.`}
+          <ProductCard name="Snooker" href={SNOOKER_HREF} summary={`Tables ${list(snookerBrands)}, en ${list(snookerSizes.map((s) => `${s}FT`))}.`}
             priceNote={false} moreLabel="Voir les modèles">
             <RangePlan slot="media" variant="snooker" />
           </ProductCard>

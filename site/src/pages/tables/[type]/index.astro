@@ -1,18 +1,14 @@
 ---
-// One page per table type: /tables/pool, and /tables/snooker, which the header's Snooker link opens. Snooker is
-// built even before a snooker model is in the CMS: until then it shows one "sur demande" card to the quote form.
-// Any other type gets its page once one of its products is published.
+// One page per table type with products, except snooker: /tables/pool lists every pool table, grouped by brand and
+// size. Snooker has its own page, /snooker (a choice of brand), and /tables/snooker redirects there.
 import type { GetStaticPaths } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import CatalogueGroup from '../../../components/CatalogueGroup.astro';
-import OnRequestCard from '../../../components/OnRequestCard.astro';
 import { getCatalogue, TYPE_LABELS, type TableType } from '../../../lib/catalogue';
-import { quoteHref } from '../../../lib/site';
 
 export const getStaticPaths = (async () => {
   const { types } = await getCatalogue();
-  const built: TableType[] = [...new Set<TableType>([...types, 'snooker'])];
-  return built.map((type) => ({ params: { type }, props: { type } }));
+  return types.filter((type) => type !== 'snooker').map((type) => ({ params: { type }, props: { type } }));
 }) satisfies GetStaticPaths;
 
 interface Props { type: TableType }
@@ -28,27 +24,18 @@ const label = TYPE_LABELS[type];
       <nav class="crumbs" aria-label="Fil d’Ariane">
         <ol>
           <li><a href="/">Accueil</a></li>
-          <li><a href="/tables">Tables</a></li>
+          <li><a href="/billards">Billards</a></li>
           <li aria-current="page">{label}</li>
         </ol>
       </nav>
       <div class="page-head__inner">
         <h1 class="display">Tables de {label.toLowerCase()}</h1>
-        {mine.length > 0
-          ? <p class="lead">{brandNames.join(' et ')}, pour les salles de jeux. Prix sur devis, selon la finition et la quantité.</p>
-          : <p class="lead">Tables de {label.toLowerCase()} professionnelles pour les salles de jeux et les clubs, sur demande. Dites-nous votre salle et votre usage : nous vous proposons les modèles adaptés.</p>}
+        <p class="lead">{brandNames.join(' et ')}, pour les salles de jeux. Prix sur devis, selon la finition et la quantité.</p>
       </div>
     </div>
   </div>
 
   <div class="container section section--after-head">
-    {mine.length > 0 ? (
-      <div class="cat-groups">{mine.map((g) => <CatalogueGroup group={g} />)}</div>
-    ) : (
-      <div class="grid grid--3">
-        <OnRequestCard title={`${label} professionnel`} text="Gamme complète sur demande." href={quoteHref(type)} />
-      </div>
-    )}
+    <div class="cat-groups">{mine.map((g) => <CatalogueGroup group={g} />)}</div>
   </div>
-
 </Base>

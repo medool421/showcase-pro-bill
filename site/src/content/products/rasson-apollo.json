@@ -4,7 +4,7 @@
   "type": "pool",
   "sizeFeet": 7,
   "discontinued": true,
-  "summary": "Table de pool anglais 7 pieds de compétition (Ultimate Pool), avec ardoise monobloc de 19 mm et châssis bois et acier. Modèle d’origine, remplacé par l’Apollo II.",
+  "summary": "Table de pool anglais 7FT de compétition, avec ardoise monobloc de 19 mm et châssis bois et acier. Modèle d’origine, remplacé par l’Apollo II.",
   "keySpecs": [
     {
       "label": "Surface de jeu",
@@ -24,7 +24,7 @@
     "outerSize": "2,12 × 1,21 × 0,80 m",
     "slate": "1 pièce, 19 mm",
     "cushions": "Rasson Pro L77 (36 mm)",
-    "cloth": "100 % laine (Ultimate Pool 820 ou Strachan 6811)",
+    "cloth": "100 % laine (Strachan 6811)",
     "ballReturn": "Interne insonorisé, avec séparateur de bille blanche",
     "weight": "225 kg"
   },
@@ -62,7 +62,7 @@
       "rows": [
         {
           "label": "Drap",
-          "value": "100 % laine (Ultimate Pool 820 ou Strachan 6811)"
+          "value": "100 % laine (Strachan 6811)"
         },
         {
           "label": "Coloris",
