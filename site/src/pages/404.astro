@@ -1,11 +1,40 @@
 ---
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
+
+// The "404" as three pool balls on a strip of baize, seen from above. The markup is where the balls end up: that is
+// the page without JavaScript and with reduced motion. The script replays the shot that put them there: the first 4
+// rolls in from the left and breaks the 0 and the second 4 apart.
+interface Ball {
+  n: number;
+  kind: 'solid' | 'stripe';
+  color: string;
+  role: 'striker' | 'middle' | 'end';
+}
+const BALLS: Ball[] = [
+  { n: 4, kind: 'solid', color: '#55308d', role: 'striker' }, // the 4 ball is a purple solid
+  { n: 0, kind: 'stripe', color: '#e0aa2e', role: 'middle' }, // there is no 0 ball: a yellow stripe, like the 9
+  { n: 4, kind: 'solid', color: '#55308d', role: 'end' },
+];
 ---
 <Base title="Page introuvable" description="Cette adresse ne correspond à aucune page du site.">
-  <section class="page-head">
+  <section class="p404">
+    <div class="p404__felt" role="img" aria-label="Erreur 404">
+      <div class="p404__rack" dir="ltr" data-pool404>
+        {BALLS.map((b) => (
+          <span class:list={['p404-ball', `p404-ball--${b.kind}`]} data-ball={b.role} style={{ '--ball': b.color }}>
+            <span class="p404-ball__face">
+              <span class="p404-ball__spin">
+                <span class="p404-ball__spot">{b.n}</span>
+                <span class="p404-ball__spot p404-ball__spot--back">{b.n}</span>
+              </span>
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
     <div class="container">
-      <div class="page-head__inner stub">
+      <div class="p404__text">
         <h1 class="display">Page introuvable</h1>
         <p class="lead">Cette adresse ne correspond à aucune page. Elle a peut-être changé : repartez de l’accueil ou du catalogue.</p>
         <div class="hero__actions">
@@ -16,3 +45,214 @@ import Button from '../components/Button.astro';
     </div>
   </section>
 </Base>
+
+<style>
+  .p404 { padding-block: var(--space-12) var(--space-16); }
+  @media (min-width: 900px) { .p404 { padding-block-end: var(--space-24); } }
+
+  /* The table: a strip of baize the width of the window. The first ball starts past its left edge, so the strip
+     clips it rather than letting the page scroll sideways. Ball colours are the balls', not the theme's.
+     The balls also shrink on short screens, so the way home stays in the first screenful. */
+  .p404__felt {
+    --d: clamp(56px, min(17vw, 15vh), 128px); /* ball diameter */
+    --ivory: #f4efe4;
+    display: grid;
+    place-items: center;
+    padding-block: calc(var(--d) * .5);
+    overflow: hidden;
+    overflow: clip;
+    background: radial-gradient(ellipse 70% 90% at 50% 45%, rgb(255 255 255 / .07), transparent 70%), var(--baize);
+    box-shadow: inset 0 14px 16px -14px rgb(0 0 0 / .6), inset 0 -14px 16px -14px rgb(0 0 0 / .6);
+  }
+  .p404__rack { display: flex; gap: calc(var(--d) * .4); }
+
+  .p404-ball {
+    position: relative;
+    inline-size: var(--d);
+    block-size: var(--d);
+    border-radius: 50%;
+    box-shadow: calc(var(--d) * .05) calc(var(--d) * .08) calc(var(--d) * .1) rgb(0 0 0 / .45);
+  }
+  .p404-ball__face {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    clip-path: circle(50%);
+    background: var(--ball);
+  }
+  /* A stripe seen from above, number up: a straight band across the ball, white above and below. */
+  .p404-ball--stripe .p404-ball__face { background: linear-gradient(var(--ivory) 22%, var(--ball) 22% 78%, var(--ivory) 78%); }
+  /* Light from the top left: a highlight and a darker rim, painted over the markings and never turning with them. */
+  .p404-ball__face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(circle at 33% 27%, rgb(255 255 255 / .7), rgb(255 255 255 / .2) 8%, transparent 20%),
+      radial-gradient(circle at 42% 38%, transparent 40%, rgb(0 0 0 / .2) 68%, rgb(0 0 0 / .55));
+  }
+  /* The two number circles sit on the equator, on opposite sides. Turning .p404-ball__spin about the vertical axis
+     rolls the ball to the right: a circle slides across the face, narrows at the edge and goes round the back. */
+  .p404-ball__spin { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .p404-ball__spot {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: calc(var(--d) * .48);
+    block-size: calc(var(--d) * .48);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ivory);
+    color: #17130e;
+    font: 600 calc(var(--d) * .28) / 1 var(--font-sans);
+    font-variant-numeric: lining-nums;
+    transform: translateZ(calc(var(--d) / 2));
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .p404-ball__spot--back { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
+
+  .p404__text {
+    display: grid;
+    gap: var(--space-6);
+    justify-items: center;
+    max-inline-size: var(--measure);
+    margin-inline: auto;
+    padding-block-start: var(--space-8);
+    text-align: center;
+  }
+  .p404__text .hero__actions { justify-content: center; }
+
+  /* With JavaScript, the balls wait hidden for the script to set them up for the shot. If it never does, they show
+     up after a moment where they stop. Reduced motion skips all of this: the balls are simply there. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .p404__rack:not([data-ready]) { opacity: 0; animation: p404-show 0s 2s forwards; }
+  }
+  @keyframes p404-show { to { opacity: 1; } }
+</style>
+
+<script>
+  // Replays the shot. Every ball's final place is its place in the layout, so each animation only moves a ball
+  // (translateX) and turns its markings (rotateY) from a computed start back to zero. The animations are transforms
+  // run by the browser, and they apply nothing once over: the page is then exactly the static arrangement.
+  //
+  // The model: every ball slows at the same constant rate (rolling friction). After the hit, each ball's run is fixed
+  // by the final spacing, its speed follows from v² = 2·a·run, and with equal masses the striker's speed at contact
+  // is the sum of the three. The striker rolls without slipping; the struck balls, hit dead centre, slide at first
+  // and turn only part of the way.
+
+  const SHOT_DELAY = 350; // ms the resting pair is shown before the striker arrives
+  const FRICTION = 2.4; // deceleration, in ball diameters per second²
+  const FOLLOW = 0.05; // how far the striker creeps on after the hit, in ball diameters
+  const STUN_ROLL = 0.4; // share of their run the struck balls spend rolling rather than sliding
+
+  interface Stop {
+    at: number; // seconds from the start of the shot
+    x: number; // px from the ball's final place
+    easing?: string;
+  }
+
+  /** Easing for a stretch run at constant deceleration from speed v0 to v1. A parabola, so the curve is exact. */
+  const slowing = (v0: number, v1: number) => {
+    const c = v0 / (v0 + v1);
+    return `cubic-bezier(${1 / 3}, ${(2 * c) / 3}, ${2 / 3}, ${(1 + 2 * c) / 3})`;
+  };
+
+  function shoot(rack: HTMLElement, felt: HTMLElement): Animation[] {
+    const [striker, middle, end] = ['striker', 'middle', 'end'].map((role) => {
+      const ball = rack.querySelector<HTMLElement>(`[data-ball="${role}"]`);
+      const spin = ball?.querySelector<HTMLElement>('.p404-ball__spin');
+      if (!ball || !spin) throw new Error(`404 page: ball "${role}" is missing`);
+      return { ball, spin, box: ball.getBoundingClientRect() };
+    });
+    const d = middle.box.width;
+    const gap = end.box.left - middle.box.right;
+    const a = FRICTION * d;
+
+    // Runs after the hit: the striker barely creeps on, and the spacing sets how much further each next ball goes.
+    const runStriker = FOLLOW * d;
+    const runMiddle = runStriker + gap;
+    const runEnd = runMiddle + gap;
+    const speed = (run: number) => Math.sqrt(2 * a * run);
+    const vStriker = speed(runStriker);
+    const vMiddle = speed(runMiddle);
+    const vEnd = speed(runEnd);
+    const vHit = vStriker + vMiddle + vEnd;
+
+    // The striker starts beyond the felt's left edge, shadow included, and slows on its way to the pair.
+    const start = -(striker.box.right - felt.getBoundingClientRect().left + 0.3 * d);
+    const approach = -runStriker - start;
+    const vStart = Math.sqrt(vHit * vHit + 2 * a * approach);
+    const hit = (vStart - vHit) / a;
+    const total = hit + vEnd / a;
+
+    const struck = (run: number, v: number): Stop[] => [
+      { at: 0, x: -run },
+      { at: hit, x: -run, easing: slowing(v, 0) },
+      { at: hit + v / a, x: 0 },
+    ];
+    const plan: [typeof striker, Stop[], number][] = [
+      [striker, [
+        { at: 0, x: start, easing: slowing(vStart, vHit) },
+        { at: hit, x: -runStriker, easing: slowing(vStriker, 0) },
+        { at: hit + vStriker / a, x: 0 },
+      ], 1],
+      [middle, struck(runMiddle, vMiddle), STUN_ROLL],
+      [end, struck(runEnd, vEnd), STUN_ROLL],
+    ];
+
+    const timing: KeyframeAnimationOptions = { duration: total * 1000, delay: SHOT_DELAY, fill: 'backwards' };
+    const r = d / 2;
+    return plan.flatMap(([{ ball, spin }, stops, roll]) => {
+      if (stops[stops.length - 1].at < total) stops.push({ at: total, x: 0 });
+      const frames = (value: (s: Stop) => string) =>
+        stops.map((s) => ({ offset: s.at / total, transform: value(s), easing: s.easing ?? 'linear' }));
+      return [
+        ball.animate(frames((s) => `translateX(${s.x}px)`), timing),
+        // Rolling a distance x turns the ball x / r radians.
+        spin.animate(frames((s) => `rotateY(${(roll * s.x) / r}rad)`), timing),
+      ];
+    });
+  }
+
+  const rack = document.querySelector<HTMLElement>('[data-pool404]');
+  const felt = rack?.parentElement;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (rack && felt) {
+    let shot: Animation[] = [];
+    try {
+      // Still hidden means nobody has seen the balls yet. Once they show (reduced motion, no `js` class, or the CSS
+      // fallback above after a very slow load), replaying the shot would make them jump back, so leave them.
+      const hidden = getComputedStyle(rack).opacity === '0';
+      if (hidden && !motion.matches && typeof rack.animate === 'function') {
+        shot = shoot(rack, felt);
+        rack.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' });
+        const skip = () => shot.forEach((anim) => anim.finish());
+        // In a background tab, wait until the page is seen.
+        if (document.visibilityState !== 'visible') {
+          shot.forEach((anim) => anim.pause());
+          document.addEventListener('visibilitychange', () => shot.forEach((anim) => anim.play()), { once: true });
+        }
+        // The positions were measured for this width, and motion may be turned off mid-shot: jump to the end.
+        const width = innerWidth;
+        const onResize = () => innerWidth !== width && skip();
+        addEventListener('resize', onResize);
+        // Optional: Safari before 14 (iOS 13) has no addEventListener on media queries.
+        motion.addEventListener?.('change', skip, { once: true });
+        Promise.allSettled(shot.map((anim) => anim.finished)).then(() => {
+          removeEventListener('resize', onResize);
+          motion.removeEventListener?.('change', skip);
+        });
+      }
+    } catch (error) {
+      // Leave the balls where the layout puts them.
+      shot.forEach((anim) => anim.cancel());
+      console.error(error);
+    } finally {
+      rack.dataset.ready = '';
+    }
+  }
+</script>
