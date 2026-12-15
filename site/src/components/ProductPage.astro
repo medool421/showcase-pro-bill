@@ -1,5 +1,5 @@
 ---
-// A product page, under its brand: /billards/rasson/apollo-ii, /snooker/xingpai/s101 (see productHref). Every comparison
+// A product page, under its brand: /billard/rasson/apollo-ii, /snooker/xingpai/s101 (see productHref). Every comparison
 // field is listed; one the company has not given yet reads "À confirmer". The quote form below carries the model's full name.
 import Base from '../layouts/Base.astro';
 import Button from './Button.astro';
@@ -8,7 +8,7 @@ import SpecTable from './SpecTable.astro';
 import Tag from './Tag.astro';
 import QuoteForm from './QuoteForm.tsx';
 import {
-  fullName, feet, brandHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, DISCONTINUED_LABEL, BEST_SELLER_LABEL, TYPE_LABELS,
+  fullName, feet, brandHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, BEST_SELLER_LABEL, TYPE_LABELS,
   type Brand, type Product,
 } from '../lib/catalogue';
 import { DEMO, PHONE, QUOTE_ENDPOINT, SNOOKER_HREF } from '../lib/site';
@@ -30,14 +30,13 @@ const facts = [
       <nav class="crumbs" aria-label="Fil d’Ariane">
         <ol>
           <li><a href="/">Accueil</a></li>
-          {p.type === 'snooker' ? <li><a href={SNOOKER_HREF}>Snooker</a></li> : <li><a href="/billards">Billards</a></li>}
+          {p.type === 'snooker' ? <li><a href={SNOOKER_HREF}>Snooker</a></li> : <li><a href="/billard">Billard</a></li>}
           <li><a href={brandHref(p.type, brand.id)}>{brand.data.name}</a></li>
           <li aria-current="page">{name}</li>
         </ol>
       </nav>
       <div class="product__head">
         <Tag tone="baize">{kind}</Tag>
-        {p.discontinued && <Tag tone="neutral">{DISCONTINUED_LABEL}</Tag>}
         {p.bestSeller && <span class="best-badge">{BEST_SELLER_LABEL}</span>}
         <h1 class="display">{name}</h1>
         {p.summary && <p class="lead">{p.summary}</p>}

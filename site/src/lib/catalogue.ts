@@ -9,8 +9,6 @@ export type TableType = Product['data']['type'];
 export type CoinMechanism = NonNullable<Product['data']['coinMechanism']>;
 
 export const TYPE_LABELS: Record<TableType, string> = { pool: 'Pool', snooker: 'Snooker' };
-/** The tag on a model the maker no longer builds. */
-export const DISCONTINUED_LABEL = 'Plus fabriqué';
 export const BEST_SELLER_LABEL = 'Best-seller';
 
 export const COIN_LABELS: Record<CoinMechanism, string> = { serie: 'De série', option: 'En option', non: 'Non disponible' };
@@ -55,8 +53,9 @@ export const feet = (n: number) => `${n}FT`;
 export async function getCatalogue() {
   const brands = (await getCollection('brands')).sort((a, b) => a.data.order - b.data.order);
   const brandOf = (p: Product) => brands.find((b) => b.id === p.data.brand.id)!;
+  // Best-sellers first, then each table's own order number, then its name.
   const products = published(await getCollection('products'))
-    .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'fr'));
+    .sort((a, b) => Number(b.data.bestSeller) - Number(a.data.bestSeller) || a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'fr'));
 
   const groups: Group[] = [];
   for (const p of products) {
@@ -72,7 +71,7 @@ export async function getCatalogue() {
 
   const types = (Object.keys(TYPE_LABELS) as TableType[]).filter((t) => products.some((p) => p.data.type === t));
   const usedBrands = brands.filter((b) => products.some((p) => p.data.brand.id === b.id));
-  // The brands per type: Billards lists the pool brands, Snooker the snooker brands.
+  // The brands per type: Billard lists the pool brands, Snooker the snooker brands.
   const brandsByType = Object.fromEntries((Object.keys(TYPE_LABELS) as TableType[]).map((t) =>
     [t, usedBrands.filter((b) => products.some((p) => p.data.brand.id === b.id && p.data.type === t))])) as Record<TableType, Brand[]>;
   return { products, brands: usedBrands, brandsByType, brandOf, groups, types };
@@ -81,8 +80,8 @@ export async function getCatalogue() {
 /** The full name a visitor knows the table by: "Rasson Apollo". */
 export const fullName = (p: Product, brand: Brand) => `${brand.data.name} ${p.data.name}`;
 
-/** One brand's tables of one type: /billards/rasson (pool), /snooker/rasson (snooker). */
-export const BRAND_PATH: Record<TableType, string> = { pool: '/billards', snooker: '/snooker' };
+/** One brand's tables of one type: /billard/rasson (pool), /snooker/rasson (snooker). */
+export const BRAND_PATH: Record<TableType, string> = { pool: '/billard', snooker: '/snooker' };
 export const brandHref = (type: TableType, brandId: string) => `${BRAND_PATH[type]}/${brandId}`;
 
 /** The model part of a product's address: its id without the brand ("rasson-apollo-ii" gives "apollo-ii"). */
@@ -90,10 +89,10 @@ export const modelSlug = (p: Product) => {
   const prefix = p.data.brand.id + '-';
   return p.id.startsWith(prefix) ? p.id.slice(prefix.length) : p.id;
 };
-/** A product page sits under its brand: /billards/rasson/apollo-ii, /snooker/xingpai/s101. */
+/** A product page sits under its brand: /billard/rasson/apollo-ii, /snooker/xingpai/s101. */
 export const productHref = (p: Product) => `${brandHref(p.data.type, p.data.brand.id)}/${modelSlug(p)}`;
 
-/** The static paths of one type's product pages, for /billards/[brand]/[model] and /snooker/[brand]/[model]. */
+/** The static paths of one type's product pages, for /billard/[brand]/[model] and /snooker/[brand]/[model]. */
 export async function productPaths(type: TableType) {
   const { products, brandOf } = await getCatalogue();
   return products.filter((p) => p.data.type === type).map((product) => ({

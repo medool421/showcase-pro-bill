@@ -7,7 +7,7 @@ interface Spec { label: string; value: string }
 interface Props {
   name: string; href: string; range?: string; tone?: 'baize' | 'neutral'; summary?: string; specs?: Spec[];
   image?: Photo; priceNote?: string | false; moreLabel?: string; headingLevel?: 2 | 3; hint?: string;
-  /** Anchor id, e.g. the first card of a category so /billards/rasson#pool-7-rasson lands on it. */
+  /** Anchor id, e.g. the first card of a category so /billard/rasson#pool-7-rasson lands on it. */
   id?: string;
   /** 4/3 for products (default), 3/2 for venues. */
   ratio?: string;

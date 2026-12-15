@@ -1,5 +1,5 @@
 ---
-// One brand's tables of one type, the body of /billards/<brand> (pool) and /snooker/<brand> (snooker). Models the
+// One brand's tables of one type, the body of /billard/<brand> (pool) and /snooker/<brand> (snooker). Models the
 // maker no longer builds stay on the cards (tagged) but are left out of the intro.
 import Base from '../layouts/Base.astro';
 import CatalogueGroup from './CatalogueGroup.astro';
@@ -11,7 +11,7 @@ interface Props { brand: Brand; type: TableType }
 const { brand, type } = Astro.props;
 const name = brand.data.name;
 const kind = type === 'snooker' ? 'snooker' : 'billard';
-const heading = type === 'snooker' ? `Snooker ${name}` : `Billards ${name}`;
+const heading = type === 'snooker' ? `Snooker ${name}` : `Billard ${name}`;
 
 const { products, brandOf, groups } = await getCatalogue();
 const mine = groups.filter((g) => g.brand.id === brand.id && g.type === type);

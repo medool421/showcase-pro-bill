@@ -27,7 +27,7 @@ export interface NavItem { label: string; href: string; links?: NavItem[] }
 export const SNOOKER_HREF = '/snooker';
 
 export const MAIN_NAV: NavItem[] = [
-  { label: 'Billards', href: '/billards' },
+  { label: 'Billard', href: '/billard' },
   /** /snooker is always built: "sur demande" until a snooker model is published. */
   { label: 'Snooker', href: SNOOKER_HREF },
   /** A list, not a page: its href only marks the menu as current on the accessory pages. */

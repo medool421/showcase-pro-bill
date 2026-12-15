@@ -423,7 +423,10 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .nav-drop__toggle { gap: var(--space-1); background: none; border: 0; cursor: pointer; }
 .nav-drop__toggle .ub-icon { transition: transform 200ms; }
 .nav-drop__toggle[aria-expanded="true"] .ub-icon { transform: rotate(180deg); }
-.nav-drop__toggle.is-current { color: var(--brass-text); }
+.nav-drop__toggle.is-current, .nav-drop__label.is-current { color: var(--brass-text); }
+/* Billard / Snooker: the word is a link, the arrow next to it a separate button; the two sit close as one entry. */
+.nav-drop__label { padding-inline-end: var(--space-1); }
+.nav-drop__toggle--icon { padding-inline: var(--space-1); min-inline-size: 32px; justify-content: center; }
 .nav-drop__panel { position: absolute; inset-block-start: calc(100% + var(--space-2)); inset-inline-start: 0; z-index: 20; display: grid; min-inline-size: 200px;
   padding: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgb(0 0 0 / .28); }
 .nav-drop__panel[hidden] { display: none; }
@@ -432,7 +435,6 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .nav-drop__link { display: flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-3); color: var(--ink); text-decoration: none; font: 500 14px/20px var(--font-sans); letter-spacing: .02em; border-radius: var(--radius-sm); }
 .nav-drop__link:hover, .nav-drop__link[aria-current="page"] { color: var(--brass-text); }
 .nav-drop__link:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
-.nav-drop__link--all { margin-block-start: var(--space-1); border-block-start: 1px solid var(--line); border-radius: 0; color: var(--ink-muted); }
 @media (prefers-reduced-motion: reduce) { .nav-drop__toggle .ub-icon { transition: none; } }
 .menu-group { display: grid; }
 .menu-group__title { margin: 0; }
@@ -570,12 +572,12 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   border-radius: 999px; background: var(--brass); color: var(--surface); font: 600 12px/16px var(--font-sans); letter-spacing: .12em; text-transform: uppercase; }
 .best-badge--card { position: absolute; inset-block-start: var(--space-3); inset-inline-start: var(--space-3); z-index: 1; pointer-events: none; }
 /* /snooker: every snooker table below the brand cards, with the size filter (like the Réalisations filter). */
-.snooker-all { display: grid; gap: var(--space-8); margin-block-start: var(--space-16); padding-block-start: var(--space-16); border-block-start: 1px solid var(--line); }
-.snooker-all > .title { margin: 0; text-align: center; }
+.all-tables { display: grid; gap: var(--space-8); margin-block-start: var(--space-16); padding-block-start: var(--space-16); border-block-start: 1px solid var(--line); }
+.all-tables > .title { margin: 0; text-align: center; }
 .size-filter { justify-self: center; }
 .size-filter fieldset { margin: 0; padding: 0; border: 0; text-align: center; }
 .size-filter .ub-chips__list { justify-content: center; }
-.snooker-all [data-size][hidden] { display: none; }
+.all-tables [data-size][hidden] { display: none; }
 /* /snooker on phones: one table per row (default) or two, chosen with the two icon buttons by the size filter. */
 .view-toggle { display: none; }
 @media (max-width: 719px) {
@@ -585,10 +587,10 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   .view-toggle__btn:hover { color: var(--ink); }
   .view-toggle__btn[aria-pressed="true"] { color: var(--brass-text); border-color: var(--line); }
   .view-toggle__btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
-  .snooker-grid[data-view="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-3); }
-  .snooker-grid[data-view="2"] .ub-card { gap: var(--space-3); }
-  .snooker-grid[data-view="2"] .ub-card__title { font-size: 19px; line-height: 23px; }
-  .snooker-grid[data-view="2"] :is(.ub-card__text, .ub-specs, .ub-card__price, .best-badge--card) { display: none; }
-  .snooker-grid[data-view="2"] .ub-card__more { font-size: 13px; }
+  .all-tables__grid[data-view="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-3); }
+  .all-tables__grid[data-view="2"] .ub-card { gap: var(--space-3); }
+  .all-tables__grid[data-view="2"] .ub-card__title { font-size: 19px; line-height: 23px; }
+  .all-tables__grid[data-view="2"] :is(.ub-card__text, .ub-specs, .ub-card__price, .best-badge--card) { display: none; }
+  .all-tables__grid[data-view="2"] .ub-card__more { font-size: 13px; }
 }
 ::view-transition-group(*) { animation-duration: 350ms; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }

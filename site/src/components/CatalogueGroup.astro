@@ -3,7 +3,7 @@
 // shows the drawn table. data-type and data-brand let the catalogue's filters hide the group.
 import ProductCard from './ProductCard.astro';
 import RangePlan from './RangePlan.astro';
-import { DISCONTINUED_LABEL, BEST_SELLER_LABEL, productHref, type Group } from '../lib/catalogue';
+import { BEST_SELLER_LABEL, productHref, type Group } from '../lib/catalogue';
 interface Props { group: Group }
 const { group } = Astro.props;
 
@@ -18,11 +18,11 @@ const count = group.products.length;
     {group.products.map((p) => (
       p.data.images.length > 0 ? (
         <ProductCard name={p.data.name} href={productHref(p)} summary={p.data.summary} specs={p.data.keySpecs}
-          range={p.data.discontinued ? DISCONTINUED_LABEL : undefined} tone="neutral"
+          tone="neutral"
           image={p.data.images[0]} headingLevel={3} badge={p.data.bestSeller ? BEST_SELLER_LABEL : undefined} />
       ) : (
         <ProductCard name={p.data.name} href={productHref(p)} summary={p.data.summary} specs={p.data.keySpecs}
-          range={p.data.discontinued ? DISCONTINUED_LABEL : undefined} tone="neutral" headingLevel={3}
+          tone="neutral" headingLevel={3}
           badge={p.data.bestSeller ? BEST_SELLER_LABEL : undefined}>
           <RangePlan slot="media" variant={group.type === 'snooker' ? 'snooker' : 'pool'} />
         </ProductCard>

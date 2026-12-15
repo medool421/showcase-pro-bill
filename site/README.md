@@ -37,7 +37,7 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 
 ## Pages
 
-Home, Billards (`/billards`, a choice of brand; `/tables` redirects there), one page per brand (`/billards/<brand>`), Snooker (`/snooker`, a choice of brand, then `/snooker/<brand>`; `/tables/snooker` redirects there), Billes (`/billes`, a choice of brand, then `/billes/<brand>` and `/billes/<brand>/<set>`), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
+Home, Billards (`/billard`, a choice of brand; `/tables` redirects there), one page per brand (`/billard/<brand>`), Snooker (`/snooker`, a choice of brand, then `/snooker/<brand>`; `/tables/snooker` redirects there), Billes (`/billes`, a choice of brand, then `/billes/<brand>` and `/billes/<brand>/<set>`), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
 
 ## The catalogue
 
