@@ -3,6 +3,7 @@
 // without JavaScript the footer still lists every page.
 import Button from './Button.astro';
 import Icon from './Icon.astro';
+import ThemeSwitch from './ThemeSwitch.astro';
 import { MAIN_NAV, SUPPORT_NAV, PHONE, QUOTE_HREF, SNOOKER_HREF, currentSection, telHref } from '../lib/site';
 import { showReferences, getCatalogue, brandHref, BRAND_PATH, type TableType } from '../lib/catalogue';
 const current = currentSection(Astro.url.pathname);
@@ -22,8 +23,8 @@ const dropOf = (href: string, own?: { label: string; href: string }[]) => {
   const type = DROPS[href];
   if (!type) return undefined;
   const links = brandsByType[type].map((b) => ({ label: b.data.name, href: brandHref(type, b.id) }));
-  // Also current on the type's product pages (/tables/snooker/xingpai-s101).
-  const isCurrent = current === href || path.startsWith(BRAND_PATH[type] + '/') || path.startsWith(`/tables/${type}/`);
+  // Also current on the brand and product pages below it (/snooker/xingpai/s101).
+  const isCurrent = current === href || path.startsWith(BRAND_PATH[type] + '/');
   return links.length > 0 ? { id: `nav-${type}`, links, isCurrent, all: true } : undefined;
 };
 const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href, it.links) }));
@@ -51,6 +52,7 @@ const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href, it.links) }));
       )))}
     </nav>
     <div class="ub-header__actions">
+      <ThemeSwitch />
       <Button variant="primary" class="site-header__quote" href={QUOTE_HREF} aria-label="Demander un devis" aria-current={current === QUOTE_HREF ? 'page' : undefined}>
         <span class="ub-long">Demander un devis</span><span class="ub-short">Devis</span>
       </Button>

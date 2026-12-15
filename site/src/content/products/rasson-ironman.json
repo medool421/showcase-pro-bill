@@ -92,5 +92,14 @@
     }
   ],
   "order": 3,
-  "bestSeller": true
+  "bestSeller": true,
+  "images": [
+    {
+      "src": "photos/tables/rasson-ironman-detouree.webp",
+      "alt": "Table de pool Rasson Ironman, vue de côté",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

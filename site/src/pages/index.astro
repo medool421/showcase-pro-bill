@@ -53,8 +53,7 @@ const quoteDark = !showReferences;
       </div>
       <div class="grid grid--3">
         {/* Pool cards are titled by brand alone ("Rasson"); any other type keeps its full label ("Snooker 12FT …").
-            Rasson opens the catalogue page, which is given over to Rasson; another brand opens its group on its type's
-            page (/tables/pool#pool-7-supreme), where every brand is listed. */}
+            Each opens its brand page (/billards/rasson). */}
         {groups.filter((g) => g.type === 'pool').map((g) => (
           <ProductCard name={g.type === 'pool' ? g.brand.data.name : g.label}
             href={brandHref(g.type, g.brand.id)} summary={list(g.products.filter((p) => !p.data.discontinued).map((p) => p.data.name))}

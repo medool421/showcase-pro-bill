@@ -81,12 +81,26 @@ export async function getCatalogue() {
 /** The full name a visitor knows the table by: "Rasson Apollo". */
 export const fullName = (p: Product, brand: Brand) => `${brand.data.name} ${p.data.name}`;
 
-export const typeHref = (type: TableType) => `/tables/${type}`;
-export const productHref = (p: Product) => `/tables/${p.data.type}/${p.id}`;
-
 /** One brand's tables of one type: /billards/rasson (pool), /snooker/rasson (snooker). */
 export const BRAND_PATH: Record<TableType, string> = { pool: '/billards', snooker: '/snooker' };
 export const brandHref = (type: TableType, brandId: string) => `${BRAND_PATH[type]}/${brandId}`;
+
+/** The model part of a product's address: its id without the brand ("rasson-apollo-ii" gives "apollo-ii"). */
+export const modelSlug = (p: Product) => {
+  const prefix = p.data.brand.id + '-';
+  return p.id.startsWith(prefix) ? p.id.slice(prefix.length) : p.id;
+};
+/** A product page sits under its brand: /billards/rasson/apollo-ii, /snooker/xingpai/s101. */
+export const productHref = (p: Product) => `${brandHref(p.data.type, p.data.brand.id)}/${modelSlug(p)}`;
+
+/** The static paths of one type's product pages, for /billards/[brand]/[model] and /snooker/[brand]/[model]. */
+export async function productPaths(type: TableType) {
+  const { products, brandOf } = await getCatalogue();
+  return products.filter((p) => p.data.type === type).map((product) => ({
+    params: { brand: product.data.brand.id, model: modelSlug(product) },
+    props: { product, brand: brandOf(product) },
+  }));
+}
 
 /** Real installations only (never samples, even in demo mode), with a photo. */
 export async function getRealReferences() {

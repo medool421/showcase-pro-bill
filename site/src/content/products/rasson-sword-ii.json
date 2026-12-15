@@ -106,5 +106,14 @@
       ]
     }
   ],
-  "order": 12
+  "order": 12,
+  "images": [
+    {
+      "src": "photos/tables/rasson-sword-ii-detouree.webp",
+      "alt": "Table de snooker Rasson Sword II, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

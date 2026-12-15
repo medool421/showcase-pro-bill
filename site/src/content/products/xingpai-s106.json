@@ -98,5 +98,14 @@
       ]
     }
   ],
-  "order": 15
+  "order": 15,
+  "images": [
+    {
+      "src": "photos/tables/xingpai-s106-detouree.webp",
+      "alt": "Table de snooker Xing Pai S106-12S, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

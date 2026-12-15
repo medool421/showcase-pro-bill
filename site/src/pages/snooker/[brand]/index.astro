@@ -2,8 +2,8 @@
 // The snooker tables of one brand: /snooker/rasson. A page exists for every brand with a published snooker table; the header's
 // Snooker menu lists the same brands.
 import type { GetStaticPaths } from 'astro';
-import BrandTables from '../../components/BrandTables.astro';
-import { getCatalogue, type Brand } from '../../lib/catalogue';
+import BrandTables from '../../../components/BrandTables.astro';
+import { getCatalogue, type Brand } from '../../../lib/catalogue';
 
 export const getStaticPaths = (async () => {
   const { brandsByType } = await getCatalogue();

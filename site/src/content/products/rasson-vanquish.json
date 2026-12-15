@@ -96,5 +96,14 @@
       ]
     }
   ],
-  "order": 2
+  "order": 2,
+  "images": [
+    {
+      "src": "photos/tables/rasson-vanquish-detouree.webp",
+      "alt": "Table de pool Rasson Vanquish, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

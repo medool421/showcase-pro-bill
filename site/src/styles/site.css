@@ -318,8 +318,17 @@ main { flex: 1 0 auto; }
 .contact__list { font-size: 17px; line-height: 28px; }
 .contact__line { display: block; }
 
-/* The site is always dark: tell the browser (form controls, scrollbars) */
+/* Tell the browser which theme is on (form controls, scrollbars). */
 :root, [data-theme="dark"] { color-scheme: dark; }
+[data-theme="light"] { color-scheme: light; }
+
+/* Theme switch: Salle (dark, the default) or Jour (light). Shown only with JavaScript, which it needs. */
+.theme-switch { display: none; align-items: center; justify-content: center; flex: none; inline-size: var(--tap); block-size: var(--tap); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); cursor: pointer; transition: color 200ms; }
+.js .theme-switch { display: inline-flex; }
+.theme-switch:hover { color: var(--brass-text); }
+.theme-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="light"]) .theme-switch .ub-icon--moon { display: none; }
+@media (prefers-reduced-motion: reduce) { .theme-switch { transition: none; } }
 
 
 /* Range plan: a range card's table drawn from above under its lamp, until every range in the row has a photo. */

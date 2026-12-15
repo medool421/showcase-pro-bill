@@ -97,5 +97,14 @@
     }
   ],
   "order": 6,
-  "bestSeller": true
+  "bestSeller": true,
+  "images": [
+    {
+      "src": "photos/tables/supreme-match-detouree.webp",
+      "alt": "Table de pool Supreme Match, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

@@ -1,10 +1,93 @@
 {
-  "name": "S107",
+  "name": "S107-10S",
   "brand": "xingpai",
   "type": "snooker",
   "sizeFeet": 10,
   "coinMechanism": "non",
+  "summary": "Une table de snooker 10FT pour les petits clubs et la maison, avec ardoise de 4,5 cm classe A et rail de bande en acier.",
+  "keySpecs": [
+    {
+      "label": "Encombrement",
+      "value": "321 × 170 × 85 cm"
+    },
+    {
+      "label": "Ardoise",
+      "value": "4,5 cm, classe A"
+    },
+    {
+      "label": "Drap",
+      "value": "Hainsworth Smart"
+    }
+  ],
+  "compare": {
+    "outerSize": "321 × 170 × 85 cm",
+    "slate": "4,5 cm, classe A",
+    "cushions": "Bande acier au manganèse n° 16, 10 mm",
+    "cloth": "Hainsworth Smart",
+    "weight": "850,83 kg"
+  },
   "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "321 × 170 × 85 cm"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "4,5 cm, classe A"
+        }
+      ]
+    },
+    {
+      "title": "Bandes et drap",
+      "rows": [
+        {
+          "label": "Bandes",
+          "value": "Bande acier au manganèse n° 16, 10 mm"
+        },
+        {
+          "label": "Rail de bande",
+          "value": "Acier au carbone"
+        },
+        {
+          "label": "Drap",
+          "value": "Hainsworth Smart"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Caisson et pieds",
+          "value": "Chêne et pin importés"
+        },
+        {
+          "label": "Chauffage",
+          "value": "Non"
+        },
+        {
+          "label": "Poids",
+          "value": "850,83 kg"
+        }
+      ]
+    },
+    {
+      "title": "Fournis avec la table",
+      "rows": [
+        {
+          "label": "Accessoires",
+          "value": "2 queues, 1 tête de râteau courte, 1 jeu de billes, triangle, housse, 6 craies, brosse"
+        }
+      ]
+    },
     {
       "title": "Référence",
       "rows": [
@@ -15,5 +98,14 @@
       ]
     }
   ],
-  "order": 16
+  "order": 17,
+  "images": [
+    {
+      "src": "photos/tables/xingpai-s107-detouree.webp",
+      "alt": "Table de snooker Xing Pai S107-10S, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

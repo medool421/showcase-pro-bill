@@ -97,5 +97,14 @@
       ]
     }
   ],
-  "order": 4
+  "order": 4,
+  "images": [
+    {
+      "src": "photos/tables/rasson-apollo-detouree.webp",
+      "alt": "Table de pool Rasson Apollo, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

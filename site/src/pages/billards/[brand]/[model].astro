@@ -1,0 +1,9 @@
+---
+// One pool table: /billards/rasson/apollo-ii. The page itself is ProductPage.
+import type { GetStaticPaths } from 'astro';
+import ProductPage from '../../../components/ProductPage.astro';
+import { productPaths } from '../../../lib/catalogue';
+
+export const getStaticPaths = (() => productPaths('pool')) satisfies GetStaticPaths;
+---
+<ProductPage {...Astro.props} />

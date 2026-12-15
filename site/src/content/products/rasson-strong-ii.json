@@ -106,5 +106,14 @@
       ]
     }
   ],
-  "order": 11
+  "order": 11,
+  "images": [
+    {
+      "src": "photos/tables/rasson-strong-ii-detouree.webp",
+      "alt": "Table de snooker Rasson Strong II, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

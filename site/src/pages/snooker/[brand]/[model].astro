@@ -1,0 +1,9 @@
+---
+// One snooker table: /snooker/xingpai/s101. The page itself is ProductPage.
+import type { GetStaticPaths } from 'astro';
+import ProductPage from '../../../components/ProductPage.astro';
+import { productPaths } from '../../../lib/catalogue';
+
+export const getStaticPaths = (() => productPaths('snooker')) satisfies GetStaticPaths;
+---
+<ProductPage {...Astro.props} />

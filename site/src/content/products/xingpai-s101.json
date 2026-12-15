@@ -98,5 +98,14 @@
       ]
     }
   ],
-  "order": 13
+  "order": 13,
+  "images": [
+    {
+      "src": "photos/tables/xingpai-s101-detouree.webp",
+      "alt": "Table de snooker Xing Pai S101-12S, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

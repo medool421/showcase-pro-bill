@@ -96,5 +96,14 @@
       ]
     }
   ],
-  "order": 5
+  "order": 5,
+  "images": [
+    {
+      "src": "photos/tables/supreme-winner-detouree.webp",
+      "alt": "Table de pool Supreme Winner, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

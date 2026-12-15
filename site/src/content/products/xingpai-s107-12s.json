@@ -1,0 +1,123 @@
+{
+  "name": "S107-12S",
+  "brand": "xingpai",
+  "type": "snooker",
+  "sizeFeet": 12,
+  "coinMechanism": "non",
+  "summary": "Une table de snooker 12FT en configuration haut de gamme, avec ardoise A+ de 4,5 cm en 5 pièces, drap Hainsworth Smart et lampe LED sans ombre.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "356 × 178 cm"
+    },
+    {
+      "label": "Ardoise",
+      "value": "4,5 cm, classe A+, 5 pièces"
+    },
+    {
+      "label": "Drap",
+      "value": "Hainsworth Smart"
+    }
+  ],
+  "compare": {
+    "playingSurface": "356 × 178 cm (snooker 12FT)",
+    "outerSize": "385 × 206 × 85 cm",
+    "slate": "4,5 cm, classe A+, 5 pièces",
+    "cushions": "Bande acier en « I » de type britannique, caoutchouc premium de style britannique",
+    "cloth": "Hainsworth Smart (Angleterre)"
+  },
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "356 × 178 cm"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "385 × 206 × 85 cm"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "4,5 cm, classe A+, 5 pièces"
+        }
+      ]
+    },
+    {
+      "title": "Bandes et drap",
+      "rows": [
+        {
+          "label": "Bandes",
+          "value": "Bande acier en « I » de type britannique"
+        },
+        {
+          "label": "Caoutchouc",
+          "value": "Premium, de style britannique"
+        },
+        {
+          "label": "Drap",
+          "value": "Hainsworth Smart (Angleterre)"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Bois",
+          "value": "Lauan sélectionné d’Asie du Sud-Est"
+        },
+        {
+          "label": "Éclairage",
+          "value": "Lampe LED sans ombre (JY406)"
+        },
+        {
+          "label": "Chauffage",
+          "value": "Non"
+        }
+      ]
+    },
+    {
+      "title": "Fournis avec la table",
+      "rows": [
+        {
+          "label": "Queues",
+          "value": "4 queues G-006LE, 1 queue longue, 1 queue de repos longue, 2 queues de repos courtes"
+        },
+        {
+          "label": "Billes",
+          "value": "1 jeu Aramith n° 1"
+        },
+        {
+          "label": "Accessoires",
+          "value": "Triangle en bois, porte-queues en bois (XWQ-08), housse, tableau de score, 12 craies, brosse, 10 procédés, colle, 2 croix en laiton, 8 crochets en laiton"
+        }
+      ]
+    },
+    {
+      "title": "Référence",
+      "rows": [
+        {
+          "label": "Autre référence",
+          "value": "XW106-12S"
+        }
+      ]
+    }
+  ],
+  "order": 16,
+  "images": [
+    {
+      "src": "photos/tables/xingpai-s107-12s-detouree.webp",
+      "alt": "Table de snooker Xing Pai S107-12S, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
+}
