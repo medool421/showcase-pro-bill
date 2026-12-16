@@ -26,7 +26,10 @@ const columns = [
   <div class="container">
     <div class="site-footer__top">
       <div class="site-footer__brand">
-        <p class="site-footer__name">{SITE_NAME}</p>
+        <a class="ub-logo site-footer__logo" href="/" aria-label={`${SITE_NAME}, accueil`}>
+          <img class="ub-logo__dark" src="/logo-dark.png" alt="" width="244" height="160" loading="lazy" />
+          <img class="ub-logo__light" src="/logo-light.png" alt="" width="244" height="160" loading="lazy" />
+        </a>
         <p>Tables de billard professionnelles pour les salles de jeux, et aussi pour les hôtels, les cafés et les clubs.</p>
         {PHONE && <p>Par téléphone : <a class="ub-link" href={telHref(PHONE)}>{PHONE}</a></p>}
         {COMPANY.email && <p>Par e-mail : <a class="ub-link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>}
