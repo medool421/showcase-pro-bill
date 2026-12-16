@@ -605,3 +605,5 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   .all-tables__grid[data-view="2"] .ub-card__more { font-size: 13px; }
 }
 ::view-transition-group(*) { animation-duration: 350ms; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+/* Light mode: the outlined brass badge was too pale on the cream surface, so it gets a brass tint, a darker border and bolder text. */
+[data-theme="light"] .exclusive-badge { background: color-mix(in srgb, var(--brass) 22%, transparent); border-color: var(--brass-text); color: #5c4314; font-weight: 600; }

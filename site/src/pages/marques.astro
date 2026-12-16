@@ -8,7 +8,9 @@ import ToProvide from '../components/ToProvide.astro';
 import { published, quoteHref } from '../lib/site';
 import { getBrandMarks } from '../lib/brands';
 
-const brands = published(await getCollection('brands')).sort((a, b) => a.data.order - b.data.order);
+const brands = published(await getCollection('brands'))
+  // Brands Pro Billard distributes exclusively come first, then the usual order.
+  .sort((a, b) => Number(b.data.exclusive) - Number(a.data.exclusive) || a.data.order - b.data.order);
 const logos = new Map((await getBrandMarks()).map((m) => [m.id, m.logo]));
 ---
 <Base title="Marques" description="Les marques avec lesquelles travaille Pro Billard : Rasson, Supreme et Xing Pai pour les tables, CPBA pour les draps, Aramith et Dynaspheres pour les billes.">
