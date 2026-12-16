@@ -2,19 +2,22 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 
-// The "404" as three pool balls on a strip of baize, seen from above. The markup is where the balls end up: that is
-// the page without JavaScript and with reduced motion. The script replays the shot that put them there: the first 4
-// rolls in from the left and breaks the 0 and the second 4 apart.
+// The "404" as three pool balls on the teal cloth of the Rasson Ultimate Pool tables (Apollo), seen from above. The
+// markup is where the balls end up: that is the page without JavaScript and with reduced motion. The script replays
+// the shot that put them there: the first 4 rolls in from the left and breaks the 0 and the second 4 apart.
 interface Ball {
   n: number;
   kind: 'solid' | 'stripe';
   color: string;
   role: 'striker' | 'middle' | 'end';
 }
+// The Ultimate Pool set: solid yellows, and reds as crimson stripes on cream. Numbers sit in a black ring.
+const RED = '#a3141f';
+const YELLOW = '#f6b21c';
 const BALLS: Ball[] = [
-  { n: 4, kind: 'solid', color: '#55308d', role: 'striker' }, // the 4 ball is a purple solid
-  { n: 0, kind: 'stripe', color: '#e0aa2e', role: 'middle' }, // there is no 0 ball: a yellow stripe, like the 9
-  { n: 4, kind: 'solid', color: '#55308d', role: 'end' },
+  { n: 4, kind: 'stripe', color: RED, role: 'striker' },
+  { n: 0, kind: 'solid', color: YELLOW, role: 'middle' },
+  { n: 4, kind: 'stripe', color: RED, role: 'end' },
 ];
 ---
 <Base title="Page introuvable" description="Cette adresse ne correspond à aucune page du site.">
@@ -50,18 +53,20 @@ const BALLS: Ball[] = [
   .p404 { padding-block: var(--space-12) var(--space-16); }
   @media (min-width: 900px) { .p404 { padding-block-end: var(--space-24); } }
 
-  /* The table: a strip of baize the width of the window. The first ball starts past its left edge, so the strip
-     clips it rather than letting the page scroll sideways. Ball colours are the balls', not the theme's.
+  /* The table: a strip of cloth the width of the window, in the teal of the Apollo tables. The first ball starts past
+     its left edge, so the strip clips it rather than letting the page scroll sideways. Cloth and ball colours are the
+     real ones, not the theme's.
      The balls also shrink on short screens, so the way home stays in the first screenful. */
   .p404__felt {
     --d: clamp(56px, min(17vw, 15vh), 128px); /* ball diameter */
     --ivory: #f4efe4;
+    --cloth: #13919c; /* championship teal */
     display: grid;
     place-items: center;
     padding-block: calc(var(--d) * .5);
     overflow: hidden;
     overflow: clip;
-    background: radial-gradient(ellipse 70% 90% at 50% 45%, rgb(255 255 255 / .07), transparent 70%), var(--baize);
+    background: radial-gradient(ellipse 70% 90% at 50% 45%, rgb(255 255 255 / .08), transparent 70%), var(--cloth);
     box-shadow: inset 0 14px 16px -14px rgb(0 0 0 / .6), inset 0 -14px 16px -14px rgb(0 0 0 / .6);
   }
   .p404__rack { display: flex; gap: calc(var(--d) * .4); }
@@ -81,8 +86,8 @@ const BALLS: Ball[] = [
     clip-path: circle(50%);
     background: var(--ball);
   }
-  /* A stripe seen from above, number up: a straight band across the ball, white above and below. */
-  .p404-ball--stripe .p404-ball__face { background: linear-gradient(var(--ivory) 22%, var(--ball) 22% 78%, var(--ivory) 78%); }
+  /* A stripe seen from above, number up: a straight band across the ball, cream above and below. */
+  .p404-ball--stripe .p404-ball__face { background: linear-gradient(var(--ivory) 20%, var(--ball) 20% 80%, var(--ivory) 80%); }
   /* Light from the top left: a highlight and a darker rim, painted over the markings and never turning with them. */
   .p404-ball__face::after {
     content: '';
@@ -106,8 +111,10 @@ const BALLS: Ball[] = [
     place-items: center;
     border-radius: 50%;
     background: var(--ivory);
+    /* The thin black ring just inside the circle's edge. */
+    box-shadow: inset 0 0 0 calc(var(--d) * .025) var(--ivory), inset 0 0 0 calc(var(--d) * .045) #17130e;
     color: #17130e;
-    font: 600 calc(var(--d) * .28) / 1 var(--font-sans);
+    font: 600 calc(var(--d) * .24) / 1 var(--font-sans);
     font-variant-numeric: lining-nums;
     transform: translateZ(calc(var(--d) / 2));
     -webkit-backface-visibility: hidden;
