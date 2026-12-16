@@ -35,6 +35,7 @@ const BALLS: Ball[] = [
           </span>
         ))}
       </div>
+      <span class="p404-cue" data-cue><span class="p404-cue__stick"></span></span>
     </div>
     <div class="container">
       <div class="p404__text">
@@ -61,6 +62,7 @@ const BALLS: Ball[] = [
     --d: clamp(56px, min(17vw, 15vh), 128px); /* ball diameter */
     --ivory: #f4efe4;
     --cloth: #13919c; /* championship teal */
+    position: relative;
     display: grid;
     place-items: center;
     padding-block: calc(var(--d) * .5);
@@ -122,6 +124,30 @@ const BALLS: Ball[] = [
   }
   .p404-ball__spot--back { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
 
+  /* The cue, seen from above on the ball's line: its right end is the tip. It is only there during the shot (the
+     script moves it and fades it in and out), so the page without the animation has no cue. */
+  .p404-cue {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: calc(50% - var(--d) * .2);
+    inline-size: calc(var(--d) * 14);
+    block-size: calc(var(--d) * .4);
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(calc(var(--d) * .04) calc(var(--d) * .1) calc(var(--d) * .06) rgb(0 0 0 / .4));
+  }
+  /* Tapers from butt to tip. Along it: ebony butt, ivory ring, maple shaft, ivory ferrule, blue-chalked tip; across
+     it, a light top edge and a darker bottom edge make it round. */
+  .p404-cue__stick {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 0, 100% 33%, 100% 67%, 0 100%);
+    background:
+      linear-gradient(rgb(255 255 255 / .35), transparent 38%, transparent 55%, rgb(0 0 0 / .35)),
+      linear-gradient(to right, #1d1511 40%, #efe8da 40% 41%, #d9b57c 41%, #ead2a2 96.6%,
+        #f3efe6 96.6% 99.1%, #3f73b8 99.1%);
+  }
+
   .p404__text {
     display: grid;
     gap: var(--space-6);
@@ -142,31 +168,36 @@ const BALLS: Ball[] = [
 </style>
 
 <script>
-  // Replays the shot. Every ball's final place is its place in the layout, so each animation only moves a ball
-  // (translateX) and turns its markings (rotateY) from a computed start back to zero. The animations are transforms
-  // run by the browser, and they apply nothing once over: the page is then exactly the static arrangement.
+  // Replays the shot: a cue comes in, draws back and strikes the first 4, which rolls into the 0 and the second 4
+  // and breaks them apart. Every ball's final place is its place in the layout, so each animation only moves a ball
+  // (translateX) and turns its markings (rotateY) from a computed start back to zero; the cue is only seen during
+  // the shot. The animations are transforms run by the browser, and they apply nothing once over: the page is then
+  // exactly the static arrangement.
   //
   // The model: every ball slows at the same constant rate (rolling friction). After the hit, each ball's run is fixed
   // by the final spacing, its speed follows from v² = 2·a·run, and with equal masses the striker's speed at contact
-  // is the sum of the three. The striker rolls without slipping; the struck balls, hit dead centre, slide at first
-  // and turn only part of the way.
+  // is the sum of the three. The struck balls, hit dead centre, slide at first and turn only part of the way. The
+  // cue's stroke speeds up steadily and meets the ball a little slower than the ball leaves (the cue is heavier).
 
-  const SHOT_DELAY = 350; // ms the resting pair is shown before the striker arrives
+  const SHOT_DELAY = 250; // ms the balls are shown before the cue comes in
   const FRICTION = 2.4; // deceleration, in ball diameters per second²
   const FOLLOW = 0.05; // how far the striker creeps on after the hit, in ball diameters
   const STUN_ROLL = 0.4; // share of their run the struck balls spend rolling rather than sliding
+  const CUE_TO_BALL = 1.4; // the ball's speed off the tip, over the cue's
 
   interface Stop {
-    at: number; // seconds from the start of the shot
-    x: number; // px from the ball's final place
+    at: number; // seconds from the start of the shot (the ball) or of the cue's move (the cue)
+    x: number; // px: from the ball's final place, or the cue tip's distance from the cloth's left edge
     easing?: string;
+    opacity?: number;
   }
 
-  /** Easing for a stretch run at constant deceleration from speed v0 to v1. A parabola, so the curve is exact. */
-  const slowing = (v0: number, v1: number) => {
+  /** Easing for a stretch where the speed changes at a constant rate, from v0 to v1. A parabola, so it is exact. */
+  const steady = (v0: number, v1: number) => {
     const c = v0 / (v0 + v1);
     return `cubic-bezier(${1 / 3}, ${(2 * c) / 3}, ${2 / 3}, ${(1 + 2 * c) / 3})`;
   };
+  const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
   function shoot(rack: HTMLElement, felt: HTMLElement): Animation[] {
     const [striker, middle, end] = ['striker', 'middle', 'end'].map((role) => {
@@ -175,7 +206,11 @@ const BALLS: Ball[] = [
       if (!ball || !spin) throw new Error(`404 page: ball "${role}" is missing`);
       return { ball, spin, box: ball.getBoundingClientRect() };
     });
+    const cue = felt.querySelector<HTMLElement>('[data-cue]');
+    if (!cue) throw new Error('404 page: the cue is missing');
+    const feltLeft = felt.getBoundingClientRect().left;
     const d = middle.box.width;
+    const r = d / 2;
     const gap = end.box.left - middle.box.right;
     const a = FRICTION * d;
 
@@ -189,31 +224,73 @@ const BALLS: Ball[] = [
     const vEnd = speed(runEnd);
     const vHit = vStriker + vMiddle + vEnd;
 
-    // The striker starts beyond the felt's left edge, shadow included, and slows on its way to the pair.
-    const start = -(striker.box.right - felt.getBoundingClientRect().left + 0.3 * d);
+    // The striker waits on the left of the cloth: at least a little more than half a ball in, so the cue tip shows
+    // when it strikes, and up to two and a half balls in where the screen leaves room for the stroke to show too.
+    const finalCentre = striker.box.left + r - feltLeft;
+    const startCentre = Math.max(0.6 * d, Math.min(2.6 * d, finalCentre - 1.2 * d));
+    const start = startCentre - finalCentre;
     const approach = -runStriker - start;
     const vStart = Math.sqrt(vHit * vHit + 2 * a * approach);
     const hit = (vStart - vHit) / a;
     const total = hit + vEnd / a;
+    // Its number faces up before the shot and after, so it turns a whole number of times: as near to pure rolling
+    // as that allows, or not at all on a short shot (it slides, as a ball struck dead centre does at first).
+    const turns = Math.round(-start / (2 * Math.PI * r));
+    const strikerRoll = turns === 0 ? 0 : (turns * 2 * Math.PI * r) / -start;
 
     const struck = (run: number, v: number): Stop[] => [
       { at: 0, x: -run },
-      { at: hit, x: -run, easing: slowing(v, 0) },
+      { at: hit, x: -run, easing: steady(v, 0) },
       { at: hit + v / a, x: 0 },
     ];
     const plan: [typeof striker, Stop[], number][] = [
       [striker, [
-        { at: 0, x: start, easing: slowing(vStart, vHit) },
-        { at: hit, x: -runStriker, easing: slowing(vStriker, 0) },
+        { at: 0, x: start, easing: steady(vStart, vHit) },
+        { at: hit, x: -runStriker, easing: steady(vStriker, 0) },
         { at: hit + vStriker / a, x: 0 },
-      ], 1],
+      ], strikerRoll],
       [middle, struck(runMiddle, vMiddle), STUN_ROLL],
       [end, struck(runEnd, vEnd), STUN_ROLL],
     ];
 
-    const timing: KeyframeAnimationOptions = { duration: total * 1000, delay: SHOT_DELAY, fill: 'backwards' };
-    const r = d / 2;
-    return plan.flatMap(([{ ball, spin }, stops, roll]) => {
+    // The cue: comes in from the left, settles behind the ball, draws back, strikes, follows through, then leaves.
+    const contactTip = startCentre - r;
+    const vCue = vStart / CUE_TO_BALL;
+    const backswing = 1.1 * d;
+    const followRun = 0.35 * d;
+    const strokeAt = 0.99;
+    const contactAt = strokeAt + clamp((2 * backswing) / vCue, 0.18, 0.42);
+    const followAt = contactAt + clamp((2 * followRun) / vCue, 0.08, 0.25);
+    const cueStops: Stop[] = [
+      { at: 0, x: Math.min(contactTip - 1.8 * d, -0.3 * d), easing: 'cubic-bezier(.2, .7, .3, 1)' },
+      { at: 0.45, x: contactTip - 0.3 * d },
+      { at: 0.57, x: contactTip - 0.3 * d, easing: 'ease-in-out' },
+      { at: 0.89, x: contactTip - backswing },
+      { at: strokeAt, x: contactTip - backswing, easing: steady(0, vCue) },
+      { at: contactAt, x: contactTip, easing: steady(vCue, 0) },
+      { at: followAt, x: contactTip + followRun },
+      { at: followAt + 0.25, x: contactTip + followRun, easing: 'ease-in-out' },
+      { at: followAt + 0.7, x: contactTip - 0.8 * d, opacity: 0 },
+    ];
+    const cueTime = followAt + 0.7;
+    const cueLength = cue.offsetWidth;
+    const cueAnimation = cue.animate(
+      cueStops.map((s) => ({
+        offset: s.at / cueTime,
+        transform: `translateX(${s.x - cueLength}px)`,
+        opacity: s.opacity ?? 1,
+        easing: s.easing ?? 'linear',
+      })),
+      { duration: cueTime * 1000, delay: SHOT_DELAY, fill: 'backwards' },
+    );
+
+    // The balls wait, the striker in its start place, until the tip reaches it.
+    const timing: KeyframeAnimationOptions = {
+      duration: total * 1000,
+      delay: SHOT_DELAY + contactAt * 1000,
+      fill: 'backwards',
+    };
+    return [cueAnimation, ...plan.flatMap(([{ ball, spin }, stops, roll]) => {
       if (stops[stops.length - 1].at < total) stops.push({ at: total, x: 0 });
       const frames = (value: (s: Stop) => string) =>
         stops.map((s) => ({ offset: s.at / total, transform: value(s), easing: s.easing ?? 'linear' }));
@@ -222,7 +299,7 @@ const BALLS: Ball[] = [
         // Rolling a distance x turns the ball x / r radians.
         spin.animate(frames((s) => `rotateY(${(roll * s.x) / r}rad)`), timing),
       ];
-    });
+    })];
   }
 
   const rack = document.querySelector<HTMLElement>('[data-pool404]');
