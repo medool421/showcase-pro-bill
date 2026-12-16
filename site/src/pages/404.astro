@@ -60,7 +60,7 @@ const BALLS: Ball[] = [
      The balls shrink on narrow screens, so the cue has room on the left of the first 4 to strike in view, and on short
      screens, so the way home stays in the first screenful. */
   .p404__felt {
-    --d: clamp(38px, min(12vw, 15vh), 128px); /* ball diameter */
+    --d: clamp(44px, min(14vw, 15vh), 128px); /* ball diameter */
     --ivory: #f4efe4;
     --cloth: #13919c; /* championship teal */
     position: relative;
@@ -225,10 +225,10 @@ const BALLS: Ball[] = [
     const vEnd = speed(runEnd);
     const vHit = vStriker + vMiddle + vEnd;
 
-    // The striker waits on the left of the cloth, far enough in for the whole stroke to show (two balls in, more on
-    // a wide screen), but never so far that it has less than about half a ball to roll before the hit.
+    // The striker waits on the left of the cloth, far enough in for the stroke to show (two balls in, more on a wide
+    // screen), but never so far that it has less than about half a ball to roll before the hit.
     const finalCentre = striker.box.left + r - feltLeft;
-    const startCentre = clamp(Math.max(2 * d, finalCentre - 1.2 * d), 0.6 * d, Math.min(2.6 * d, finalCentre - 0.6 * d));
+    const startCentre = clamp(Math.max(2 * d, finalCentre - 1.2 * d), 0.6 * d, Math.min(2.6 * d, finalCentre - 0.45 * d));
     const start = startCentre - finalCentre;
     const approach = -runStriker - start;
     const vStart = Math.sqrt(vHit * vHit + 2 * a * approach);
@@ -257,7 +257,8 @@ const BALLS: Ball[] = [
     // The cue: comes in from the left, settles behind the ball, draws back, strikes, follows through, then leaves.
     const contactTip = startCentre - r;
     const vCue = vStart / CUE_TO_BALL;
-    const backswing = 1.1 * d;
+    // On a narrow screen the cue draws back less, so its tip stays in view.
+    const backswing = clamp(contactTip - 0.45 * d, 0.5 * d, 1.1 * d);
     const followRun = 0.35 * d;
     const strokeAt = 0.99;
     const contactAt = strokeAt + clamp((2 * backswing) / vCue, 0.18, 0.42);
