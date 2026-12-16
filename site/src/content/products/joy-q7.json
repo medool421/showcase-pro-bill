@@ -1,0 +1,104 @@
+{
+  "name": "Q7",
+  "brand": "joy",
+  "type": "pool",
+  "sizeFeet": 9,
+  "summary": "La table de billard chinois 8 balles (heyball) de Joy pour les clubs, avec bandes sur structure « I » en acier à ressort et pieds argentés.",
+  "keySpecs": [
+    {
+      "label": "Encombrement",
+      "value": "284,5 × 156,5 × 85 cm"
+    },
+    {
+      "label": "Surface de jeu",
+      "value": "254 × 126 cm"
+    },
+    {
+      "label": "Poids",
+      "value": "697,35 kg"
+    }
+  ],
+  "compare": {
+    "playingSurface": "254 × 126 cm",
+    "outerSize": "284,5 × 156,5 × 85 cm",
+    "slate": "Ardoise de Dianjin (Jinping, Guizhou)",
+    "cushions": "Structure « I » en acier à ressort automobile",
+    "weight": "697,35 kg"
+  },
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "254 × 126 cm"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "284,5 × 156,5 × 85 cm"
+        },
+        {
+          "label": "Espace à prévoir",
+          "value": "1,5 m autour de la table"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise et bandes",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "Ardoise de Dianjin (Jinping, Guizhou)"
+        },
+        {
+          "label": "Rectification",
+          "value": "Meulage de précision en 5 étapes"
+        },
+        {
+          "label": "Bandes",
+          "value": "Structure « I » en acier à ressort automobile et bois dur"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Cadre et bandes",
+          "value": "Érable (Heilongjiang)"
+        },
+        {
+          "label": "Pieds",
+          "value": "Forme diamant, finition argentée"
+        },
+        {
+          "label": "Poches",
+          "value": "Moulées mécaniquement"
+        },
+        {
+          "label": "Poids",
+          "value": "697,35 kg"
+        }
+      ]
+    },
+    {
+      "title": "Fournis avec la table",
+      "rows": [
+        {
+          "label": "Accessoires",
+          "value": "Housse, 1 jeu de billes Aramith, 4 queues de heyball, râtelier 8 queues, 1 pont court, plateau à billes, brosse, triangle en bois, colle, 5 procédés, 5 craies"
+        }
+      ]
+    },
+    {
+      "title": "Jeu",
+      "rows": [
+        {
+          "label": "Discipline",
+          "value": "Billard chinois 8 balles (heyball)"
+        }
+      ]
+    }
+  ],
+  "order": 19
+}

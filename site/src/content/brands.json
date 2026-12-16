@@ -46,6 +46,20 @@
     "order": 3
   },
   {
+    "id": "joy",
+    "name": "Joy",
+    "country": "Chine",
+    "categories": [
+      "Tables de billard chinois"
+    ],
+    "description": "Joy fabrique des tables de billard depuis 1998, à Qinhuangdao, en Chine, et se consacre au billard chinois 8 balles, le heyball. Ses tables sont les tables officielles des Heyball Masters, le grand circuit international de la discipline. La marque détient 7 brevets en Chine et 1 au Royaume-Uni, et environ 3 500 clubs Joy sont ouverts en Chine.",
+    "logo": {
+      "src": "brands/joy.svg",
+      "alt": "Joy"
+    },
+    "order": 4
+  },
+  {
     "id": "cpba",
     "name": "CPBA",
     "country": "Chine",

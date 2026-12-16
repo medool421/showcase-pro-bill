@@ -1,0 +1,90 @@
+{
+  "name": "Q8",
+  "brand": "joy",
+  "type": "pool",
+  "sizeFeet": 9,
+  "summary": "La table de tournoi de Joy pour le billard chinois 8 balles (heyball) : cadre et plateau en érable, pieds dorés en bois massif.",
+  "keySpecs": [
+    {
+      "label": "Encombrement",
+      "value": "282 × 154 × 85 cm"
+    },
+    {
+      "label": "Surface de jeu",
+      "value": "254 × 126 cm"
+    },
+    {
+      "label": "Poids",
+      "value": "751,9 kg"
+    }
+  ],
+  "compare": {
+    "playingSurface": "254 × 126 cm",
+    "outerSize": "282 × 154 × 85 cm",
+    "slate": "Ardoise de Dianjin (Jinping, Guizhou)",
+    "weight": "751,9 kg"
+  },
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "254 × 126 cm"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "282 × 154 × 85 cm"
+        },
+        {
+          "label": "Espace à prévoir",
+          "value": "1,5 m autour de la table"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "Ardoise de Dianjin (Jinping, Guizhou)"
+        },
+        {
+          "label": "Rectification",
+          "value": "Meulage de précision en 6 étapes"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Cadre et bandes",
+          "value": "Érable (Heilongjiang)"
+        },
+        {
+          "label": "Pieds",
+          "value": "Bois massif, forme diamant, finition dorée"
+        },
+        {
+          "label": "Poches",
+          "value": "Moulées mécaniquement"
+        },
+        {
+          "label": "Poids",
+          "value": "751,9 kg"
+        }
+      ]
+    },
+    {
+      "title": "Jeu",
+      "rows": [
+        {
+          "label": "Discipline",
+          "value": "Billard chinois 8 balles (heyball)"
+        }
+      ]
+    }
+  ],
+  "order": 18
+}
