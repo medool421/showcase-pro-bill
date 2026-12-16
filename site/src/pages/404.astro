@@ -22,6 +22,9 @@ const BALLS: Ball[] = [
 ---
 <Base title="Page introuvable" description="Cette adresse ne correspond à aucune page du site.">
   <section class="p404">
+    <div class="container">
+      <h1 class="display p404__title">Page introuvable</h1>
+    </div>
     <div class="p404__felt" role="img" aria-label="Erreur 404">
       <div class="p404__rack" dir="ltr" data-pool404>
         {BALLS.map((b) => (
@@ -39,7 +42,6 @@ const BALLS: Ball[] = [
     </div>
     <div class="container">
       <div class="p404__text">
-        <h1 class="display">Page introuvable</h1>
         <p class="lead">Cette adresse ne correspond à aucune page. Elle a peut-être changé : repartez de l’accueil ou du catalogue.</p>
         <div class="hero__actions">
           <Button variant="secondary" href="/">Retour à l’accueil</Button>
@@ -53,6 +55,7 @@ const BALLS: Ball[] = [
 <style>
   .p404 { padding-block: var(--space-12) var(--space-16); }
   @media (min-width: 900px) { .p404 { padding-block-end: var(--space-24); } }
+  .p404__title { margin-block-end: var(--space-8); text-align: center; }
 
   /* The table: a strip of cloth the width of the window, in the teal of the Apollo tables. The first ball starts past
      its left edge, so the strip clips it rather than letting the page scroll sideways. Cloth and ball colours are the
