@@ -31,15 +31,15 @@ const plan = type === 'snooker' ? 'snooker' : 'pool';
   )}
   {/* Phones only: one table per row, or two (like a shop's grid view). Shown once JavaScript runs. */}
   <div class="view-toggle" role="group" aria-label="Affichage des tables" data-view-toggle hidden>
-    <button type="button" class="view-toggle__btn" data-view="1" aria-pressed="true" aria-label="Une table par ligne">
+    <button type="button" class="view-toggle__btn" data-view="1" aria-pressed="false" aria-label="Une table par ligne">
       <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
     </button>
-    <button type="button" class="view-toggle__btn" data-view="2" aria-pressed="false" aria-label="Deux tables par ligne">
+    <button type="button" class="view-toggle__btn" data-view="2" aria-pressed="true" aria-label="Deux tables par ligne">
       <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="5.5" height="5.5" rx="1.2" /><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.2" /><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.2" /><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.2" /></g></svg>
     </button>
   </div>
   <p class="ub-sr" aria-live="polite" data-size-count></p>
-  <div class="grid grid--3 all-tables__grid" data-view="1">
+  <div class="grid grid--3 all-tables__grid" data-view="2">
     {tables.map((p) => {
       const brand = brandOf(p);
       const props = { name: `${brand.data.name} ${p.data.name}`, href: productHref(p), summary: p.data.summary, specs: p.data.keySpecs,

@@ -578,7 +578,7 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .size-filter fieldset { margin: 0; padding: 0; border: 0; text-align: center; }
 .size-filter .ub-chips__list { justify-content: center; }
 .all-tables [data-size][hidden] { display: none; }
-/* /snooker on phones: one table per row (default) or two, chosen with the two icon buttons by the size filter. */
+/* /snooker on phones: two tables per row (default) or one, chosen with the two icon buttons by the size filter. */
 .view-toggle { display: none; }
 @media (max-width: 719px) {
   .view-toggle:not([hidden]) { display: flex; justify-self: end; gap: var(--space-1); margin-block-start: calc(-1 * var(--space-4)); }
