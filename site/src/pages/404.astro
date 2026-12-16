@@ -57,9 +57,10 @@ const BALLS: Ball[] = [
   /* The table: a strip of cloth the width of the window, in the teal of the Apollo tables. The first ball starts past
      its left edge, so the strip clips it rather than letting the page scroll sideways. Cloth and ball colours are the
      real ones, not the theme's.
-     The balls also shrink on short screens, so the way home stays in the first screenful. */
+     The balls shrink on narrow screens, so the cue has room on the left of the first 4 to strike in view, and on short
+     screens, so the way home stays in the first screenful. */
   .p404__felt {
-    --d: clamp(56px, min(17vw, 15vh), 128px); /* ball diameter */
+    --d: clamp(38px, min(12vw, 15vh), 128px); /* ball diameter */
     --ivory: #f4efe4;
     --cloth: #13919c; /* championship teal */
     position: relative;
@@ -224,10 +225,10 @@ const BALLS: Ball[] = [
     const vEnd = speed(runEnd);
     const vHit = vStriker + vMiddle + vEnd;
 
-    // The striker waits on the left of the cloth: at least a little more than half a ball in, so the cue tip shows
-    // when it strikes, and up to two and a half balls in where the screen leaves room for the stroke to show too.
+    // The striker waits on the left of the cloth, far enough in for the whole stroke to show (two balls in, more on
+    // a wide screen), but never so far that it has less than about half a ball to roll before the hit.
     const finalCentre = striker.box.left + r - feltLeft;
-    const startCentre = Math.max(0.6 * d, Math.min(2.6 * d, finalCentre - 1.2 * d));
+    const startCentre = clamp(Math.max(2 * d, finalCentre - 1.2 * d), 0.6 * d, Math.min(2.6 * d, finalCentre - 0.6 * d));
     const start = startCentre - finalCentre;
     const approach = -runStriker - start;
     const vStart = Math.sqrt(vHit * vHit + 2 * a * approach);
