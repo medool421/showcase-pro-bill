@@ -607,3 +607,32 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 ::view-transition-group(*) { animation-duration: 350ms; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 /* Light mode: the outlined brass badge was too pale on the cream surface, so it gets a brass tint, a darker border and bolder text. */
 [data-theme="light"] .exclusive-badge { background: color-mix(in srgb, var(--brass) 22%, transparent); border-color: var(--brass-text); color: #5c4314; font-weight: 600; }
+/* "Rupture de stock" (outOfStock: true on a product): an ink pill, over the photo's top-right corner on cards and next to the type tag on the product page. It stays visible in the two-per-row phone view. */
+.stock-badge { display: inline-flex; align-items: center; inline-size: fit-content; padding: var(--space-1) var(--space-3);
+  border-radius: 999px; background: var(--ink); color: var(--surface); font: 600 12px/16px var(--font-sans); letter-spacing: .12em; text-transform: uppercase; }
+.stock-badge--card { position: absolute; inset-block-start: var(--space-3); inset-inline-end: var(--space-3); z-index: 1; pointer-events: none; }
+/* With a Best-seller badge too, it goes under it on the left, so the two never overlap on narrow cards. */
+.best-badge--card + .stock-badge--card { inset-block-start: calc(var(--space-3) + 16px + 2 * var(--space-1) + var(--space-2)); inset-inline-end: auto; inset-inline-start: var(--space-3); }
+@media (max-width: 719px) {
+  .all-tables__grid[data-view="2"] .stock-badge--card { inset-block-start: var(--space-2); inset-inline-end: var(--space-2); inset-inline-start: auto; padding: 2px var(--space-2); font-size: 10px; letter-spacing: .08em; }
+}
+/* Cloth colour preview (clothTint on a product): over the photo, the chosen colour is masked to the cloth and multiplied
+   by the cloth's own shading, so the photo's texture and shadows stay and only the colour changes. */
+.product__media { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+.cloth-tint { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+.cloth-tint__colour { position: absolute; inset: 0; background: var(--cloth); transition: background-color 300ms ease;
+  -webkit-mask: var(--tint-src) center / cover no-repeat; mask: var(--tint-src) center / cover no-repeat; }
+.ub-photo__frame .cloth-tint__shade { position: absolute; inset: 0; mix-blend-mode: multiply; transition: none; }
+.ub-card:hover .ub-photo__frame .cloth-tint__shade { transform: none; }
+.cloth-picker { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
+.cloth-picker legend { padding: 0; margin-block-end: var(--space-2); font: 500 14px/20px var(--font-sans); color: var(--ink-muted); }
+.cloth-picker legend span { color: var(--ink); }
+.cloth-picker__list { display: flex; gap: var(--space-3); justify-content: center; }
+.cloth-swatch { position: relative; display: inline-flex; align-items: center; justify-content: center; inline-size: var(--tap); block-size: var(--tap); cursor: pointer; }
+.cloth-swatch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.cloth-swatch__dot { inline-size: 32px; block-size: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .25);
+  outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 150ms ease; }
+.cloth-swatch input:checked + .cloth-swatch__dot { outline-color: var(--brass); }
+.cloth-swatch input:focus-visible + .cloth-swatch__dot { outline-color: var(--focus); }
+.cloth-picker__note { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+@media (prefers-reduced-motion: reduce) { .cloth-tint__colour, .cloth-swatch__dot { transition: none; } }

@@ -10,6 +10,14 @@ export type CoinMechanism = NonNullable<Product['data']['coinMechanism']>;
 
 export const TYPE_LABELS: Record<TableType, string> = { pool: 'Pool', snooker: 'Snooker' };
 export const BEST_SELLER_LABEL = 'Best-seller';
+export const OUT_OF_STOCK_LABEL = 'Rupture de stock';
+/** The cloth colours offered in the product page preview (the colour shown on the flat of the cloth). */
+export const CLOTH_COLOURS = [
+  { id: 'vert', label: 'Vert', hex: '#1b7a43' },
+  { id: 'gris', label: 'Gris', hex: '#a0a1a2' },
+  { id: 'teal', label: 'Teal', hex: '#01acc1' },
+  { id: 'bleu-poudre', label: 'Bleu poudre', hex: '#84a5d2' },
+] as const;
 
 export const COIN_LABELS: Record<CoinMechanism, string> = { serie: 'De série', option: 'En option', non: 'Non disponible' };
 

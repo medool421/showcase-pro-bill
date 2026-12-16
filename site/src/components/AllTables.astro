@@ -4,7 +4,7 @@
 // when there is more than one size; on phones, a one/two tables per row toggle. Without JavaScript every table stays listed.
 import ProductCard from './ProductCard.astro';
 import RangePlan from './RangePlan.astro';
-import { getCatalogue, productHref, feet, TYPE_LABELS, BEST_SELLER_LABEL, type TableType } from '../lib/catalogue';
+import { getCatalogue, productHref, feet, TYPE_LABELS, BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, type TableType } from '../lib/catalogue';
 
 interface Props { type: TableType; title: string }
 const { type, title } = Astro.props;
@@ -53,7 +53,7 @@ const plan = type === 'snooker' ? 'snooker' : 'pool';
       const brand = brandOf(p);
       const props = { name: `${brand.data.name} ${p.data.name}`, href: productHref(p), summary: p.data.summary, specs: p.data.keySpecs,
         range: `${TYPE_LABELS[p.data.type]} ${feet(p.data.sizeFeet)}`, tone: 'neutral' as const, headingLevel: 3 as const,
-        badge: p.data.bestSeller ? BEST_SELLER_LABEL : undefined };
+        badge: p.data.bestSeller ? BEST_SELLER_LABEL : undefined, stock: p.data.outOfStock ? OUT_OF_STOCK_LABEL : undefined };
       return (
         <div data-size={p.data.sizeFeet} style={`view-transition-name: table-${p.id}`}>
           {p.data.images.length > 0 ? <ProductCard {...props} image={p.data.images[0]} /> : (

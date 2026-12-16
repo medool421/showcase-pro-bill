@@ -69,6 +69,11 @@ const products = defineCollection({
     quoteNote: z.string().optional(),
     /** A "Best-seller" badge on the product's card and page. */
     bestSeller: z.boolean().default(false),
+    /** A "Rupture de stock" badge on the product's card and page; the quote button stays. */
+    outOfStock: z.boolean().default(false),
+    /** Cloth colour preview on the product page: a layer in public/ (the cloth's shading in grey, transparent elsewhere,
+        same 4:3 framing as the first photo) and the colour the photo shows. */
+    clothTint: z.object({ src: z.string(), default: z.enum(['vert', 'gris', 'teal', 'bleu-poudre']) }).optional(),
     order: z.number().int().default(0),
     sample: z.boolean().default(false),
   }),

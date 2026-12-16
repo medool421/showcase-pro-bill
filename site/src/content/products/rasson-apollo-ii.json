@@ -129,6 +129,7 @@
       ]
     }
   ],
+  "clothTint": { "src": "/tapis/rasson-apollo-ii.webp", "default": "teal" },
   "images": [
     {
       "src": "photos/tables/rasson-apollo-ii-detouree.webp",

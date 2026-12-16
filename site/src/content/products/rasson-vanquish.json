@@ -97,6 +97,7 @@
     }
   ],
   "order": 2,
+  "clothTint": { "src": "/tapis/rasson-vanquish.webp", "default": "gris" },
   "images": [
     {
       "src": "photos/tables/rasson-vanquish-detouree.webp",

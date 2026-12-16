@@ -5,8 +5,9 @@ import { Image } from 'astro:assets';
 import TableDrawing from './TableDrawing.astro';
 import { localImage, widthsFor, type Photo } from '../lib/photos';
 export type { Photo };
-interface Props { image?: Photo; alt?: string; ratio?: string; hint?: string; caption?: string; priority?: boolean; sizes?: string; class?: string }
-const { image, alt, ratio = '4/3', hint, caption, priority = false, sizes = '100vw', class: cls } = Astro.props;
+/** tint: a cloth layer (grey shading, transparent elsewhere) recoloured with tintColour over the photo. */
+interface Props { image?: Photo; alt?: string; ratio?: string; hint?: string; caption?: string; priority?: boolean; sizes?: string; class?: string; tint?: string; tintColour?: string }
+const { image, alt, ratio = '4/3', hint, caption, priority = false, sizes = '100vw', class: cls, tint, tintColour } = Astro.props;
 const meta = localImage(image?.src);
 const label = image?.alt ?? alt;
 const loading = priority ? 'eager' : 'lazy';
@@ -27,6 +28,12 @@ const fetchpriority = priority ? 'high' : undefined;
         <span class="ub-photo__note">Photo réelle à fournir</span>
         <span class="ub-photo__hint">{hint ?? 'Atelier, table ou salle installée. Pas d’image de stock.'}</span>
         <span class="ub-photo__format">Format {ratio.replace('/', ':')}</span>
+      </div>
+    )}
+    {image && tint && (
+      <div class="cloth-tint" aria-hidden="true" style={`--tint-src: url(${JSON.stringify(tint)}); --cloth: ${tintColour}`}>
+        <span class="cloth-tint__colour"></span>
+        <img class="cloth-tint__shade" src={tint} alt="" width="2000" height="1500" decoding="async" />
       </div>
     )}
   </div>

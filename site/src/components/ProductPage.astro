@@ -8,7 +8,7 @@ import SpecTable from './SpecTable.astro';
 import Tag from './Tag.astro';
 import QuoteForm from './QuoteForm.tsx';
 import {
-  fullName, feet, brandHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, BEST_SELLER_LABEL, TYPE_LABELS,
+  fullName, feet, brandHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, CLOTH_COLOURS, TYPE_LABELS,
   type Brand, type Product,
 } from '../lib/catalogue';
 import { DEMO, PHONE, QUOTE_ENDPOINT, SNOOKER_HREF } from '../lib/site';
@@ -38,12 +38,32 @@ const facts = [
       <div class="product__head">
         <Tag tone="baize">{kind}</Tag>
         {p.bestSeller && <span class="best-badge">{BEST_SELLER_LABEL}</span>}
+        {p.outOfStock && <span class="stock-badge">{OUT_OF_STOCK_LABEL}</span>}
         <h1 class="display">{name}</h1>
         {p.summary && <p class="lead">{p.summary}</p>}
       </div>
       <div class="product__body">
-        <PhotoFrame image={p.images[0]} alt={name} ratio="4/3" priority sizes="(min-width: 900px) 58vw, 100vw"
-          hint="La table montée, vue de trois quarts, en lumière de salle." />
+        <div class="product__media">
+          <PhotoFrame image={p.images[0]} alt={name} ratio="4/3" priority sizes="(min-width: 900px) 58vw, 100vw"
+            hint="La table montée, vue de trois quarts, en lumière de salle."
+            tint={p.clothTint && p.images[0] ? p.clothTint.src : undefined}
+            tintColour={CLOTH_COLOURS.find((c) => c.id === p.clothTint?.default)?.hex} />
+          {p.clothTint && p.images[0] && (
+            <fieldset class="cloth-picker" data-cloth-picker>
+              <legend>Couleur du tapis : <span data-cloth-name>{CLOTH_COLOURS.find((c) => c.id === p.clothTint!.default)?.label}</span></legend>
+              <div class="cloth-picker__list">
+                {CLOTH_COLOURS.map((c) => (
+                  <label class="cloth-swatch" title={c.label}>
+                    <input type="radio" name="cloth" value={c.id} data-hex={c.hex} data-label={c.label} checked={c.id === p.clothTint!.default} />
+                    <span class="cloth-swatch__dot" style={`background: ${c.hex}`}></span>
+                    <span class="ub-sr">{c.label}</span>
+                  </label>
+                ))}
+              </div>
+              <p class="cloth-picker__note">Aperçu indicatif : d’autres couleurs de drap sont possibles sur devis.</p>
+            </fieldset>
+          )}
+        </div>
         <div class="product__aside">
           <dl class="ub-specs">
             {facts.map((f) => (
@@ -82,3 +102,16 @@ const facts = [
     </div>
   </section>
 </Base>
+<script>
+  // Cloth colour preview: the chosen swatch recolours the cloth layer over the photo and names the colour.
+  for (const picker of document.querySelectorAll<HTMLElement>('[data-cloth-picker]')) {
+    const tint = picker.closest('.product__media')?.querySelector<HTMLElement>('.cloth-tint');
+    const name = picker.querySelector<HTMLElement>('[data-cloth-name]');
+    picker.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      if (!tint || input.name !== 'cloth') return;
+      tint.style.setProperty('--cloth', input.dataset.hex ?? '');
+      if (name) name.textContent = input.dataset.label ?? '';
+    });
+  }
+</script>

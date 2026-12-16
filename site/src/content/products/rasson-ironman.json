@@ -93,6 +93,7 @@
   ],
   "order": 3,
   "bestSeller": true,
+  "clothTint": { "src": "/tapis/rasson-ironman.webp", "default": "gris" },
   "images": [
     {
       "src": "photos/tables/rasson-ironman-detouree.webp",
