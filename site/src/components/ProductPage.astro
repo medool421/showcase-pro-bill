@@ -88,14 +88,14 @@ const facts = [
             <Button variant="primary" href="#devis">Demander un devis</Button>
             {p.datasheet
               ? <Button variant="ghost" href={p.datasheet.href} icon="download">Fiche technique</Button>
-              : p.specSections.length > 0 && <Button variant="ghost" href="#fiche">Fiche technique</Button>}
+              : p.specSections.length > 0 && <Button variant="ghost" aria-expanded="false" aria-controls="fiche" data-fiche-toggle>Fiche technique</Button>}
           </div>
         </div>
       </div>
     </div>
 
     {p.specSections.length > 0 && (
-      <section class="section section--alt" id="fiche">
+      <section class="section section--alt" id="fiche" hidden>
         <div class="container">
           <div class="spec-wrap">
             <SpecTable model={name} sections={p.specSections} download={p.datasheet} />
@@ -129,6 +129,24 @@ const facts = [
   </section>
 </Base>
 <script>
+  // Datasheet: hidden until the visitor asks for it with the "Fiche technique" button, which also hides it again.
+  const ficheToggle = document.querySelector<HTMLButtonElement>('[data-fiche-toggle]');
+  const fiche = document.getElementById('fiche');
+  if (ficheToggle && fiche) {
+    const label = ficheToggle.querySelector<HTMLElement>('.ub-btn__label');
+    const show = (open: boolean) => {
+      fiche.hidden = !open;
+      ficheToggle.setAttribute('aria-expanded', String(open));
+      if (label) label.textContent = open ? 'Masquer la fiche technique' : 'Fiche technique';
+    };
+    ficheToggle.addEventListener('click', () => {
+      const open = fiche.hidden;
+      show(open);
+      if (open) fiche.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+    if (location.hash === '#fiche') show(true);
+  }
+
   // Cloth colour preview: the chosen swatch recolours the cloth layer over the photo and names the colour.
   for (const picker of document.querySelectorAll<HTMLElement>('[data-cloth-picker]')) {
     const tint = picker.closest('.product__media')?.querySelector<HTMLElement>('.cloth-tint');
