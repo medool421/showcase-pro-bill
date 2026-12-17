@@ -73,7 +73,13 @@ const products = defineCollection({
     outOfStock: z.boolean().default(false),
     /** Cloth colour preview on the product page: a layer in public/ (the cloth's shading in grey, transparent elsewhere,
         same 4:3 framing as the first photo) and the colour the photo shows. */
-    clothTint: z.object({ src: z.string(), default: z.enum(['vert', 'gris', 'teal', 'bleu-poudre']) }).optional(),
+    clothTint: z.object({
+      src: z.string(),
+      /** The colours offered: "standard" (CLOTH_COLOURS) or "us", the American pool colours (CLOTH_COLOURS_US). */
+      palette: z.enum(['standard', 'us']).default('standard'),
+      /** The id, in that palette, of the colour the photo shows. */
+      default: z.string(),
+    }).optional(),
     order: z.number().int().default(0),
     sample: z.boolean().default(false),
   }),

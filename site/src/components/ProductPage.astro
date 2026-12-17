@@ -8,7 +8,7 @@ import SpecTable from './SpecTable.astro';
 import Tag from './Tag.astro';
 import QuoteForm from './QuoteForm.tsx';
 import {
-  fullName, feet, brandHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, CLOTH_COLOURS, TYPE_LABELS,
+  fullName, feet, brandHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, CLOTH_PALETTES, TYPE_LABELS,
   type Brand, type Product,
 } from '../lib/catalogue';
 import { DEMO, PHONE, QUOTE_ENDPOINT, SNOOKER_HREF } from '../lib/site';
@@ -17,11 +17,14 @@ interface Props { product: Product; brand: Brand }
 const { product, brand } = Astro.props;
 const p = product.data;
 const name = fullName(product, brand);
+/** The cloth colours this table's preview offers. */
+const cloths: readonly { id: string; label: string; hex: string }[] = CLOTH_PALETTES[p.clothTint?.palette ?? 'standard'];
 const kind = `${TYPE_LABELS[p.type]} ${feet(p.sizeFeet)}`;
 const facts = [
   ...p.keySpecs.map((s) => ({ label: s.label, value: s.value, missing: undefined as string | undefined })),
   ...COMPARE_ROWS.filter((r) => !p.keySpecs.some((s) => s.label === r.label)).map((r) => ({ label: r.label, value: p.compare[r.key], missing: r.missing })),
-  { label: 'Monnayeur', value: coinText(p), missing: undefined },
+  // Coin mechanisms are for the small bar tables: 8FT and larger tables never mention one.
+  ...(p.sizeFeet < 8 ? [{ label: 'Monnayeur', value: coinText(p), missing: undefined }] : []),
 ];
 ---
 <Base title={name} description={`${name}, table de ${kind.toLowerCase()} pour salles de jeux.${p.summary ? ' ' + p.summary : ''} Prix sur devis.`}>
@@ -44,15 +47,25 @@ const facts = [
       </div>
       <div class="product__body">
         <div class="product__media">
-          <PhotoFrame image={p.images[0]} alt={name} ratio="4/3" priority sizes="(min-width: 900px) 58vw, 100vw"
-            hint="La table montée, vue de trois quarts, en lumière de salle."
-            tint={p.clothTint && p.images[0] ? p.clothTint.src : undefined}
-            tintColour={CLOTH_COLOURS.find((c) => c.id === p.clothTint?.default)?.hex} />
+          <div class="product__photo">
+            <PhotoFrame image={p.images[0]} alt={name} ratio="4/3" priority sizes="(min-width: 900px) 58vw, 100vw"
+              hint="La table montée, vue de trois quarts, en lumière de salle."
+              tint={p.clothTint && p.images[0] ? p.clothTint.src : undefined}
+              tintColour={cloths.find((c) => c.id === p.clothTint?.default)?.hex} />
+            {p.images[0] && (
+              <button type="button" class="photo-zoom__open" data-zoom-open aria-haspopup="dialog">
+                <span class="ub-sr">Agrandir la photo</span>
+                <span class="photo-zoom__chip" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"></path></svg>
+                </span>
+              </button>
+            )}
+          </div>
           {p.clothTint && p.images[0] && (
             <fieldset class="cloth-picker" data-cloth-picker>
-              <legend>Couleur du tapis : <span data-cloth-name>{CLOTH_COLOURS.find((c) => c.id === p.clothTint!.default)?.label}</span></legend>
+              <legend>Couleur du tapis : <span data-cloth-name>{cloths.find((c) => c.id === p.clothTint!.default)?.label}</span></legend>
               <div class="cloth-picker__list">
-                {CLOTH_COLOURS.map((c) => (
+                {cloths.map((c) => (
                   <label class="cloth-swatch" title={c.label}>
                     <input type="radio" name="cloth" value={c.id} data-hex={c.hex} data-label={c.label} checked={c.id === p.clothTint!.default} />
                     <span class="cloth-swatch__dot" style={`background: ${c.hex}`}></span>
@@ -92,6 +105,19 @@ const facts = [
     )}
   </article>
 
+  {p.images[0] && (
+    <dialog class="photo-zoom" data-zoom-dialog aria-label={`Photo agrandie : ${name}`}>
+      <div class="photo-zoom__stage" data-zoom-stage></div>
+      <div class="photo-zoom__bar">
+        <p class="photo-zoom__hint" data-zoom-hint>Cliquez sur la photo pour zoomer</p>
+        <button type="button" class="photo-zoom__btn" data-zoom-close>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+          Fermer
+        </button>
+      </div>
+    </dialog>
+  )}
+
   <section class="section section--alt" id="devis">
     <div class="container">
       <div class="quote-layout">
@@ -113,5 +139,54 @@ const facts = [
       tint.style.setProperty('--cloth', input.dataset.hex ?? '');
       if (name) name.textContent = input.dataset.label ?? '';
     });
+  }
+
+  // Photo zoom: the photo opens full screen (with the cloth colour chosen); a tap or click zooms 2.5× at that point,
+  // moving the pointer (or a finger) pans, a second tap zooms back out. Escape, the close button or the backdrop close it.
+  const dialog = document.querySelector<HTMLDialogElement>('[data-zoom-dialog]');
+  const stage = dialog?.querySelector<HTMLElement>('[data-zoom-stage]');
+  const hint = dialog?.querySelector<HTMLElement>('[data-zoom-hint]');
+  const opener = document.querySelector<HTMLButtonElement>('[data-zoom-open]');
+  if (dialog && stage && opener) {
+    const ZOOM = 2.5;
+    let zoomed = false;
+    let frame: HTMLElement | null = null;
+    const aim = (e: PointerEvent) => {
+      if (!frame) return;
+      const r = stage.getBoundingClientRect();
+      const x = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
+      const y = Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100));
+      frame.style.transformOrigin = `${x}% ${y}%`;
+    };
+    const setZoom = (on: boolean, e?: PointerEvent) => {
+      zoomed = on;
+      if (e) aim(e);
+      stage.classList.toggle('is-zoomed', on);
+      if (frame) frame.style.transform = on ? `scale(${ZOOM})` : '';
+      const verb = matchMedia('(hover: none)').matches ? 'Touchez' : 'Cliquez';
+      if (hint) hint.textContent = on ? `${verb} à nouveau pour revenir` : `${verb} la photo pour zoomer`;
+    };
+    opener.addEventListener('click', () => {
+      const source = opener.closest('.product__photo')?.querySelector<HTMLElement>('.ub-photo__frame');
+      if (!source) return;
+      frame = source.cloneNode(true) as HTMLElement;
+      frame.removeAttribute('style');
+      // The enlarged view loads the photo's largest size.
+      frame.querySelectorAll('img').forEach((img) => { img.sizes = '100vw'; img.loading = 'eager'; });
+      stage.replaceChildren(frame);
+      setZoom(false);
+      dialog.showModal();
+    });
+    let downAt = { x: 0, y: 0 };
+    stage.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY }; });
+    stage.addEventListener('pointerup', (e) => {
+      // A drag that pans the zoomed photo is not a tap.
+      if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8) return;
+      setZoom(!zoomed, e);
+    });
+    stage.addEventListener('pointermove', (e) => { if (zoomed) aim(e); });
+    dialog.querySelector('[data-zoom-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => { stage.replaceChildren(); frame = null; opener.focus(); });
   }
 </script>

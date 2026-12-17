@@ -18,6 +18,18 @@ export const CLOTH_COLOURS = [
   { id: 'teal', label: 'Teal', hex: '#01acc1' },
   { id: 'bleu-poudre', label: 'Bleu poudre', hex: '#84a5d2' },
 ] as const;
+/** The cloth colours most played on American pool tables (9-ball, 10-ball), for the US pool tables' preview. */
+export const CLOTH_COLOURS_US = [
+  { id: 'bleu-electrique', label: 'Bleu électrique', hex: '#2f8fd0' },
+  { id: 'bleu-tournoi', label: 'Bleu tournoi', hex: '#0d5ca6' },
+  { id: 'vert-americain', label: 'Vert américain', hex: '#1a4636' },
+  { id: 'gris', label: 'Gris', hex: '#8a8d91' },
+  { id: 'rouge', label: 'Rouge', hex: '#a3192b' },
+  { id: 'bordeaux', label: 'Bordeaux', hex: '#5e1a26' },
+  { id: 'noir', label: 'Noir', hex: '#2a2a2c' },
+] as const;
+/** Which set of colours a table's preview offers: clothTint.palette in its product file. */
+export const CLOTH_PALETTES = { standard: CLOTH_COLOURS, us: CLOTH_COLOURS_US } as const;
 
 export const COIN_LABELS: Record<CoinMechanism, string> = { serie: 'De série', option: 'En option', non: 'Non disponible' };
 

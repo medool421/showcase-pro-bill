@@ -1,0 +1,148 @@
+{
+  "name": "OX II",
+  "brand": "rasson",
+  "type": "pool",
+  "sizeFeet": 9,
+  "summary": "La table de pool américain de tournoi de Rasson, sur piétement en arche, présentée en 2025. La série OX est jouée à la Mosconi Cup depuis 2019 ; ardoise de 30 mm en 3 pièces et bandes Rasson MAX K55.",
+  "keySpecs": [
+    {
+      "label": "Surface de jeu",
+      "value": "254 × 127 cm (9FT)"
+    },
+    {
+      "label": "Ardoise",
+      "value": "30 mm, 3 pièces"
+    },
+    {
+      "label": "Bandes",
+      "value": "Rasson MAX (K55)"
+    }
+  ],
+  "compare": {
+    "playingSurface": "254 × 127 cm (9FT)",
+    "outerSize": "291 × 164 × 83 cm",
+    "slate": "30 mm, 3 pièces, contre-plaqué bois massif",
+    "cushions": "Rasson MAX (K55)",
+    "ballReturn": "Poches à panier ou retour des billes, au choix"
+  },
+  "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "254 × 127 cm (9FT) ou 228,6 × 114,3 cm (8FT)"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "291 × 164 × 83 cm (9FT) ou 265,6 × 151,6 × 83 cm (8FT)"
+        }
+      ]
+    },
+    {
+      "title": "Ardoise et réglage",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "Rasson Premium, 30 mm, 3 pièces, avec contre-plaqué en bois massif, planéité à 0,1 mm près"
+        },
+        {
+          "label": "Réglage de l'ardoise",
+          "value": "LevelBox II en aluminium, 22 points de réglage"
+        },
+        {
+          "label": "Poutre de support",
+          "value": "Profilé en alliage d'aluminium Rasson"
+        },
+        {
+          "label": "Vérins des pieds",
+          "value": "Vérins métalliques brevetés Rasson"
+        }
+      ]
+    },
+    {
+      "title": "Bandes et rails",
+      "rows": [
+        {
+          "label": "Bandes",
+          "value": "Rasson MAX (K55), 85 % de caoutchouc naturel"
+        },
+        {
+          "label": "Rails",
+          "value": "Bois massif africain et stratifié HPL anti-traces de doigts"
+        },
+        {
+          "label": "Mouches",
+          "value": "Disques en aluminium réfléchissant taillé diamant"
+        }
+      ]
+    },
+    {
+      "title": "Structure",
+      "rows": [
+        {
+          "label": "Piétement",
+          "value": "Arche en bois massif et contreplaqué stable"
+        },
+        {
+          "label": "Ceinture",
+          "value": "Profilé en alliage d'aluminium Rasson"
+        },
+        {
+          "label": "Coins",
+          "value": "Aluminium moulé Rasson, gris mat"
+        },
+        {
+          "label": "Poches",
+          "value": "Paniers en TPE, ou retour des billes breveté Rasson"
+        }
+      ]
+    },
+    {
+      "title": "Compétitions",
+      "rows": [
+        {
+          "label": "Tournois",
+          "value": "Mosconi Cup, World Cup of Pool, World Pool Masters, Premier League Pool, Reyes Cup"
+        }
+      ]
+    },
+    {
+      "title": "Finitions",
+      "rows": [
+        {
+          "label": "Table",
+          "value": "Fluorocarbone noir ou argent (autres couleurs sur demande)"
+        },
+        {
+          "label": "Drap",
+          "value": "Gris ou bleu (autres coloris sur demande)"
+        }
+      ]
+    },
+    {
+      "title": "Fournis avec la table",
+      "rows": [
+        {
+          "label": "Accessoires",
+          "value": "Triangle Rasson (aluminium et ABS), housse en similicuir, support pour râteau et triangle"
+        }
+      ]
+    }
+  ],
+  "order": 5,
+  "clothTint": {
+    "src": "/tapis/rasson-ox-ii.webp",
+    "palette": "us",
+    "default": "bleu-electrique"
+  },
+  "images": [
+    {
+      "src": "photos/tables/rasson-ox-ii-detouree.webp",
+      "alt": "Table de pool Rasson OX II, vue de face",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
+}

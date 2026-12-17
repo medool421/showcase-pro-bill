@@ -637,3 +637,22 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .cloth-swatch input:focus-visible + .cloth-swatch__dot { outline-color: var(--focus); }
 .cloth-picker__note { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
 @media (prefers-reduced-motion: reduce) { .cloth-tint__colour, .cloth-swatch__dot { transition: none; } }
+
+/* Product photo zoom: a button over the photo opens it full screen; a tap zooms in at that point, moving pans. */
+.product__photo { position: relative; }
+.photo-zoom__open { position: absolute; inset: 0; z-index: 1; display: block; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radius-md); }
+.photo-zoom__open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.photo-zoom__chip { position: absolute; inset-block-end: var(--space-3); inset-inline-end: var(--space-3); display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--ink); border: 1px solid var(--line-strong); transition: background-color 200ms ease; }
+.photo-zoom__open:hover .photo-zoom__chip { background: var(--surface-raised); }
+.photo-zoom { box-sizing: border-box; width: 100vw; height: 100dvh; overflow: hidden; max-width: none; max-height: none; margin: 0; padding: var(--space-4); border: 0; background: var(--surface); color: var(--ink); }
+.photo-zoom[open] { display: grid; grid-template-rows: 1fr auto; gap: var(--space-4); }
+.photo-zoom::backdrop { background: var(--surface); }
+.photo-zoom__stage { position: relative; align-self: center; justify-self: center; width: min(100%, calc((100dvh - 120px) * 4 / 3)); aspect-ratio: 4 / 3; overflow: hidden; cursor: zoom-in; touch-action: none; }
+.photo-zoom__stage.is-zoomed { cursor: zoom-out; }
+.photo-zoom__stage .ub-photo__frame { width: 100%; height: 100%; aspect-ratio: 4 / 3; background: transparent; transition: transform 250ms ease; }
+.photo-zoom__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.photo-zoom__hint { margin: 0; font-size: 15px; line-height: 24px; color: var(--ink-muted); }
+.photo-zoom__btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.photo-zoom__btn:hover { background: var(--surface-alt); }
+.photo-zoom__btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .photo-zoom__stage .ub-photo__frame { transition: none; } }
