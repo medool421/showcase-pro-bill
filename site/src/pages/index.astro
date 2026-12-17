@@ -4,6 +4,7 @@ import Button from '../components/Button.astro';
 import HomeHero from '../components/HomeHero.astro';
 import ProductCard from '../components/ProductCard.astro';
 import RangePlan from '../components/RangePlan.astro';
+import CardSlideshow from '../components/CardSlideshow.astro';
 import OnRequestCard from '../components/OnRequestCard.astro';
 import ReferenceCard from '../components/ReferenceCard.astro';
 import QuoteForm from '../components/QuoteForm.tsx';
@@ -23,6 +24,18 @@ const showHours = COMPANY.hours.length > 0 && (hoursConfirmed || DEMO);
 const snookerGroups = groups.filter((g) => g.type === 'snooker');
 const snookerBrands = [...new Set(snookerGroups.map((g) => g.brand.data.name))];
 const snookerSizes = [...new Set(snookerGroups.map((g) => g.sizeFeet))].sort((a, b) => a - b).map(String);
+// The cards show each table's first photo in turn; a card with no photo keeps the plan drawing.
+const photosOf = (products: (typeof groups)[number]['products']) =>
+  products.filter((p) => !p.data.discontinued && p.data.images[0]).map((p) => p.data.images[0]);
+// Pool gets one card per brand, whatever the sizes (Rasson 7FT and 9FT share one card). Joy stays off the home page;
+// its tables are still in the catalogue.
+const HOME_HIDDEN_BRANDS = ['joy'];
+const poolBrands = groups.filter((g) => g.type === 'pool' && !HOME_HIDDEN_BRANDS.includes(g.brand.id)).reduce((acc, g) => {
+  const card = acc.find((c) => c.brand.id === g.brand.id);
+  if (card) card.products.push(...g.products); else acc.push({ brand: g.brand, products: [...g.products] });
+  return acc;
+}, [] as { brand: (typeof groups)[number]['brand']; products: (typeof groups)[number]['products'] }[]);
+const snookerPhotos = photosOf(snookerGroups.flatMap((g) => g.products));
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 
 // Réalisations: only real installations with a photo, and only once there are two.
@@ -51,20 +64,24 @@ const quoteDark = !showReferences;
         <h2 id="catalogue-title" class="title">Le catalogue</h2>
         <p class="lead">Des tables de pool Rasson et Supreme, et des tables de snooker Rasson et Xing Pai.</p>
       </div>
-      <div class="grid grid--3">
+      <div class="grid grid--3 home-catalogue">
         {/* Pool cards are titled by brand alone ("Rasson"); any other type keeps its full label ("Snooker 12FT …").
             Each opens its brand page (/billard/rasson). */}
-        {groups.filter((g) => g.type === 'pool').map((g) => (
-          <ProductCard name={g.type === 'pool' ? g.brand.data.name : g.label}
-            href={brandHref(g.type, g.brand.id)} summary={list(g.products.filter((p) => !p.data.discontinued).map((p) => p.data.name))}
+        {poolBrands.map((g) => (
+          <ProductCard name={g.brand.data.name}
+            href={brandHref('pool', g.brand.id)} summary={list(g.products.filter((p) => !p.data.discontinued).map((p) => p.data.name))}
             priceNote={false} moreLabel="Voir les modèles">
-            <RangePlan slot="media" variant={g.type === 'snooker' ? 'snooker' : 'pool'} />
+            {photosOf(g.products).length > 0
+              ? <CardSlideshow slot="media" images={photosOf(g.products)} />
+              : <RangePlan slot="media" variant="pool" />}
           </ProductCard>
         ))}
         {snookerBrands.length > 0 ? (
           <ProductCard name="Snooker" href={SNOOKER_HREF} summary={`Tables ${list(snookerBrands)}, en ${list(snookerSizes.map((s) => `${s}FT`))}.`}
             priceNote={false} moreLabel="Voir les modèles">
-            <RangePlan slot="media" variant="snooker" />
+            {snookerPhotos.length > 0
+              ? <CardSlideshow slot="media" images={snookerPhotos} />
+              : <RangePlan slot="media" variant="snooker" />}
           </ProductCard>
         ) : (
           <OnRequestCard title="Snooker professionnel" text="Gamme complète sur demande." href={quoteHref('snooker')} />
