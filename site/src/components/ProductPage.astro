@@ -109,7 +109,7 @@ const facts = [
     <dialog class="photo-zoom" data-zoom-dialog aria-label={`Photo agrandie : ${name}`}>
       <div class="photo-zoom__stage" data-zoom-stage></div>
       <div class="photo-zoom__bar">
-        <p class="photo-zoom__hint" data-zoom-hint>Cliquez sur la photo pour zoomer</p>
+        <p class="photo-zoom__hint" data-zoom-hint></p>
         <button type="button" class="photo-zoom__btn" data-zoom-close>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
           Fermer
@@ -141,29 +141,36 @@ const facts = [
     });
   }
 
-  // Photo zoom: the photo opens full screen (with the cloth colour chosen); a tap or click zooms 2.5× at that point,
-  // moving the pointer (or a finger) pans, a second tap zooms back out. Escape, the close button or the backdrop close it.
+  // Photo zoom: the photo opens full screen (with the cloth colour chosen). A tap or click zooms in on that point; the
+  // zoomed photo then pans with a finger (the stage scrolls natively) or follows the mouse. Another tap zooms back out.
+  // Escape, the close button or the backdrop close it.
   const dialog = document.querySelector<HTMLDialogElement>('[data-zoom-dialog]');
   const stage = dialog?.querySelector<HTMLElement>('[data-zoom-stage]');
   const hint = dialog?.querySelector<HTMLElement>('[data-zoom-hint]');
   const opener = document.querySelector<HTMLButtonElement>('[data-zoom-open]');
   if (dialog && stage && opener) {
-    const ZOOM = 2.5;
-    let zoomed = false;
+    const ZOOM = 3;
+    const touch = matchMedia('(hover: none)').matches;
+    const verb = touch ? 'Touchez' : 'Cliquez';
     let frame: HTMLElement | null = null;
-    const aim = (e: PointerEvent) => {
+    let zoomed = false;
+    /** The photo's width when it fits the stage: the whole 4:3 frame visible. */
+    const fitWidth = () => Math.min(stage.clientWidth, stage.clientHeight * 4 / 3);
+    const setZoom = (on: boolean, x?: number, y?: number) => {
       if (!frame) return;
-      const r = stage.getBoundingClientRect();
-      const x = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
-      const y = Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100));
-      frame.style.transformOrigin = `${x}% ${y}%`;
-    };
-    const setZoom = (on: boolean, e?: PointerEvent) => {
+      const before = frame.getBoundingClientRect();
+      // The tapped point as a share of the photo, kept under the finger after the zoom.
+      const fx = x === undefined ? 0.5 : (x - before.left) / before.width;
+      const fy = y === undefined ? 0.5 : (y - before.top) / before.height;
       zoomed = on;
-      if (e) aim(e);
+      const width = fitWidth() * (on ? ZOOM : 1);
+      frame.style.setProperty('--zoom-w', `${width}px`);
       stage.classList.toggle('is-zoomed', on);
-      if (frame) frame.style.transform = on ? `scale(${ZOOM})` : '';
-      const verb = matchMedia('(hover: none)').matches ? 'Touchez' : 'Cliquez';
+      const box = stage.getBoundingClientRect();
+      const px = x === undefined ? box.width / 2 : x - box.left;
+      const py = y === undefined ? box.height / 2 : y - box.top;
+      stage.scrollLeft = frame.offsetLeft + fx * width - px;
+      stage.scrollTop = frame.offsetTop + fy * width * 0.75 - py;
       if (hint) hint.textContent = on ? `${verb} à nouveau pour revenir` : `${verb} la photo pour zoomer`;
     };
     opener.addEventListener('click', () => {
@@ -172,21 +179,29 @@ const facts = [
       frame = source.cloneNode(true) as HTMLElement;
       frame.removeAttribute('style');
       // The enlarged view loads the photo's largest size.
-      frame.querySelectorAll('img').forEach((img) => { img.sizes = '100vw'; img.loading = 'eager'; });
+      frame.querySelectorAll('img').forEach((img) => { img.sizes = '300vw'; img.loading = 'eager'; });
       stage.replaceChildren(frame);
-      setZoom(false);
       dialog.showModal();
+      setZoom(false);
     });
-    let downAt = { x: 0, y: 0 };
-    stage.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY }; });
+    // A tap is a press and release in about the same place; a finger that scrolls the photo is not one.
+    let down: { x: number; y: number } | null = null;
+    stage.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    stage.addEventListener('pointercancel', () => { down = null; });
     stage.addEventListener('pointerup', (e) => {
-      // A drag that pans the zoomed photo is not a tap.
-      if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8) return;
-      setZoom(!zoomed, e);
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
+      down = null;
+      setZoom(!zoomed, e.clientX, e.clientY);
     });
-    stage.addEventListener('pointermove', (e) => { if (zoomed) aim(e); });
+    // With a mouse, the zoomed photo follows the pointer: its edges come into view as the pointer nears the stage's.
+    stage.addEventListener('pointermove', (e) => {
+      if (!zoomed || e.pointerType !== 'mouse') return;
+      const box = stage.getBoundingClientRect();
+      stage.scrollLeft = ((e.clientX - box.left) / box.width) * (stage.scrollWidth - stage.clientWidth);
+      stage.scrollTop = ((e.clientY - box.top) / box.height) * (stage.scrollHeight - stage.clientHeight);
+    });
+    addEventListener('resize', () => { if (dialog.open) setZoom(zoomed); });
     dialog.querySelector('[data-zoom-close]')?.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', () => { stage.replaceChildren(); frame = null; opener.focus(); });
+    dialog.addEventListener('close', () => { stage.replaceChildren(); frame = null; zoomed = false; opener.focus(); });
   }
 </script>
