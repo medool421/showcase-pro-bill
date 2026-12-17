@@ -658,3 +658,6 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .photo-zoom__btn { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .photo-zoom__btn:hover { background: var(--surface-alt); }
 .photo-zoom__btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Product summary sits under the photo and the cloth picker */
+.product__lead { margin: 0; }

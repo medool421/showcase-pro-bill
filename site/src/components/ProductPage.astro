@@ -43,7 +43,6 @@ const facts = [
         {p.bestSeller && <span class="best-badge">{BEST_SELLER_LABEL}</span>}
         {p.outOfStock && <span class="stock-badge">{OUT_OF_STOCK_LABEL}</span>}
         <h1 class="display">{name}</h1>
-        {p.summary && <p class="lead">{p.summary}</p>}
       </div>
       <div class="product__body">
         <div class="product__media">
@@ -76,6 +75,7 @@ const facts = [
               <p class="cloth-picker__note">Aperçu indicatif : d’autres couleurs de drap sont possibles sur devis.</p>
             </fieldset>
           )}
+          {p.summary && <p class="lead product__lead">{p.summary}</p>}
         </div>
         <div class="product__aside">
           <dl class="ub-specs">
