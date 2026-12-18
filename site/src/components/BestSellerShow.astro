@@ -11,6 +11,7 @@ import Button from './Button.astro';
 import { published } from '../lib/site';
 import { productHref, BEST_SELLER_LABEL } from '../lib/catalogue';
 import { localImage, widthsFor } from '../lib/photos';
+import { getBrandMarks } from '../lib/brands';
 
 /** Per table: the line under its name, the two giant words, and two close-ups (centre of the crop, as shares of the photo). */
 const SHOW: Record<string, { line: string; words: [string, string]; details: [number, number][] }> = {
@@ -27,6 +28,7 @@ const SHOW: Record<string, { line: string; words: [string, string]; details: [nu
 };
 
 const brands = await getCollection('brands');
+const marks = await getBrandMarks();
 const tables = published(await getCollection('products'))
   .filter((p) => p.data.bestSeller && p.data.images[0] && SHOW[p.id])
   .sort((a, b) => a.data.order - b.data.order)
@@ -36,6 +38,7 @@ const tables = published(await getCollection('products'))
     return {
       id: p.id, name: p.data.name, href: productHref(p), image, meta, ...SHOW[p.id],
       brand: brands.find((b) => b.id === p.data.brand.id)?.data.name ?? '',
+      logo: marks.find((m) => m.id === p.data.brand.id)?.logo,
     };
   });
 
@@ -83,7 +86,14 @@ const dashes = Array.from({ length: 22 }, (_, i) => {
     {tables.map((t, i) => (
       <div class:list={['bs-show__slide', i === 0 && 'is-active']} data-bs-slide={i} inert={i !== 0} aria-roledescription="diapositive" aria-label={`${i + 1} sur ${tables.length} : ${t.brand} ${t.name}`}>
         <div class="bs-show__copy">
-          <span class="bs-show__tag">{BEST_SELLER_LABEL}</span>
+          <div class="bs-show__brandrow">
+            {t.logo?.colour ? (
+              <img class="bs-show__logo-img" src={t.logo.src} alt={t.logo.alt} width={Math.round(48 * t.logo.ratio)} height="48" decoding="async" />
+            ) : t.logo && (
+              <span class="bs-show__logo" role="img" aria-label={t.logo.alt} style={`--logo-src: url(${JSON.stringify(t.logo.src)}); --logo-ratio: ${t.logo.ratio.toFixed(3)}`}></span>
+            )}
+            <span class="bs-show__tag">{BEST_SELLER_LABEL}</span>
+          </div>
           <h2 class="bs-show__title"><span class="bs-show__brand">{t.brand}</span> <span class="bs-show__name">{t.name}&nbsp;<em aria-hidden="true">///</em></span></h2>
           <p class="bs-show__line">{t.line}</p>
         </div>

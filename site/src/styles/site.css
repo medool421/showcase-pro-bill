@@ -681,7 +681,7 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 /* Home: animated best-seller banner (BestSellerShow). Phases on [data-phase]: dark, light-1, light-2.
    The giant words run above the table, where it cannot hide them. */
 .bs-show { --light: #ebe6dc; --gold: var(--brass); position: relative; overflow: hidden; container-type: inline-size; isolation: isolate;
-  height: clamp(600px, 56vw, 760px); color: var(--ink);
+  height: clamp(600px, 60vw, 860px); color: var(--ink);
   background: radial-gradient(ellipse 70% 60% at 35% 70%, #2a241b 0%, #15120d 55%, #0c0a07 100%); }
 .bs-show__dashes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .bs-show__dashes i { position: absolute; width: 3px; height: var(--len); border-radius: 2px; background: var(--gold); opacity: .8; transform: rotate(28deg); animation: bs-drift var(--dur) linear var(--delay) infinite; }
@@ -724,8 +724,8 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .bs-show[data-phase="dark"] .is-active .bs-show__copy { animation: bs-copy-in .7s cubic-bezier(.2, .7, .2, 1) .45s both; }
 @keyframes bs-copy-in { from { opacity: 0; translate: 0 20px; } to { opacity: 1; translate: 0 0; } }
 
-.bs-show__product { position: absolute; z-index: 3; inset-block-end: clamp(24px, 4cqw, 56px); inset-inline-start: 50%; width: clamp(300px, 38cqw, 560px); translate: -70% 0; transition: translate 1s cubic-bezier(.6, 0, .25, 1), opacity .5s; }
-.bs-show[data-phase^="light"] .bs-show__product { translate: -45% -12%; }
+.bs-show__product { position: absolute; z-index: 3; inset-block-end: clamp(16px, 3cqw, 40px); inset-inline-start: 50%; width: clamp(320px, 48cqw, 820px); translate: -58% 0; transition: translate 1s cubic-bezier(.6, 0, .25, 1), opacity .5s; }
+.bs-show[data-phase^="light"] .bs-show__product { translate: -50% -6%; }
 .bs-show__slide:not(.is-active) .bs-show__product { opacity: 0; }
 .bs-show__product img { display: block; width: 100%; height: auto; animation: bs-float 4.5s ease-in-out infinite; filter: drop-shadow(0 24px 24px rgb(0 0 0 / .35)); }
 .bs-show__shadow { position: absolute; inset-inline: 18%; inset-block-end: 2%; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .45), transparent); z-index: -1; animation: bs-shadow 4.5s ease-in-out infinite; }
@@ -758,3 +758,8 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   .bs-show .bs-show__copy { opacity: 1; }
   .bs-show .is-active .bs-show__detail { scale: 1; }
 }
+/* The brand's logo beside the Best-seller tag: one-colour logos in the ink colour, a shaded one in its own colours */
+.bs-show__brandrow { display: flex; align-items: center; gap: var(--space-4); }
+.bs-show__logo { display: block; block-size: 48px; inline-size: calc(48px * var(--logo-ratio, 2)); background: var(--ink); -webkit-mask: var(--logo-src) center / contain no-repeat; mask: var(--logo-src) center / contain no-repeat; }
+.bs-show__logo-img { display: block; block-size: 48px; inline-size: auto; }
+@media (max-width: 719px) { .bs-show__logo, .bs-show__logo-img { block-size: 40px; } .bs-show__logo { inline-size: calc(40px * var(--logo-ratio, 2)); } }
