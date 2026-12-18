@@ -1,10 +1,10 @@
 ---
-// The photos of a brand's tables in a 4:3 card frame, one after the other (2 s each, cross-fade). The card's title and
+// The photos of a brand's tables in a 4:3 card frame, one after the other (1 s each, cross-fade). The card's title and
 // text already name the brand and models, so the photos are decorative. With reduced motion only the first one shows.
 import { Image } from 'astro:assets';
 import { localImage, widthsFor, type Photo } from '../lib/photos';
 interface Props { images: Photo[]; interval?: number }
-const { images, interval = 2000 } = Astro.props;
+const { images, interval = 1000 } = Astro.props;
 const sizes = '(min-width: 1040px) 33vw, (min-width: 640px) 50vw, 100vw';
 ---
 <figure class="ub-photo ub-photo--cutout card-slides" data-card-slides data-interval={interval} aria-hidden="true">
@@ -24,7 +24,7 @@ const sizes = '(min-width: 1040px) 33vw, (min-width: 640px) 50vw, 100vw';
   for (const show of document.querySelectorAll<HTMLElement>('[data-card-slides]')) {
     const slides = [...show.querySelectorAll<HTMLElement>('.card-slides__slide')];
     if (slides.length < 2) continue;
-    const interval = Number(show.dataset.interval) || 2000;
+    const interval = Number(show.dataset.interval) || 1000;
     let i = 0;
     let timer: number | undefined;
     let onScreen = false;

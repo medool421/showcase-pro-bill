@@ -1,0 +1,169 @@
+---
+// Home page: an animated banner for the best-sellers (bestSeller: true), one table after the other in a loop.
+//   1. Dark scene: "Best-seller", the table's name, two round close-ups of the table, gold dashes drifting down.
+//   2. A light panel tears up over it; a giant word (a fact from the product summary) slides behind the table.
+//   3. The model's name slides in the same way, then the panel drops away to the next table's dark scene.
+// It pauses off screen, in a hidden tab and with its pause button; with reduced motion it stays on the first table.
+// The words come from each product's summary (never invented): add a table here when it becomes a best-seller.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import { published } from '../lib/site';
+import { productHref, BEST_SELLER_LABEL } from '../lib/catalogue';
+import { localImage, widthsFor } from '../lib/photos';
+
+/** Per table: the line under its name, the two giant words, and two close-ups (centre of the crop, as shares of the photo). */
+const SHOW: Record<string, { line: string; words: [string, string]; details: [number, number][] }> = {
+  'rasson-ironman': {
+    line: 'Table officielle des championnats du monde WPA Blackball.',
+    words: ['WPA Blackball', 'Ironman'],
+    details: [[0.5, 0.35], [0.86, 0.25]],
+  },
+  'supreme-match': {
+    line: 'Le modèle haut de gamme de Supreme, agréé WEPF.',
+    words: ['Agréée WEPF', 'Match'],
+    details: [[0.57, 0.34], [0.57, 0.85]],
+  },
+};
+
+const brands = await getCollection('brands');
+const tables = published(await getCollection('products'))
+  .filter((p) => p.data.bestSeller && p.data.images[0] && SHOW[p.id])
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((p) => {
+    const image = p.data.images[0];
+    const meta = localImage(image.src)!;
+    return {
+      id: p.id, name: p.data.name, href: productHref(p), image, meta, ...SHOW[p.id],
+      brand: brands.find((b) => b.id === p.data.brand.id)?.data.name ?? '',
+    };
+  });
+
+// A close-up: the photo at 4× in a circle, moved so the chosen point sits in its centre.
+const ZOOM = 4;
+const crop = ([fx, fy]: [number, number]) => {
+  const pos = (f: number) => `${(((0.5 - f * ZOOM) / (1 - ZOOM)) * 100).toFixed(2)}%`;
+  return `background-size: ${ZOOM * 100}% auto; background-position: ${pos(fx)} ${pos(fy)}`;
+};
+
+// The torn paper edge along the top of the light panel: a fixed zigzag, so every build draws the same one.
+const tear = (() => {
+  const pts: string[] = ['0,40'];
+  let x = 0;
+  let k = 7;
+  while (x < 1000) {
+    k = (k * 37 + 11) % 97;
+    x = Math.min(1000, x + 6 + (k % 14));
+    pts.push(`${x},${8 + ((k * 13) % 26)}`);
+  }
+  pts.push('1000,40');
+  return pts.join(' ');
+})();
+
+// Gold dashes: fixed positions, sizes and drift speeds.
+const dashes = Array.from({ length: 22 }, (_, i) => {
+  const r = (n: number) => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+  return `left: ${(r(1) * 100).toFixed(1)}%; top: ${(r(2) * 100).toFixed(1)}%; --len: ${(10 + r(3) * 14).toFixed(0)}px; --dur: ${(6 + r(4) * 6).toFixed(1)}s; --delay: -${(r(5) * 8).toFixed(1)}s`;
+});
+---
+{tables.length > 0 && (
+  <section class="bs-show" data-bs-show data-phase="dark" data-theme="dark" aria-roledescription="carrousel" aria-label="Nos best-sellers">
+    <div class="bs-show__light" aria-hidden="true">
+      <svg class="bs-show__tear" viewBox="0 0 1000 40" preserveAspectRatio="none"><polygon points={tear} /></svg>
+      {tables.map((t, i) => (
+        <div class:list={['bs-show__words', i === 0 && 'is-active']} data-bs-slide={i}>
+          <span class="bs-show__word bs-show__word--1">{t.words[0]}</span>
+          <span class="bs-show__word bs-show__word--2">{t.words[1]}</span>
+        </div>
+      ))}
+    </div>
+
+    <div class="bs-show__dashes" aria-hidden="true">{dashes.map((d) => <i style={d}></i>)}</div>
+
+    {tables.map((t, i) => (
+      <div class:list={['bs-show__slide', i === 0 && 'is-active']} data-bs-slide={i} inert={i !== 0} aria-roledescription="diapositive" aria-label={`${i + 1} sur ${tables.length} : ${t.brand} ${t.name}`}>
+        <div class="bs-show__copy">
+          <span class="bs-show__tag">{BEST_SELLER_LABEL}</span>
+          <h2 class="bs-show__title"><span class="bs-show__brand">{t.brand}</span> <span class="bs-show__name">{t.name}&nbsp;<em aria-hidden="true">///</em></span></h2>
+          <p class="bs-show__line">{t.line}</p>
+        </div>
+        <div class="bs-show__details" aria-hidden="true">
+          {t.details.map((d) => <span class="bs-show__detail" style={`background-image: url(${t.meta.src}); ${crop(d)}`}></span>)}
+        </div>
+        <div class="bs-show__product">
+          <Image src={t.meta} alt={t.image.alt} widths={widthsFor(t.meta)} sizes="(min-width: 900px) 46vw, 90vw" format="webp" quality={80} loading="lazy" decoding="async" />
+          <span class="bs-show__shadow" aria-hidden="true"></span>
+        </div>
+        <div class="bs-show__actions">
+          <Button variant="primary" href={`${t.href}#devis`}>Demander un devis</Button>
+          <Button variant="ghost" href={t.href} icon="arrow">Voir la table</Button>
+        </div>
+      </div>
+    ))}
+
+    {tables.length > 1 && (
+      <button type="button" class="bs-show__pause" data-bs-pause aria-pressed="false">
+        <svg class="bs-show__icon-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" /></svg>
+        <svg class="bs-show__icon-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+        <span class="ub-sr" data-bs-pause-label>Mettre l’animation en pause</span>
+      </button>
+    )}
+  </section>
+)}
+<script>
+  // The loop: each table plays dark → light (first word) → light (model name), then the next table. The timer keeps
+  // what is left of a step when paused, and CSS animations pause with it (.is-paused).
+  const STEPS: [string, number][] = [['dark', 3600], ['light-1', 3400], ['light-2', 2900]];
+  for (const show of document.querySelectorAll<HTMLElement>('[data-bs-show]')) {
+    const slides = [...show.querySelectorAll<HTMLElement>('.bs-show__slide')];
+    const words = [...show.querySelectorAll<HTMLElement>('.bs-show__words')];
+    const pauseBtn = show.querySelector<HTMLButtonElement>('[data-bs-pause]');
+    const pauseLabel = show.querySelector<HTMLElement>('[data-bs-pause-label]');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let table = 0;
+    let step = 0;
+    let left = STEPS[0][1];
+    let started = 0;
+    let timer: number | undefined;
+    let onScreen = false;
+    let userPaused = false;
+
+    const show_ = (i: number) => {
+      for (const el of [...slides, ...words]) el.classList.toggle('is-active', Number(el.dataset.bsSlide) === i);
+      slides.forEach((s, j) => { s.inert = j !== i; });
+    };
+    const next = () => {
+      step = (step + 1) % STEPS.length;
+      if (step === 0) { table = (table + 1) % slides.length; show_(table); }
+      show.dataset.phase = STEPS[step][0];
+      left = STEPS[step][1];
+      run();
+    };
+    const run = () => {
+      started = performance.now();
+      timer = window.setTimeout(next, left);
+    };
+    const sync = () => {
+      const playing = onScreen && !document.hidden && !userPaused && !still.matches;
+      show.classList.toggle('is-paused', !playing);
+      if (playing && timer === undefined) run();
+      if (!playing && timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+        left = Math.max(0, left - (performance.now() - started));
+      }
+    };
+    pauseBtn?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      pauseBtn.setAttribute('aria-pressed', String(userPaused));
+      if (pauseLabel) pauseLabel.textContent = userPaused ? 'Relancer l’animation' : 'Mettre l’animation en pause';
+      sync();
+    });
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }, { threshold: 0.25 }).observe(show);
+    document.addEventListener('visibilitychange', sync);
+    still.addEventListener('change', () => {
+      if (still.matches) { show.dataset.phase = 'dark'; step = 0; left = STEPS[0][1]; }
+      sync();
+    });
+  }
+</script>

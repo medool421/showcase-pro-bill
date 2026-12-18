@@ -5,6 +5,7 @@ import HomeHero from '../components/HomeHero.astro';
 import ProductCard from '../components/ProductCard.astro';
 import RangePlan from '../components/RangePlan.astro';
 import CardSlideshow from '../components/CardSlideshow.astro';
+import BestSellerShow from '../components/BestSellerShow.astro';
 import OnRequestCard from '../components/OnRequestCard.astro';
 import ReferenceCard from '../components/ReferenceCard.astro';
 import QuoteForm from '../components/QuoteForm.tsx';
@@ -57,6 +58,8 @@ const quoteDark = !showReferences;
       </div>
     </section>
   )}
+
+  <BestSellerShow />
 
   <section class="section section--alt" aria-labelledby="catalogue-title">
     <div class="container">
