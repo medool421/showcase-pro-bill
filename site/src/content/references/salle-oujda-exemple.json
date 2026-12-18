@@ -1,0 +1,13 @@
+{
+  "venue": "Salle de jeux (exemple)",
+  "clientType": "Salle de jeux",
+  "city": "Oujda",
+  "year": 2024,
+  "order": 7,
+  "installed": "5 tables de pool 7FT",
+  "location": {
+    "lat": 34.6814,
+    "lng": -1.9086
+  },
+  "sample": true
+}

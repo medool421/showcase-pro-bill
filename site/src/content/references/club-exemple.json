@@ -5,5 +5,17 @@
   "year": 2024,
   "order": 4,
   "installed": "4 tables de pool 7FT",
+  "location": {
+    "lat": 34.0209,
+    "lng": -6.8416
+  },
+  "images": [
+    {
+      "src": "photos/solutions/clubs.jpg",
+      "alt": "Club un soir de compétition, un joueur vise, Rabat",
+      "width": 2496,
+      "height": 1664
+    }
+  ],
   "sample": true
 }

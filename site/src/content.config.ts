@@ -95,6 +95,8 @@ const references = defineCollection({
     year: z.number().int(),
     installed: z.string(),
     images: z.array(image).default([]),
+    /** Where the venue is, for its pin on the Réalisations map (decimal degrees). Without it, no pin. */
+    location: z.object({ lat: z.number().min(20).max(36.5), lng: z.number().min(-17.5).max(-0.5) }).optional(),
     order: z.number().int().default(0),
     sample: z.boolean().default(false),
   }),

@@ -12,13 +12,13 @@ const marks = new Map((await getBrandMarks()).map((m) => [m.id, m]));
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
 <ul class="brand-cards">
-  {cards.map((c) => {
+  {cards.map((c, i) => {
     const logo = marks.get(c.id)?.logo;
     return (
       <li class="brand-card">
         <div class="brand-card__logo">
           {logo?.colour
-            ? <img src={logo.src} alt="" loading="lazy" decoding="async" />
+            ? <img src={logo.src} alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
             : logo
             ? <span class="brand__mark" aria-hidden="true" style={`--logo-src: url(${JSON.stringify(logo.src)})`}></span>
             : <span class="brand-card__word" aria-hidden="true">{c.name}</span>}

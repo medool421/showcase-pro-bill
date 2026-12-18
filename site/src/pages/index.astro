@@ -7,12 +7,13 @@ import RangePlan from '../components/RangePlan.astro';
 import CardSlideshow from '../components/CardSlideshow.astro';
 import BestSellerShow from '../components/BestSellerShow.astro';
 import OnRequestCard from '../components/OnRequestCard.astro';
-import ReferenceCard from '../components/ReferenceCard.astro';
+import RealisationsMap from '../components/RealisationsMap.astro';
 import QuoteForm from '../components/QuoteForm.tsx';
 import LogoCarousel from '../components/LogoCarousel.astro';
 import { getBrandMarks } from '../lib/brands';
 import { getCatalogue, getRealReferences, REFERENCES_THRESHOLD, brandHref } from '../lib/catalogue';
-import { COMPANY, DEMO, PHONE, QUOTE_ENDPOINT, quoteHref, SNOOKER_HREF } from '../lib/site';
+import { getCollection } from 'astro:content';
+import { COMPANY, DEMO, PHONE, QUOTE_ENDPOINT, published, quoteHref, SNOOKER_HREF } from '../lib/site';
 
 const { groups } = await getCatalogue();
 const brandMarks = await getBrandMarks();
@@ -39,8 +40,11 @@ const poolBrands = groups.filter((g) => g.type === 'pool' && !HOME_HIDDEN_BRANDS
 const snookerPhotos = photosOf(snookerGroups.flatMap((g) => g.products));
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 
-// Réalisations: only real installations with a photo, and only once there are two.
-const references = await getRealReferences();
+// Réalisations: only real installations with a photo, and only once there are two. In demo mode the sample
+// installations stand in for them, so the photos and the map can be judged before real ones exist.
+const references = DEMO
+  ? published(await getCollection('references')).sort((a, b) => a.data.order - b.data.order)
+  : await getRealReferences();
 const showReferences = references.length >= REFERENCES_THRESHOLD;
 
 // The page alternates dark and light: hero (dark), catalogue (light), then Réalisations (dark) when it shows, and the
@@ -98,15 +102,9 @@ const quoteDark = !showReferences;
       <div class="container">
         <div class="section__head">
           <h2 id="realisations-title" class="title">Réalisations</h2>
-          <p class="lead">Des salles équipées, présentées avec l’accord de leurs exploitants.</p>
+          <p class="lead">Des salles équipées partout au Maroc, présentées avec l’accord de leurs exploitants.</p>
         </div>
-        <div class="grid grid--2">
-          {references.slice(0, 4).map((r) => (
-            <ReferenceCard venue={r.data.venue} clientType={r.data.clientType} city={r.data.city} year={r.data.year}
-              installed={r.data.installed} image={r.data.images[0]} />
-          ))}
-        </div>
-        <div class="section__foot"><Button variant="secondary" href="/realisations">Toutes les réalisations</Button></div>
+        <RealisationsMap references={references} allHref="/realisations" />
       </div>
     </section>
   )}

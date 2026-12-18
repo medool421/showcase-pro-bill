@@ -39,7 +39,7 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
 
   <div class="container section section--after-head catalogue">
     <div class="cat-groups">
-      {mine.map((g) => <CatalogueGroup group={g} />)}
+      {mine.map((g, i) => <CatalogueGroup group={g} first={i === 0} />)}
     </div>
   </div>
 </Base>

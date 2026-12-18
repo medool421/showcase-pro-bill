@@ -27,8 +27,9 @@ const columns = [
     <div class="site-footer__top">
       <div class="site-footer__brand">
         <a class="ub-logo site-footer__logo" href="/" aria-label={`${SITE_NAME}, accueil`}>
-          <img class="ub-logo__dark" src="/mark-dark.png" alt="" width="226" height="192" loading="lazy" />
-          <img class="ub-logo__light" src="/mark-light.png" alt="" width="228" height="192" loading="lazy" />
+          {/* Decoration (the link has its name): drawn as backgrounds, so only the current theme's file loads, when needed. */}
+          <span class="ub-logo__dark site-footer__mark" style="--mark: url(/mark-dark.png); --mark-ratio: 226 / 192"></span>
+          <span class="ub-logo__light site-footer__mark" style="--mark: url(/mark-light.png); --mark-ratio: 228 / 192"></span>
         </a>
         <p>Tables de billard professionnelles pour les salles de jeux, et aussi pour les hôtels, les cafés et les clubs.</p>
         {PHONE && <p>Par téléphone : <a class="ub-link" href={telHref(PHONE)}>{PHONE}</a></p>}

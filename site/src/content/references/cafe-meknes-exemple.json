@@ -1,0 +1,13 @@
+{
+  "venue": "Café (exemple)",
+  "clientType": "Café",
+  "city": "Meknès",
+  "year": 2023,
+  "order": 9,
+  "installed": "1 table de pool 7FT",
+  "location": {
+    "lat": 33.895,
+    "lng": -5.5547
+  },
+  "sample": true
+}

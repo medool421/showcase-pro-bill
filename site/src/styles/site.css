@@ -174,7 +174,8 @@ img { max-width: 100%; }
 .site-footer__top { display: grid; gap: var(--space-12); }
 .site-footer__brand { display: grid; gap: var(--space-3); max-width: 34ch; color: var(--ink-muted); }
 .site-footer__logo { justify-self: start; margin-block-end: var(--space-2); }
-.site-footer .site-footer__logo img { block-size: 64px; }
+/* Low specificity on purpose: the theme rules in ub.css (.ub-logo .ub-logo__light…) decide which of the two shows. */
+.site-footer__mark { display: block; block-size: 64px; aspect-ratio: var(--mark-ratio); background: var(--mark) center / contain no-repeat; }
 .site-footer__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-8); }
 .site-footer__cols h2 { margin-block-end: var(--space-2); font: italic 500 20px/26px var(--font-serif); color: var(--ink-muted); }
 .site-footer__cols ul { padding: 0; list-style: none; }
