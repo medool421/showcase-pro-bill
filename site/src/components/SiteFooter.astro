@@ -1,5 +1,7 @@
 ---
-import { SITE_NAME, COMPANY, PHONE, QUOTE_HREF, telHref } from '../lib/site';
+import { SITE_NAME, COMPANY, PHONE, QUOTE_HREF, telHref, whatsappHref } from '../lib/site';
+import Icon from './Icon.astro';
+import Button from './Button.astro';
 import { showReferences } from '../lib/catalogue';
 const year = new Date().getFullYear();
 const withRefs = await showReferences();
@@ -15,8 +17,7 @@ const columns = [
     { label: 'À propos', href: '/a-propos' },
     { label: 'Marques', href: '/marques' },
   ] },
-  { title: 'Nous joindre', links: [
-    { label: 'Demander un devis', href: QUOTE_HREF },
+  { title: 'Nous joindre', quote: true, links: [
     { label: 'Contact', href: '/contact' },
     { label: 'Questions fréquentes', href: '/faq' },
   ] },
@@ -32,22 +33,41 @@ const columns = [
           <span class="ub-logo__light site-footer__mark" style="--mark: url(/mark-light.png); --mark-ratio: 228 / 192"></span>
         </a>
         <p>Tables de billard professionnelles pour les salles de jeux, et aussi pour les hôtels, les cafés et les clubs.</p>
-        {PHONE && <p>Par téléphone : <a class="ub-link" href={telHref(PHONE)}>{PHONE}</a></p>}
-        {COMPANY.email && <p>Par e-mail : <a class="ub-link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>}
-        {COMPANY.address.length > 0 ? <p>{COMPANY.address.join(', ')}</p> : COMPANY.city && <p>{COMPANY.city}, Maroc</p>}
+        {/* One line per way to reach us, each behind its icon (the icons are decoration; the hidden words say what each line is). */}
+        <ul class="site-footer__contact">
+          {PHONE && <li><Icon name="phone" /><a href={telHref(PHONE)}><span class="ub-sr">Téléphone : </span>{PHONE}</a></li>}
+          {COMPANY.email && <li><Icon name="mail" /><a href={`mailto:${COMPANY.email}`}><span class="ub-sr">E-mail : </span>{COMPANY.email}</a></li>}
+          {COMPANY.address.length > 0
+            ? <li><Icon name="pin" />{COMPANY.mapUrl
+                ? <a href={COMPANY.mapUrl} rel="noopener"><span class="ub-sr">Adresse, sur la carte : </span>{COMPANY.address.join(', ')}</a>
+                : <span><span class="ub-sr">Adresse : </span>{COMPANY.address.join(', ')}</span>}</li>
+            : COMPANY.city && <li><Icon name="pin" /><span>{COMPANY.city}, Maroc</span></li>}
+        </ul>
       </div>
       <div class="site-footer__cols">
         {columns.map((col) => (
           <nav aria-label={col.title}>
             <h2>{col.title}</h2>
+            {col.quote && <Button class="site-footer__quote" href={QUOTE_HREF} icon="arrow">Demander un devis</Button>}
             <ul>{col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
           </nav>
         ))}
       </div>
     </div>
     <div class="site-footer__bottom">
-      <p>© {year} {SITE_NAME}</p>
-      <p>Prix sur devis, selon le projet.</p>
+      <p>© {year} {SITE_NAME}. Tous droits réservés.</p>
+      <div class="site-footer__end">
+        <p>Prix sur devis, selon le projet.</p>
+        {(COMPANY.instagram || COMPANY.whatsapp) && (
+          <ul class="site-footer__social">
+            {COMPANY.instagram && <li><a href={COMPANY.instagram} rel="noopener" aria-label={`${SITE_NAME} sur Instagram`}><Icon name="instagram" /></a></li>}
+            {COMPANY.whatsapp && <li><a href={whatsappHref(COMPANY.whatsapp)} rel="noopener" aria-label={`Écrire à ${SITE_NAME} sur WhatsApp`}><Icon name="whatsapp" /></a></li>}
+          </ul>
+        )}
+      </div>
     </div>
   </div>
+  {/* Giant wordmark: the name in the display serif across the full width, one shade off the footer, cut by the page's
+      bottom edge. Decoration only (the logo above is the brand mark, and screen readers skip this). */}
+  <p class="site-footer__wordmark" aria-hidden="true">{SITE_NAME}</p>
 </footer>

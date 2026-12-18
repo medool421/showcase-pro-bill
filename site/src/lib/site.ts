@@ -8,7 +8,7 @@ import company from '../data/company.json';
 
 /** Company details from src/data/company.json. Empty fields are not shown: never invent a value. */
 export const COMPANY = company as {
-  city: string; phone: string; whatsapp: string; email: string;
+  city: string; phone: string; whatsapp: string; email: string; instagram?: string;
   address: string[]; hours: { days: string; time: string }[]; mapUrl: string;
   /** The home hero photo. Without it the hero shows the table drawing. */
   heroPhoto?: { src: string; srcPortrait?: string; alt: string; width: number; height: number };
