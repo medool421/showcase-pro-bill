@@ -63,6 +63,10 @@ body { margin: 0; background: var(--surface); color: var(--ink); font-family: va
 
 /* SiteHeader */
 .ub-header { position: sticky; top: 0; z-index: 10; background: var(--surface); border-block-end: 1px solid var(--line); container-type: inline-size; }
+/* Hidden while scrolling down and over the footer (script in SiteHeader): slides up by its own height. */
+.ub-header { transition: transform 200ms ease; }
+.ub-header.is-hidden { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) { .ub-header { transition: none; } }
 .ub-header__inner { display: flex; align-items: center; gap: var(--space-8); max-width: var(--container); min-height: var(--header-height); margin-inline: auto; padding-inline: var(--space-8); box-sizing: border-box; }
 /* The logo is artwork, not type, in two versions: white lettering for Salle, black for Jour. Only the one for the current theme shows. */
 .ub-logo { display: block; flex: none; line-height: 0; border-radius: var(--radius-sm); }

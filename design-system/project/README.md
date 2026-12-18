@@ -69,7 +69,7 @@ Real photography is the main proof of quality, and stock images are banned. The 
 - The current section carries a diamond sight in `brass-text`, the table's own position marker: under the label in the header, at the end of the row in the mobile menu. Use the sight only to mean “you are here” (and, three at a time, “in progress”).
 - Focus is always visible: a 2px gap in `surface`, then a solid 2px `focus` ring, the colour of `ink` (ivory in Salle, ink in Jour), so it stands clear of the brass button; form fields thicken their underline to 2px in `focus`. Never remove it.
 - While a request runs, the button stays at full colour and three diamond sights light in turn (`busy`); its label says what is happening, “Envoi en cours”. Disabled is 50% opacity with the cursor `not-allowed`, for an action that cannot be taken at all.
-- Motion stays slow and small: 200ms colour changes, the 600ms photo scale, the menu opening, the busy sights. All of it turns off under `prefers-reduced-motion`. No autoplay carousels.
+- Motion stays slow and small: 200ms colour changes, the 600ms photo scale, the menu opening, the header sliding out of view and back (200ms), the busy sights. All of it turns off under `prefers-reduced-motion`. No autoplay carousels.
 
 ## Logo and iconography
 
@@ -81,7 +81,7 @@ Real photography is the main proof of quality, and stock images are banned. The 
 
 ## Page patterns
 
-- **Header** (`SiteHeader`): the logo, the six main sections in Jost, the brass Demander un devis button, a hairline underneath. It stays sticky and the button stays visible at every width; under 1040px the sections move into a full-screen menu set in large serif, with Marques, FAQ, Contact and the phone number at its foot.
+- **Header** (`SiteHeader`): the logo, the six main sections in Jost, the brass Demander un devis button, a hairline underneath. It is sticky, and it steps aside while reading: past the first 240px, scrolling down slides it up out of view and any scroll up brings it back, so Demander un devis is always one scroll up away. Over the footer it stays hidden, since the footer repeats every link and the quote button. It always shows at the top of the page, while its menu or a brand list is open, and when keyboard focus is inside it. The button stays visible at every width whenever the header shows; under 1040px the sections move into a full-screen menu set in large serif, with Marques, FAQ, Contact and the phone number at its foot.
 - **Home**: a full-bleed hero photograph with the `display` title in its quiet corner, then the three billiard ranges, then Réalisations, then equipment, then the quote form.
 - **Product page**: `display` title, a 4:3 `PhotoFrame`, the key `figure`, a `SpecTable` in a Jour section with the datasheet download, and a closing section with the quote button.
 - **Range page** (Tables, Équipements): a grid of `ProductCard`, three columns on laptops, two at 720px, one on phones. Billiards first; equipment is a separate, quieter section below.
