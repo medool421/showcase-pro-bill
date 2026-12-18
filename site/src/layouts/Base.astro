@@ -5,6 +5,7 @@ import '../styles/site.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SampleNotice from '../components/SampleNotice.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { SITE_NAME } from '../lib/site';
 import { THEME_COLORS, THEME_KEY } from '../lib/theme';
 
@@ -57,5 +58,6 @@ const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} : tables de 
       <slot />
     </main>
     <SiteFooter />
+    <WhatsAppButton />
   </body>
 </html>

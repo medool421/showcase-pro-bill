@@ -763,3 +763,12 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .bs-show__logo { display: block; block-size: 48px; inline-size: calc(48px * var(--logo-ratio, 2)); background: var(--ink); -webkit-mask: var(--logo-src) center / contain no-repeat; mask: var(--logo-src) center / contain no-repeat; }
 .bs-show__logo-img { display: block; block-size: 48px; inline-size: auto; }
 @media (max-width: 719px) { .bs-show__logo, .bs-show__logo-img { block-size: 40px; } .bs-show__logo { inline-size: calc(40px * var(--logo-ratio, 2)); } }
+
+/* WhatsApp: a round button in WhatsApp green, fixed bottom-right on every page (WhatsAppButton) */
+.wa-float { position: fixed; z-index: 50; inset-inline-end: max(16px, env(safe-area-inset-right)); inset-block-end: max(16px, env(safe-area-inset-bottom));
+  display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: #25d366; color: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .35); transition: transform .2s ease, box-shadow .2s ease; }
+.wa-float:hover { transform: scale(1.06); box-shadow: 0 10px 28px rgb(0 0 0 / .4); }
+.wa-float:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (min-width: 720px) { .wa-float { inset-inline-end: 28px; inset-block-end: 28px; } }
+@media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } .wa-float:hover { transform: none; } }
