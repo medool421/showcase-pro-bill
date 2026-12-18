@@ -367,7 +367,7 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .planner-link { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
 
 /* Home "Marques": right under the hero, on the same dark ground, set apart by a hairline */
-.section.brands-strip { padding-block: var(--space-12) var(--space-16); border-block-start: 1px solid var(--line); }
+.section.brands-strip { padding-block: var(--space-12) var(--space-16); border-block-start: 1px solid var(--line); background: #0c0a07; }
 .brands-strip__title { margin-block-end: var(--space-8); text-align: center; }
 
 /* LogoCarousel. Every logo is drawn at the same height in the ink colour, dimmed until hover or keyboard focus.
@@ -766,7 +766,7 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 
 /* WhatsApp: a round button in WhatsApp green, fixed bottom-right on every page (WhatsAppButton) */
 .wa-float { position: fixed; z-index: 50; inset-inline-end: max(16px, env(safe-area-inset-right)); inset-block-end: max(16px, env(safe-area-inset-bottom));
-  display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: #25d366; color: #fff;
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #25d366; color: #fff;
   box-shadow: 0 8px 24px rgb(0 0 0 / .35); transition: transform .2s ease, box-shadow .2s ease; }
 .wa-float:hover { transform: scale(1.06); box-shadow: 0 10px 28px rgb(0 0 0 / .4); }
 .wa-float:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
