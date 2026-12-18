@@ -1,9 +1,21 @@
 {
   "venue": "Café (exemple)",
   "clientType": "Café",
-  "city": "Casablanca",
+  "city": "Tanger",
   "year": 2025,
   "order": 3,
   "installed": "1 table de pool 7FT",
+  "location": {
+    "lat": 35.7673,
+    "lng": -5.7998
+  },
+  "images": [
+    {
+      "src": "photos/solutions/cafes.jpg",
+      "alt": "Café chaleureux, deux amis jouent au pool près du comptoir, Tanger",
+      "width": 2496,
+      "height": 1664
+    }
+  ],
   "sample": true
 }

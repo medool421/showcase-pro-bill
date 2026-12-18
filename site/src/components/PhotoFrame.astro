@@ -5,12 +5,13 @@ import { Image } from 'astro:assets';
 import TableDrawing from './TableDrawing.astro';
 import { localImage, widthsFor, type Photo } from '../lib/photos';
 export type { Photo };
-/** tint: a cloth layer (grey shading, transparent elsewhere) recoloured with tintColour over the photo. */
-interface Props { image?: Photo; alt?: string; ratio?: string; hint?: string; caption?: string; priority?: boolean; sizes?: string; class?: string; tint?: string; tintColour?: string }
-const { image, alt, ratio = '4/3', hint, caption, priority = false, sizes = '100vw', class: cls, tint, tintColour } = Astro.props;
+/** priority: the page's main photo (eager, high fetch priority). eager: a photo in the first screen (eager only).
+    tint: a cloth layer (grey shading, transparent elsewhere) recoloured with tintColour over the photo. */
+interface Props { image?: Photo; alt?: string; ratio?: string; hint?: string; caption?: string; priority?: boolean; eager?: boolean; sizes?: string; class?: string; tint?: string; tintColour?: string }
+const { image, alt, ratio = '4/3', hint, caption, priority = false, eager = false, sizes = '100vw', class: cls, tint, tintColour } = Astro.props;
 const meta = localImage(image?.src);
 const label = image?.alt ?? alt;
-const loading = priority ? 'eager' : 'lazy';
+const loading = priority || eager ? 'eager' : 'lazy';
 const fetchpriority = priority ? 'high' : undefined;
 ---
 <figure class:list={['ub-photo', image?.cutout && 'ub-photo--cutout', cls]}>

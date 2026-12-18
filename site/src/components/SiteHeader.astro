@@ -163,4 +163,35 @@ const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href, it.links) }));
     // Coming back through the history cache must not restore an open menu.
     addEventListener('pageshow', () => setOpen(false));
   }
+
+  // Out of the way while reading: the header slides up once the page has scrolled past the first screen's top and
+  // the visitor keeps going down; any scroll up brings it back. Over the footer it stays away (the footer has every
+  // link and the quote button). It always shows at the top of the page, while its menu or a brand list is open, and
+  // when focus is inside it, so keyboard users never tab into a hidden header.
+  if (header) {
+    const footer = document.querySelector('.site-footer');
+    const HIDE_AFTER = 240; // px from the top before it may hide
+    const STEP = 6; // px of scroll in one direction before it reacts (ignores trackpad jitter)
+    let lastY = scrollY;
+    let ticking = false;
+    // Keyboard focus only: a mouse click on the theme switch also leaves focus in the header, and must not pin it.
+    const busy = () => header.querySelector(':focus-visible, [aria-expanded="true"]') !== null;
+    const update = () => {
+      ticking = false;
+      const y = Math.max(0, scrollY);
+      const delta = y - lastY;
+      // "On the footer": once it fills the bottom fifth of the screen or more. Read here, in the same frame as the scroll.
+      const onFooter = footer !== null && footer.getBoundingClientRect().top < innerHeight * 0.8;
+      let hide = header.classList.contains('is-hidden');
+      if (y < HIDE_AFTER || busy()) hide = false;
+      else if (onFooter) hide = true;
+      else if (delta > STEP) hide = true;
+      else if (delta < -STEP) hide = false;
+      else return; // too small a move to decide: keep lastY so slow scrolls still add up
+      header.classList.toggle('is-hidden', hide);
+      lastY = y;
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    header.addEventListener('focusin', (e) => { if ((e.target as Element).matches(':focus-visible')) header.classList.remove('is-hidden'); });
+  }
 </script>

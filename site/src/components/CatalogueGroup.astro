@@ -4,8 +4,9 @@
 import ProductCard from './ProductCard.astro';
 import RangePlan from './RangePlan.astro';
 import { BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, productHref, type Group } from '../lib/catalogue';
-interface Props { group: Group }
-const { group } = Astro.props;
+/** first: the first group on the page, whose first row of photos is in the first screen. */
+interface Props { group: Group; first?: boolean }
+const { group, first = false } = Astro.props;
 
 const count = group.products.length;
 ---
@@ -15,11 +16,11 @@ const count = group.products.length;
     <p class="cat-group__count">{count} {count > 1 ? 'modèles' : 'modèle'}</p>
   </div>
   <div class="grid grid--3">
-    {group.products.map((p) => (
+    {group.products.map((p, i) => (
       p.data.images.length > 0 ? (
         <ProductCard name={p.data.name} href={productHref(p)} summary={p.data.summary} specs={p.data.keySpecs}
           tone="neutral"
-          image={p.data.images[0]} headingLevel={3} badge={p.data.bestSeller ? BEST_SELLER_LABEL : undefined}
+          image={p.data.images[0]} headingLevel={3} eager={first && i < 3} badge={p.data.bestSeller ? BEST_SELLER_LABEL : undefined}
           stock={p.data.outOfStock ? OUT_OF_STOCK_LABEL : undefined} />
       ) : (
         <ProductCard name={p.data.name} href={productHref(p)} summary={p.data.summary} specs={p.data.keySpecs}

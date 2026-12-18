@@ -27,8 +27,11 @@ const copies = Array.from({ length: count }, (_, i) => i > 0);
                 <img class="logos__img" src={b.logo.src} alt={b.logo.alt} width={Math.round(80 * b.logo.ratio)} height="80"
                   loading="lazy" decoding="async" />
               ) : b.logo ? (
-                <span class:list={['logos__mark', { 'logos__mark--stacked': b.logo.ratio < 2.5 }]} role="img" aria-label={b.logo.alt}
-                  style={`--logo-src: url(${JSON.stringify(b.logo.src)}); --logo-ratio: ${b.logo.ratio.toFixed(3)}`}></span>
+                <>
+                  <span class:list={['logos__mark', { 'logos__mark--stacked': b.logo.ratio < 2.5 }]} aria-hidden="true"
+                    style={`--logo-src: url(${JSON.stringify(b.logo.src)}); --logo-ratio: ${b.logo.ratio.toFixed(3)}`}></span>
+                  <span class="ub-sr">{b.logo.alt}</span>
+                </>
               ) : (
                 <span class="logos__word">{b.name}</span>
               )}

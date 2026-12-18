@@ -15,14 +15,16 @@ interface Props {
   badge?: string;
   /** A stock badge over the photo's top-right corner, e.g. "Rupture de stock". */
   stock?: string;
+  /** In the first screen (the first row of a grid): its photo loads at once instead of lazily. */
+  eager?: boolean;
 }
-const { name, href, range, tone = 'baize', summary, specs = [], image, priceNote = 'Sur devis', moreLabel = 'Voir la fiche', headingLevel = 3, hint, id, ratio = '4/3', badge, stock } = Astro.props;
+const { name, href, range, tone = 'baize', summary, specs = [], image, priceNote = 'Sur devis', moreLabel = 'Voir la fiche', headingLevel = 3, hint, id, ratio = '4/3', badge, stock, eager = false } = Astro.props;
 const H = `h${headingLevel}` as 'h2' | 'h3';
 ---
 <article class="ub-card ub-product" id={id}>
   {badge && <span class="best-badge best-badge--card">{badge}</span>}
   {stock && <span class="stock-badge stock-badge--card">{stock}</span>}
-  {Astro.slots.has('media') ? <slot name="media" /> : <PhotoFrame image={image} alt={name} ratio={ratio} hint={hint} sizes="(min-width: 1040px) 33vw, (min-width: 640px) 50vw, 100vw" />}
+  {Astro.slots.has('media') ? <slot name="media" /> : <PhotoFrame image={image} alt={name} ratio={ratio} hint={hint} eager={eager} sizes="(min-width: 1040px) 33vw, (min-width: 640px) 50vw, 100vw" />}
   <div class="ub-card__body">
     {range && <Tag tone={tone}>{range}</Tag>}
     <H class="ub-card__title"><a href={href} class="ub-card__link">{name}</a></H>

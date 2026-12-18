@@ -5,5 +5,17 @@
   "year": 2024,
   "order": 2,
   "installed": "2 tables de pool 7FT",
+  "location": {
+    "lat": 31.6295,
+    "lng": -7.9811
+  },
+  "images": [
+    {
+      "src": "photos/solutions/hotels.jpg",
+      "alt": "Salon d’hôtel lambrissé, une table de billard sous trois lampes, Marrakech",
+      "width": 1800,
+      "height": 1200
+    }
+  ],
   "sample": true
 }

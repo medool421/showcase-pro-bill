@@ -1,0 +1,21 @@
+{
+  "venue": "Hôtel-club (exemple)",
+  "clientType": "Hôtel",
+  "city": "Agadir",
+  "year": 2025,
+  "order": 6,
+  "installed": "3 tables de pool 8FT",
+  "location": {
+    "lat": 30.4202,
+    "lng": -9.5982
+  },
+  "images": [
+    {
+      "src": "photos/accueil/hero.jpg",
+      "alt": "Salon avec bar, une partie de pool en cours, Agadir",
+      "width": 2675,
+      "height": 1504
+    }
+  ],
+  "sample": true
+}

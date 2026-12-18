@@ -40,10 +40,10 @@ const types = solutions
           )}
           <p class="ub-sr" aria-live="polite" data-ref-count></p>
           <div class="grid grid--2">
-            {references.map((r) => (
+            {references.map((r, i) => (
               <div data-ref-type={r.data.clientType}>
                 <ReferenceCard venue={r.data.venue} clientType={r.data.clientType} city={r.data.city} year={r.data.year}
-                  installed={r.data.installed} image={r.data.images[0]} />
+                  installed={r.data.installed} image={r.data.images[0]} eager={i < 2} />
               </div>
             ))}
           </div>

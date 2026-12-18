@@ -38,10 +38,10 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
     <div class="container">
       {sets.length > 0 ? (
         <ul class="grid grid--3 balls-grid">
-          {sets.map((s) => (
+          {sets.map((s, i) => (
             <li id={s.id}>
               <ProductCard name={s.data.name} href={ballSetHref(s)} range={s.data.game} tone="neutral" summary={s.data.summary}
-                specs={s.data.specs} image={s.data.image} priceNote={false} headingLevel={2} />
+                specs={s.data.specs} image={s.data.image} priceNote={false} headingLevel={2} eager={i < 3} />
             </li>
           ))}
         </ul>

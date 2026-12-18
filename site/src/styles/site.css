@@ -170,17 +170,42 @@ img { max-width: 100%; }
 @media (min-width: 1024px) { .quote-layout { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: var(--space-16); } .quote-aside { padding-block-start: var(--space-24); } }
 
 /* Footer */
-.site-footer { background: var(--surface-alt); border-block-start: 1px solid var(--line); padding-block: var(--space-16) var(--space-8); font-size: 15px; line-height: 24px; }
+.site-footer { background: var(--surface-alt); border-block-start: 1px solid var(--line); padding-block: var(--space-16) 0; font-size: 15px; line-height: 24px;
+  overflow: hidden; container-type: inline-size; }
+/* The wordmark spans the footer's width (font size in container units, so it fits at every width) and only its upper
+   part shows: the negative bottom margin lets the page edge cut through the letters. Colour: the hairline token,
+   one quiet step off the footer in both themes. */
+.site-footer__wordmark { margin: var(--space-12) 0 -0.3em; font: 500 24.2cqi/0.8 var(--font-serif); letter-spacing: -0.02em;
+  color: var(--line); text-align: center; white-space: nowrap; user-select: none; pointer-events: none; }
 .site-footer__top { display: grid; gap: var(--space-12); }
-.site-footer__brand { display: grid; gap: var(--space-3); max-width: 34ch; color: var(--ink-muted); }
-.site-footer__logo { justify-self: start; margin-block-end: var(--space-2); }
-.site-footer .site-footer__logo img { block-size: 64px; }
-.site-footer__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-8); }
-.site-footer__cols h2 { margin-block-end: var(--space-2); font: italic 500 20px/26px var(--font-serif); color: var(--ink-muted); }
+.site-footer__brand { display: grid; align-content: start; gap: var(--space-4); max-width: 36ch; color: var(--ink-muted); }
+.site-footer__logo { justify-self: start; }
+/* Low specificity on purpose: the theme rules in ub.css (.ub-logo .ub-logo__light…) decide which of the two shows. */
+.site-footer__mark { display: block; block-size: 80px; aspect-ratio: var(--mark-ratio); background: var(--mark) center / contain no-repeat; }
+/* Contact lines: the icon in a fixed 20px column, the text wrapping beside it, never under it. */
+.site-footer__contact { display: grid; padding: 0; list-style: none; }
+.site-footer__contact li { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
+.site-footer__contact .ub-icon { margin-block-start: 12px; color: var(--ink-muted); }
+.site-footer__contact a, .site-footer__contact li > span { display: block; padding-block: 10px; color: var(--ink); text-decoration: none; }
+.site-footer__contact a:hover { color: var(--brass-text); }
+/* Phones: Catalogue and L'entreprise side by side, Nous joindre (with its button) on its own row. From 600px: three
+   columns, the last as wide as its button so the button never overflows it. */
+.site-footer__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); align-items: start; }
+.site-footer__cols > :nth-child(3) { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  .site-footer__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content; }
+  .site-footer__cols > :nth-child(3) { grid-column: auto; }
+}
+.site-footer__cols h2 { margin-block-end: var(--space-3); font: italic 500 20px/26px var(--font-serif); color: var(--ink-muted); }
 .site-footer__cols ul { padding: 0; list-style: none; }
-.site-footer__cols a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink); text-decoration: none; }
-.site-footer__cols a:hover { color: var(--brass-text); }
-.site-footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); margin-block-start: var(--space-16); padding-block-start: var(--space-6); border-block-start: 1px solid var(--line); color: var(--ink-muted); }
+.site-footer__cols a:not(.ub-btn) { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink); text-decoration: none; }
+.site-footer__cols a:not(.ub-btn):hover { color: var(--brass-text); }
+.site-footer__quote { margin-block-end: var(--space-2); }
+.site-footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-8); margin-block-start: var(--space-16); padding-block-start: var(--space-6); border-block-start: 1px solid var(--line); color: var(--ink-muted); }
+.site-footer__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
+.site-footer__social { display: flex; padding: 0; list-style: none; }
+.site-footer__social a { display: grid; place-items: center; inline-size: var(--tap); block-size: var(--tap); border-radius: var(--radius-sm); color: var(--ink-muted); }
+.site-footer__social a:hover { color: var(--ink); }
 @media (min-width: 900px) { .site-footer__top { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-16); } }
 
 /* Pages still to build */
