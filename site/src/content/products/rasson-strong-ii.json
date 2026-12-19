@@ -106,6 +106,7 @@
     }
   ],
   "order": 11,
+  "bestSeller": true,
   "images": [
     {
       "src": "photos/tables/rasson-strong-ii-detouree.webp",
