@@ -1,15 +1,14 @@
 ---
 // An installation. Only published once the client has agreed to be named.
 import PhotoFrame, { type Photo } from './PhotoFrame.astro';
-import Tag from './Tag.astro';
 interface Props { venue: string; clientType?: string; city?: string; year?: number; installed?: string; image?: Photo; href?: string; eager?: boolean }
-const { venue, clientType, city, year, installed, image, href, eager = false } = Astro.props;
-const where = [city, year ? `installé en ${year}` : null].filter(Boolean).join(', ');
+const { venue, city, installed, image, href, eager = false } = Astro.props;
+const where = city ?? '';
 ---
 <article class="ub-ref">
   <PhotoFrame image={image} alt={venue} ratio="3/2" eager={eager} hint="La salle équipée, vue d’ensemble. Avec l’accord du client." />
   <div class="ub-ref__body">
-    <p class="ub-ref__meta">{clientType && <Tag tone="baize">{clientType}</Tag>}{where && <span>{where}</span>}</p>
+    {where && <p class="ub-ref__meta"><span>{where}</span></p>}
     <h3 class="ub-ref__venue">{href ? <a href={href} class="ub-card__link">{venue}</a> : venue}</h3>
     {installed && <p class="ub-ref__installed">{installed}</p>}
   </div>

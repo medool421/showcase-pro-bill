@@ -95,6 +95,11 @@ const references = defineCollection({
     year: z.number().int(),
     installed: z.string(),
     images: z.array(image).default([]),
+    /** The venue's own logo and Instagram page, shown with it under the Réalisations map. */
+    logo: image.optional(),
+    instagram: z.string().url().optional(),
+    /** Its page on Google Maps, for directions. */
+    maps: z.string().url().optional(),
     /** Where the venue is, for its pin on the Réalisations map (decimal degrees). Without it, no pin. */
     location: z.object({ lat: z.number().min(20).max(36.5), lng: z.number().min(-17.5).max(-0.5) }).optional(),
     order: z.number().int().default(0),

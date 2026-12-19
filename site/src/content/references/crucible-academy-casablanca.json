@@ -1,0 +1,41 @@
+{
+  "venue": "Crucible Academy",
+  "clientType": "Club",
+  "city": "Casablanca",
+  "year": 2026,
+  "order": 0,
+  "installed": "",
+  "location": {
+    "lat": 33.5846075,
+    "lng": -7.6319937
+  },
+  "instagram": "https://www.instagram.com/crucibleacademy/",
+  "maps": "https://share.google/BP3412BwdQZzHyBFc",
+  "logo": {
+    "src": "photos/realisations/crucible-logo.jpg",
+    "alt": "Logo Crucible Academy",
+    "width": 150,
+    "height": 150
+  },
+  "images": [
+    {
+      "src": "photos/realisations/crucible-pool.jpg",
+      "alt": "Salle de pool de Crucible Academy, Casablanca",
+      "width": 360,
+      "height": 450
+    },
+    {
+      "src": "photos/realisations/crucible-snooker.jpg",
+      "alt": "Partie de snooker à Crucible Academy, Casablanca",
+      "width": 336,
+      "height": 420
+    },
+    {
+      "src": "photos/realisations/crucible-salle.jpg",
+      "alt": "Salle de snooker de Crucible Academy pendant un tournoi",
+      "width": 280,
+      "height": 350
+    }
+  ],
+  "sample": false
+}

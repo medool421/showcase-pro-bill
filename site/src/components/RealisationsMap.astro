@@ -1,97 +1,83 @@
 ---
-// Réalisations on the home page: a mosaic of installation photos on one side, a map of Morocco with a pin per
-// installation on the other. Pointing at a photo lights its pin; choosing a photo or a pin shows that installation
-// on the map and names it under the mosaic. Always in Salle (dark).
+// Réalisations (home page and /realisations): a map of Morocco with one pin per city. A city with two or three
+// installations gets one pin with their number. Choosing a city zooms in on it and lists its installations under the
+// map; "Toutes les villes" goes back to the whole country. Always in Salle (dark).
 //
 // The map is MapLibre GL drawing our own map file (public/maps/maroc.pmtiles, from OpenStreetMap via Protomaps), so
 // there is no account, key or outside map service. Borders and labels are ours to set: the whole of Morocco, no
 // disputed lines, no country names. The map's code and file load only when the section comes near the screen.
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
 import Button from './Button.astro';
-import { localImage, widthsFor } from '../lib/photos';
+import { localImage } from '../lib/photos';
 
-// allHref: the page of every installation, linked under the map. On phones the mosaic shows its first five photos.
-interface Props { references: CollectionEntry<'references'>[]; max?: number; allHref?: string }
-const { references, max = 6, allHref } = Astro.props;
+// allHref: the page of every installation, linked under the map. headingLevel: the level of the chosen city's title.
+interface Props { references: CollectionEntry<'references'>[]; allHref?: string; headingLevel?: 2 | 3 }
+const { references, allHref, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
 
-// The mosaic: the first installations that have a photo. The map: every installation that has a location.
-const withPhoto = references.filter((r) => r.data.images[0] && localImage(r.data.images[0].src)).slice(0, max);
-const tiles = withPhoto.map((r) => ({ id: r.id, alt: r.data.images[0].alt, meta: localImage(r.data.images[0].src)! }));
-const places = references.filter((r) => r.data.location).map((r) => ({
+// A venue's logo and photos, made small here: the list only shows them as thumbnails.
+async function shrink(img: { src: string; alt: string } | undefined, width: number) {
+  const meta = localImage(img?.src);
+  if (!img || !meta) return undefined;
+  const out = await getImage({ src: meta, width: Math.min(width, meta.width), format: 'webp', quality: 80 });
+  return { src: out.src, alt: img.alt };
+}
+const places = await Promise.all(references.filter((r) => r.data.location).map(async (r) => ({
   id: r.id, lat: r.data.location!.lat, lng: r.data.location!.lng,
-  venue: r.data.venue, type: r.data.clientType, city: r.data.city, year: r.data.year, installed: r.data.installed,
-}));
-const all = references.map((r) => ({ id: r.id, venue: r.data.venue, type: r.data.clientType, city: r.data.city, year: r.data.year, installed: r.data.installed }));
-const first = withPhoto[0]?.data ?? references[0]?.data;
+  venue: r.data.venue, type: r.data.clientType, city: r.data.city, installed: r.data.installed,
+  instagram: r.data.instagram, maps: r.data.maps,
+  logo: await shrink(r.data.logo, 128),
+  // Only real venues show photos: the sample ones borrow photos from elsewhere on the site.
+  photos: r.data.sample ? [] : (await Promise.all(r.data.images.map((i) => shrink(i, 480)))).filter(Boolean),
+})));
+// The cities, in the order of their first installation; each with its installations.
+const cities = [...new Set(places.map((p) => p.city))].map((city) => ({ city, items: places.filter((p) => p.city === city) }));
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 ---
-<div class="realisations" data-realisations data-places={JSON.stringify(places)} data-all={JSON.stringify(all)}>
-  <ul class="realisations__mosaic" role="list">
-      {tiles.map((t, i) => (
-        <li class="realisations__cell">
-          <button type="button" class="realisations__tile" data-ref={t.id} aria-pressed={i === 0 ? 'true' : 'false'}
-            aria-label={`${t.alt}. Voir sur la carte`}>
-            <Image src={t.meta} alt="" widths={widthsFor(t.meta)} sizes="(min-width: 900px) 40vw, (min-width: 600px) 60vw, 100vw"
-              format="webp" quality={76} loading="lazy" decoding="async" />
-          </button>
-        </li>
-      ))}
-  </ul>
-
-  <div class="realisations__map" role="region" aria-label={`Carte du Maroc : ${places.length} installations`}>
+<div class="realisations" data-realisations data-places={JSON.stringify(places)}>
+  <div class="realisations__map" role="region" aria-label={`Carte du Maroc : ${plural(places.length, 'installation', 'installations')} dans ${plural(cities.length, 'ville', 'villes')}`}>
     <div class="realisations__canvas" data-map></div>
     {/* While the map loads: the design system's busy sign, three diamond sights lighting in turn, on the land's colour. */}
     <div class="realisations__loading" aria-hidden="true">
       <span class="ub-btn__busy"><i></i><i></i><i></i></span>
       <span class="realisations__loading-text">Chargement de la carte</span>
     </div>
+    {/* Without JavaScript (or if the map fails): every installation, city by city. */}
     <ul class="realisations__list" data-list>
-      {places.map((p) => <li>{p.venue}, {p.city}</li>)}
+      {cities.map((c) => <li><strong>{c.city}</strong> : {c.items.map((p) => p.venue).join(', ')}</li>)}
     </ul>
   </div>
 
-  {first && (
-    <p class="realisations__caption" aria-live="polite" data-caption>
-      <span class="range" data-caption-type>{first.clientType}</span>
-      <span class="realisations__caption-text"><strong data-caption-venue>{first.venue}</strong>
-        <span data-caption-where>{first.city}, installé en {first.year} · {first.installed}</span></span>
-    </p>
-  )}
+  <div class="realisations__panel" data-panel>
+    <p class="realisations__hint" data-hint>Choisissez une ville sur la carte pour voir ses réalisations.</p>
+    <div class="realisations__city" data-city hidden>
+      <div class="realisations__city-head">
+        <H class="heading" data-city-name tabindex="-1"></H>
+        <button type="button" class="realisations__reset" data-reset>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"></path></svg>
+          Toutes les villes
+        </button>
+      </div>
+      <ul class="realisations__clubs" data-clubs></ul>
+    </div>
+    <p class="ub-sr" aria-live="polite" data-live></p>
+  </div>
+
   {allHref && <div class="realisations__all"><Button variant="secondary" href={allHref}>Voir toutes les réalisations</Button></div>}
 </div>
 
 <style is:global>
-  /* Phones: photos, map, then the installation's name and the link to all of them. From 900px: photos and map side by
-     side, the map exactly as tall as the photos, then the name under the photos and the link under the map. */
-  .realisations { display: grid; grid-template-areas: "mosaic" "map" "caption" "all"; gap: var(--space-6); }
-  .realisations__mosaic { grid-area: mosaic; }
-  .realisations__map { grid-area: map; }
-  .realisations__caption { grid-area: caption; }
-  .realisations__all { grid-area: all; display: grid; }
-  .realisations__all > * { justify-content: center; }
-  .realisations__mosaic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 132px; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-  .realisations__cell { min-width: 0; }
-  .realisations__cell:first-child { grid-column: 1 / -1; grid-row: span 2; }
-  /* Phones: five photos (one wide, then two by two), so none is left alone on its row. */
-  .realisations__cell:nth-child(n + 6) { display: none; }
-  .realisations__tile { display: block; inline-size: 100%; block-size: 100%; padding: 0; border: 0; border-radius: var(--radius-md); overflow: hidden;
-    background: var(--surface-raised); cursor: pointer; outline-offset: 3px; }
-  .realisations__tile img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 600ms; }
-  .realisations__tile:hover img { transform: scale(1.03); }
-  /* The installation shown on the map: a 1px ink line around its photo (focus is thicker: 2px after a surface gap). */
-  .realisations__tile[aria-pressed="true"] { outline: 1px solid var(--ink); }
-  .realisations__tile:focus-visible { outline: 2px solid var(--focus); box-shadow: 0 0 0 2px var(--surface); }
+  .realisations { display: grid; gap: var(--space-6); }
+  .realisations__all { display: grid; justify-items: center; }
 
-  .realisations__caption { display: grid; gap: var(--space-1); min-block-size: 3lh; }
-  .realisations__caption-text { display: grid; color: var(--ink-muted); }
-  .realisations__caption-text strong { color: var(--ink); font-weight: 500; }
-
-  .realisations__map { position: relative; block-size: 420px; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
+  .realisations__map { position: relative; block-size: 440px; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
   /* MapLibre's own CSS makes its container position: relative; this keeps it filling the box. */
   .realisations__map .realisations__canvas { position: absolute; inset: 0; }
   /* Without JavaScript (or if the map fails): the installations as a plain list. With it, the list stays for screen
      readers only, and the busy sign covers the box until the map is drawn, then fades out. */
-  .realisations__list { position: absolute; inset: auto var(--space-4) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--ink-muted); font-size: 14px; line-height: 22px; }
+  .realisations__list { position: absolute; inset: var(--space-4); display: grid; align-content: end; gap: var(--space-1); margin: 0; padding: 0; list-style: none; color: var(--ink-muted); font-size: 14px; line-height: 22px; }
+  .realisations__list strong { color: var(--ink); font-weight: 500; }
   .realisations.has-js .realisations__list { inset: auto; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
   .realisations__loading { display: none; }
   .realisations.has-js .realisations__loading { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center;
@@ -100,23 +86,63 @@ const first = withPhoto[0]?.data ?? references[0]?.data;
   .realisations__loading-text { color: var(--ink-muted); font-size: 14px; line-height: 20px; }
   .realisations__map.is-live .realisations__loading { opacity: 0; visibility: hidden; }
 
-  /* Pins: an ivory ball in a dark ring (brass is kept for the quote button). Pointing grows it; the installation
-     shown is the largest, with a second, ivory ring. */
-  .realisations-pin { inline-size: 44px; block-size: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  /* Under the map: a hint until a city is chosen, then the city's name and its installations as small cards. */
+  .realisations__panel { display: none; }
+  .realisations.has-js .realisations__panel { display: block; }
+  .realisations__hint { margin: 0; color: var(--ink-muted); text-align: center; }
+  .realisations__city { display: grid; gap: var(--space-4); scroll-margin-block-start: var(--space-6); }
+  .realisations__city[hidden] { display: none; }
+  .realisations__city-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .realisations__city-head .heading { margin: 0; }
+  .realisations__city-head .heading:focus { outline: none; }
+  .realisations__reset { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--tap); padding: 0 var(--space-4); border: 1px solid var(--line-strong);
+    border-radius: 999px; background: none; color: var(--ink); font: 500 14px/20px var(--font-sans); cursor: pointer; }
+  .realisations__reset:hover { border-color: var(--ink); }
+  .realisations__reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .realisations__clubs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .realisations__club { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
+  .realisations__club-photos { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 2px; background: var(--line); }
+  .realisations__club-photo { display: block; inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .realisations__club-body { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-6); }
+  .realisations__club-logo { inline-size: 64px; block-size: 64px; border-radius: 50%; object-fit: cover; background: #000; border: 2px solid var(--brass); box-shadow: 0 0 0 4px var(--surface-raised); }
+  .realisations__club.has-photos .realisations__club-logo { margin-block-start: calc(-32px - var(--space-6)); }
+  .realisations__club-name { font-family: var(--font-serif); font-size: 26px; line-height: 30px; font-weight: 600; color: var(--ink); letter-spacing: 0.01em; }
+  .realisations__club-tables { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .realisations__club-tables li { padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-full); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+  .realisations__club-insta { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--tap); padding: 0 var(--space-4); margin-block-start: var(--space-1); border: 1px solid var(--brass); border-radius: var(--radius-full); color: var(--brass-text); font-size: 15px; text-decoration: none; transition: background-color .2s, color .2s; }
+  .realisations__club-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .realisations__club-insta:hover { background: var(--brass); color: var(--surface); }
+  /* Phone and tablet (list under the map): everything centred. */
+  @media (max-width: 1023px) {
+    .realisations__city-head { flex-direction: column; justify-content: center; text-align: center; }
+    .realisations__club-body { justify-items: center; text-align: center; }
+    .realisations__club-tables, .realisations__club-links { justify-content: center; }
+  }
+  @media (min-width: 640px) { .realisations__clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* PC: Morocco is about as tall as it is wide, so the map gets that shape (the whole country fits, from Tanger to
+     Lagouira) and the chosen city's list sits beside it. */
+  @media (min-width: 1024px) {
+    .realisations { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "map panel" "map all"; grid-template-rows: auto 1fr; align-items: start; gap: var(--space-6) var(--space-16); }
+    .realisations__map { grid-area: map; block-size: min(680px, 82vh); }
+    .realisations__panel { grid-area: panel; }
+    .realisations__all { grid-area: all; justify-items: start; align-self: end; }
+    .realisations__hint { text-align: start; }
+    .realisations__clubs { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Pins: an ivory ball in a dark ring (brass is kept for the quote button). Pointing grows it; the city shown is the
+     largest, with a second, ivory ring. A city with several installations: a bigger ball with their number. */
+  .realisations-pin { position: relative; inline-size: 44px; block-size: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
   .realisations-pin::before { content: ""; box-sizing: content-box; inline-size: 10px; block-size: 10px; border: 3px solid var(--surface);
     border-radius: var(--radius-full); background: var(--ink); transition: transform 200ms; }
-  .realisations-pin:hover::before, .realisations-pin.is-lit::before { transform: scale(1.35); }
+  .realisations-pin.has-count::before { inline-size: 20px; block-size: 20px; }
+  .realisations-pin__count { position: absolute; inset: 0; display: grid; place-items: center; color: var(--surface); font: 600 12px/1 var(--font-sans); pointer-events: none; transition: transform 200ms; }
+  .realisations-pin:hover::before { transform: scale(1.35); }
   .realisations-pin.is-active::before { transform: scale(1.6); outline: 1px solid var(--ink); outline-offset: 1px; }
+  .realisations-pin.is-active .realisations-pin__count { transform: scale(1.3); }
   .realisations-pin:focus-visible { outline: 2px solid var(--focus); outline-offset: -6px; border-radius: var(--radius-full); }
 
-  /* MapLibre's popup and controls, in the site's colours: no shadows, crisp corners. */
-  .realisations .maplibregl-popup-content { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--surface-raised);
-    color: var(--ink); box-shadow: none; font: 400 14px/20px var(--font-sans); }
-  .realisations .maplibregl-popup-content .range { display: block; }
-  .realisations .maplibregl-popup-content strong { display: block; font-weight: 500; }
-  .realisations .maplibregl-popup-content span { color: var(--ink-muted); }
-  .realisations .maplibregl-popup-tip { border-top-color: var(--surface-raised) !important; border-bottom-color: var(--surface-raised) !important; }
-  .realisations .maplibregl-popup-close-button { display: none; }
+  /* MapLibre's controls, in the site's colours: no shadows, crisp corners. */
   .realisations .maplibregl-ctrl-group { border-radius: var(--radius-sm); background: var(--surface-raised); box-shadow: none !important; }
   .realisations .maplibregl-ctrl-group button { inline-size: var(--tap); block-size: var(--tap); }
   .realisations .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
@@ -128,36 +154,15 @@ const first = withPhoto[0]?.data ?? references[0]?.data;
   .realisations .maplibregl-ctrl-attrib-button { filter: invert(0.9); }
   .realisations .maplibregl-cooperative-gesture-screen { background: color-mix(in srgb, var(--surface) 75%, transparent); color: var(--ink); font: 400 16px/24px var(--font-sans); }
 
-  @media (min-width: 600px) {
-    .realisations__mosaic { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 96px; }
-    .realisations__cell:nth-child(n + 6) { display: block; }
-    .realisations__cell:nth-child(n) { grid-column: span 3; grid-row: span 2; }
-    /* Six photos, in the rhythm of the sketch: narrow and wide, then wide and tall. */
-    .realisations__cell:nth-child(1) { grid-column: 1 / 3; grid-row: 1 / 3; }
-    .realisations__cell:nth-child(2) { grid-column: 3 / 7; grid-row: 1 / 3; }
-    .realisations__cell:nth-child(3) { grid-column: 1 / 5; grid-row: 3 / 4; }
-    .realisations__cell:nth-child(4) { grid-column: 5 / 7; grid-row: 3 / 5; }
-    .realisations__cell:nth-child(5) { grid-column: 1 / 5; grid-row: 4 / 6; }
-    .realisations__cell:nth-child(6) { grid-column: 5 / 7; grid-row: 5 / 6; }
-  }
-  @media (min-width: 900px) {
-    .realisations { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "mosaic map" "caption all";
-      gap: var(--space-6) var(--space-8); }
-    .realisations__map { block-size: auto; }
-    .realisations__all { display: block; justify-self: end; align-self: start; }
-  }
-  @media (min-width: 1280px) {
-    .realisations__mosaic { grid-auto-rows: 104px; }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .realisations__tile img, .realisations-pin::before, .realisations__loading { transition: none; }
-    .realisations__tile:hover img { transform: none; }
+    .realisations-pin::before, .realisations-pin__count, .realisations__loading { transition: none; }
   }
 </style>
 
 <script>
-  type Place = { id: string; lat: number; lng: number; venue: string; type: string; city: string; year: number; installed: string };
-  type Ref = Omit<Place, 'lat' | 'lng'>;
+  type Place = { id: string; lat: number; lng: number; venue: string; type: string; city: string; installed: string;
+    instagram?: string; maps?: string; logo?: Pic; photos: Pic[] };
+  type Pic = { src: string; alt: string };
 
   // The map's colours are the design tokens, read from the section when the map loads (the map draws on a canvas and
   // cannot use CSS variables itself): the sea in surface, the land in surface-raised, roads in line, borders in
@@ -213,54 +218,109 @@ const first = withPhoto[0]?.data ?? references[0]?.data;
 
   function setUp(root: HTMLElement) {
     const places: Place[] = JSON.parse(root.dataset.places ?? '[]');
-    const refs: Ref[] = JSON.parse(root.dataset.all ?? '[]');
-    const tiles = [...root.querySelectorAll<HTMLButtonElement>('[data-ref]')];
     const mapBox = root.querySelector<HTMLElement>('.realisations__map')!;
     const container = root.querySelector<HTMLElement>('[data-map]')!;
-    const caption = {
-      type: root.querySelector<HTMLElement>('[data-caption-type]'),
-      venue: root.querySelector<HTMLElement>('[data-caption-venue]'),
-      where: root.querySelector<HTMLElement>('[data-caption-where]'),
-    };
+    const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+    const cityBox = root.querySelector<HTMLElement>('[data-city]')!;
+    const cityName = root.querySelector<HTMLElement>('[data-city-name]')!;
+    const clubs = root.querySelector<HTMLElement>('[data-clubs]')!;
+    const live = root.querySelector<HTMLElement>('[data-live]')!;
+    const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     root.classList.add('has-js');
 
-    let active = tiles[0]?.dataset.ref ?? places[0]?.id;
+    // One pin per city: the installations of a city share it, at the first one's location.
+    const cities = new Map<string, Place[]>();
+    for (const p of places) cities.set(p.city, [...(cities.get(p.city) ?? []), p]);
     const pins = new Map<string, HTMLButtonElement>();
-    let map: any = null, popup: any = null, maplibre: any = null;
+    let map: any = null, maplibre: any = null, home: any = null;
+    const count = (n: number) => `${n} ${n > 1 ? 'réalisations' : 'réalisation'}`;
 
-    const popupHtml = (p: Place) => {
-      const div = document.createElement('div');
-      const type = document.createElement('span'); type.className = 'range'; type.textContent = p.type;
-      const venue = document.createElement('strong'); venue.textContent = p.venue;
-      const where = document.createElement('span'); where.textContent = `${p.city}, ${p.year} · ${p.installed}`;
-      div.append(type, venue, where);
-      return div;
-    };
-
-    function show(id: string, { fly = true } = {}) {
-      active = id;
-      tiles.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.ref === id)));
-      pins.forEach((pin, key) => { pin.classList.toggle('is-active', key === id); pin.setAttribute('aria-pressed', String(key === id)); });
-      const r = refs.find((x) => x.id === id);
-      if (r && caption.venue) {
-        caption.type!.textContent = r.type;
-        caption.venue.textContent = r.venue;
-        caption.where!.textContent = `${r.city}, installé en ${r.year} · ${r.installed}`;
+    function choose(city: string) {
+      const group = cities.get(city);
+      if (!group) return;
+      chosen = city;
+      pins.forEach((pin, key) => { pin.classList.toggle('is-active', key === city); pin.setAttribute('aria-pressed', String(key === city)); });
+      cityName.textContent = `${city} · ${count(group.length)}`;
+      clubs.replaceChildren(...group.map((p) => {
+        const li = document.createElement('li'); li.className = 'realisations__club';
+        const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+        const pic = (img: Pic, cls: string) => { const i = el('img', cls); i.src = img.src; i.alt = img.alt; i.loading = 'lazy'; i.decoding = 'async'; return i; };
+        // A card: the venue's photos as a band on top, its logo over the band's edge, its name, what was installed
+        // (one chip per kind of table) and its Instagram page.
+        if (p.photos.length) {
+          const photos = el('div', 'realisations__club-photos');
+          photos.style.setProperty('--n', String(Math.min(p.photos.length, 3)));
+          photos.append(...p.photos.slice(0, 3).map((ph) => pic(ph, 'realisations__club-photo')));
+          li.append(photos);
+          li.classList.add('has-photos');
+        }
+        const body = el('div', 'realisations__club-body');
+        if (p.logo) body.append(pic(p.logo, 'realisations__club-logo'));
+        const venue = el('strong', 'realisations__club-name'); venue.textContent = p.venue;
+        body.append(venue);
+        if (p.installed) {
+          const parts = p.installed.split(/,\s*|\s+et\s+/).map((t) => t.trim()).filter(Boolean);
+          const what = el('ul', 'realisations__club-tables');
+          what.setAttribute('aria-label', 'Tables installées');
+          what.append(...parts.map((t) => { const chip = el('li'); chip.textContent = t; return chip; }));
+          body.append(what);
+        }
+        // Its links: directions on Google Maps, then its Instagram page.
+        const links = el('div', 'realisations__club-links');
+        if (p.maps) {
+          const a = el('a', 'realisations__club-insta');
+          a.href = p.maps; a.target = '_blank'; a.rel = 'noopener';
+          a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+          const label = el('span'); label.textContent = 'Localisation';
+          a.append(label);
+          links.append(a);
+        }
+        if (p.instagram) {
+          const a = el('a', 'realisations__club-insta');
+          a.href = p.instagram; a.target = '_blank'; a.rel = 'noopener';
+          a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>';
+          const label = el('span'); label.textContent = `@${p.instagram.replace(/\/+$/, '').split('/').pop()}`;
+          a.append(label);
+          links.append(a);
+        }
+        if (links.childElementCount) body.append(links);
+        li.append(body);
+        return li;
+      }));
+      hint.hidden = true;
+      cityBox.hidden = false;
+      live.textContent = `${city} : ${count(group.length)}.`;
+      // Zoom on the city (around its installations when there are several, else on its pin), then glide down to
+      // its list once the zoom has finished.
+      // (On PC the list is beside the map: no need to move when it is already in view.)
+      const toList = () => {
+        const r = cityBox.getBoundingClientRect();
+        if (r.top >= 0 && r.bottom <= innerHeight) return;
+        cityBox.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      };
+      if (!map) { toList(); return; }
+      map.once('moveend', toList);
+      const lngs = group.map((p) => p.lng), lats = group.map((p) => p.lat);
+      if (group.length > 1) {
+        map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
+          { padding: 80, maxZoom: 11, duration: reduce ? 0 : 900 });
+      } else {
+        map.easeTo({ center: [group[0].lng, group[0].lat], zoom: 9, duration: reduce ? 0 : 900 });
       }
-      const p = places.find((x) => x.id === id);
-      if (!map || !p) return;
-      if (fly) map.easeTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 6), duration: reduce ? 0 : 900 });
-      popup?.remove();
-      popup = new maplibre.Popup({ offset: 16, closeButton: false, maxWidth: '260px' }).setLngLat([p.lng, p.lat]).setDOMContent(popupHtml(p)).addTo(map);
     }
 
-    tiles.forEach((t) => {
-      const id = t.dataset.ref!;
-      t.addEventListener('click', () => show(id));
-      t.addEventListener('pointerenter', () => pins.get(id)?.classList.add('is-lit'));
-      t.addEventListener('pointerleave', () => pins.get(id)?.classList.remove('is-lit'));
-    });
+    // Back to the whole country: no city chosen, the map zoomed out.
+    let chosen: string | null = null;
+    function showAll() {
+      chosen = null;
+      pins.forEach((pin) => { pin.classList.remove('is-active'); pin.setAttribute('aria-pressed', 'false'); });
+      cityBox.hidden = true;
+      hint.hidden = false;
+      live.textContent = 'Toutes les villes.';
+      if (map && home) map.fitBounds(home, { padding: 24, duration: reduce ? 0 : 900 });
+    }
+    reset.addEventListener('click', () => { showAll(); pins.values().next().value?.focus(); });
 
     async function load() {
       const [mod, { Protocol }, { default: workerUrl }] = await Promise.all([
@@ -297,23 +357,26 @@ const first = withPhoto[0]?.data ?? references[0]?.data;
       canvas.setAttribute('aria-roledescription', 'carte');
       canvas.setAttribute('aria-label', 'Carte du Maroc. Flèches pour déplacer, plus et moins pour zoomer.');
       map.addControl(new ml.NavigationControl({ showCompass: false }), 'bottom-right');
+      home = bounds;
 
-      for (const p of places) {
+      for (const [city, group] of cities) {
+        const p = group[0];
         const el = document.createElement('button');
         el.type = 'button';
         el.className = 'realisations-pin';
-        el.setAttribute('aria-label', `${p.venue}, ${p.city}`);
+        el.setAttribute('aria-label', `${city} : ${count(group.length)}`);
         el.setAttribute('aria-pressed', 'false');
-        el.addEventListener('click', (e) => { e.stopPropagation(); show(p.id, { fly: false }); });
-        el.addEventListener('pointerenter', () => tiles.find((t) => t.dataset.ref === p.id)?.classList.add('is-lit'));
-        el.addEventListener('pointerleave', () => tiles.find((t) => t.dataset.ref === p.id)?.classList.remove('is-lit'));
+        if (group.length > 1) {
+          el.classList.add('has-count');
+          const n = document.createElement('span'); n.className = 'realisations-pin__count'; n.setAttribute('aria-hidden', 'true'); n.textContent = String(group.length);
+          el.append(n);
+        }
+        // Choosing the city already chosen goes back to the whole country.
+        el.addEventListener('click', (e) => { e.stopPropagation(); if (chosen === city) showAll(); else choose(city); });
         new ml.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map);
-        pins.set(p.id, el);
+        pins.set(city, el);
       }
-      map.once('load', () => {
-        mapBox.classList.add('is-live');
-        if (active) show(active, { fly: false });
-      });
+      map.once('load', () => mapBox.classList.add('is-live'));
     }
 
     // Load the map only when the section is about to be seen.

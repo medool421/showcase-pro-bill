@@ -1,0 +1,35 @@
+{
+  "venue": "AKA POOL",
+  "clientType": "Club",
+  "city": "Agadir",
+  "year": 2026,
+  "order": 0,
+  "installed": "7 tables Rasson Ironman, 8 tables Supreme Match et 1 table Rasson Magnum 12FT",
+  "location": {
+    "lat": 30.3981736,
+    "lng": -9.5369442
+  },
+  "instagram": "https://www.instagram.com/aka_pool_/",
+  "maps": "https://maps.app.goo.gl/3rGixPPHVNqvnbNu7",
+  "logo": {
+    "src": "photos/realisations/aka-pool-logo.jpg",
+    "alt": "Logo AKA POOL",
+    "width": 150,
+    "height": 150
+  },
+  "images": [
+    {
+      "src": "photos/realisations/aka-pool-snooker.jpg",
+      "alt": "Salle de snooker d’AKA POOL, Agadir",
+      "width": 480,
+      "height": 640
+    },
+    {
+      "src": "photos/realisations/aka-pool-salle.jpg",
+      "alt": "Espace de jeu d’AKA POOL, Agadir",
+      "width": 480,
+      "height": 640
+    }
+  ],
+  "sample": false
+}
