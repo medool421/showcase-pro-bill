@@ -132,7 +132,12 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 
   /* Pins: an ivory ball in a dark ring (brass is kept for the quote button). Pointing grows it; the city shown is the
      largest, with a second, ivory ring. A city with several installations: a bigger ball with their number. */
-  .realisations-pin { position: relative; inline-size: 44px; block-size: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  /* The pin is MapLibre's marker element: it must stay absolute at the map's top-left corner (MapLibre moves it with a
+     transform; physical top/left on purpose, as MapLibre assumes them). Set here as well as in MapLibre's own CSS,
+     because the built site loads that file before this one, and position: relative here once made every pin drop into
+     the page flow, away from its city (fine in dev, where the files load in the other order). Absolute also anchors the
+     pin's name and count. */
+  .realisations-pin { position: absolute; top: 0; left: 0; inline-size: 44px; block-size: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
   .realisations-pin::before { content: ""; box-sizing: content-box; inline-size: 10px; block-size: 10px; border: 3px solid var(--surface);
     border-radius: var(--radius-full); background: var(--ink); transition: transform 200ms; }
   .realisations-pin.has-count::before { inline-size: 20px; block-size: 20px; }
