@@ -101,8 +101,10 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   .realisations__reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .realisations__clubs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
   .realisations__club { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
-  .realisations__club-photos { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 2px; background: var(--line); }
-  .realisations__club-photo { display: block; inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  /* The photo strip has one height whatever the number of photos (two photos at 4:5 made a strip half as tall again
+     as three, and pushed the card past the map). Each photo fills its column, cropped. */
+  .realisations__club-photos { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); grid-template-rows: 220px; gap: 2px; background: var(--line); }
+  .realisations__club-photo { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
   .realisations__club-body { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-6); }
   .realisations__club-logo { inline-size: 64px; block-size: 64px; border-radius: 50%; object-fit: cover; background: #000; border: 2px solid var(--brass); box-shadow: 0 0 0 4px var(--surface-raised); }
   .realisations__club.has-photos .realisations__club-logo { margin-block-start: calc(-32px - var(--space-6)); }
@@ -123,11 +125,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
      Lagouira) and the chosen city's list sits beside it. */
   @media (min-width: 1024px) {
     .realisations { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "map panel" "map all"; grid-template-rows: auto 1fr; align-items: start; gap: var(--space-6) var(--space-16); }
-    .realisations__map { grid-area: map; block-size: min(680px, 82vh); }
+    /* The map is at least this tall and otherwise as tall as the column beside it, so the two always end level, even if
+       a city's cards run longer (MapLibre redraws itself when its box changes size). */
+    .realisations__map { grid-area: map; align-self: stretch; block-size: auto; min-block-size: min(680px, max(82vh, 640px)); }
     .realisations__panel { grid-area: panel; }
     .realisations__all { grid-area: all; justify-items: start; align-self: end; }
     .realisations__hint { text-align: start; }
     .realisations__clubs { grid-template-columns: minmax(0, 1fr); }
+    .realisations__club-photos { grid-template-rows: clamp(160px, 25vh, 220px); }
   }
 
   /* Pins: an ivory ball in a dark ring (brass is kept for the quote button). Pointing grows it; the city shown is the
