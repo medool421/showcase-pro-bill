@@ -134,7 +134,7 @@ const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href, it.links) }));
   if (header && toggle && label && menu) {
     const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
     const setOpen = (open: boolean, moveFocus = false) => {
-      // The menu fills the screen under the header: bring the header to the top first (the work-in-progress notice sits above it).
+      // The menu fills the screen under the header: bring the header to the top first, if anything sits above it.
       const offset = header.getBoundingClientRect().top;
       if (open && offset > 0) scrollBy({ top: offset, behavior: 'instant' });
       toggle.setAttribute('aria-expanded', String(open));

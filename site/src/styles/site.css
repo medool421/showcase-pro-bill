@@ -14,9 +14,6 @@ img { max-width: 100%; }
 .skip-link { position: absolute; inset-inline-start: var(--space-4); inset-block-start: calc(-1 * var(--space-16)); z-index: 20; padding: var(--space-2) var(--space-4); background: var(--ink); color: var(--surface); font: 500 14px/20px var(--font-sans); text-decoration: none; border-radius: var(--radius-sm); }
 .skip-link:focus { inset-block-start: var(--space-2); }
 
-.sample-notice { background: var(--surface-alt); border-block-end: 1px solid var(--line); color: var(--ink-muted); font-size: 13px; line-height: 20px; }
-.sample-notice p { padding-block: var(--space-2); }
-
 /* Containers and sections */
 .container { max-width: var(--container); margin-inline: auto; padding-inline: var(--space-4); box-sizing: border-box; }
 .container--narrow { max-width: calc(880px + 2 * var(--space-8)); }
