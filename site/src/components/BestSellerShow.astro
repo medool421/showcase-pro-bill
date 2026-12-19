@@ -93,7 +93,7 @@ const dashes = Array.from({ length: 22 }, (_, i) => {
         <div class="bs-show__copy">
           <div class="bs-show__brandrow">
             {t.logo?.colour ? (
-              <img class="bs-show__logo-img" src={t.logo.src} alt={t.logo.alt} width={Math.round(48 * t.logo.ratio)} height="48" decoding="async" />
+              <img class="bs-show__logo-img" src={t.logo.src} alt={t.logo.alt} width={Math.round(48 * t.logo.ratio)} height="48" loading="lazy" decoding="async" />
             ) : t.logo && (
               <span class="bs-show__logo" role="img" aria-label={t.logo.alt} style={`--logo-src: url(${JSON.stringify(t.logo.src)}); --logo-ratio: ${t.logo.ratio.toFixed(3)}`}></span>
             )}
