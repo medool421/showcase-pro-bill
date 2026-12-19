@@ -137,6 +137,17 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     border-radius: var(--radius-full); background: var(--ink); transition: transform 200ms; }
   .realisations-pin.has-count::before { inline-size: 20px; block-size: 20px; }
   .realisations-pin__count { position: absolute; inset: 0; display: grid; place-items: center; color: var(--surface); font: 600 12px/1 var(--font-sans); pointer-events: none; transition: transform 200ms; }
+  .realisations-pin__name { position: absolute; inset-inline-start: calc(100% - 8px); inset-block-start: 50%; translate: 0 -50%; white-space: nowrap;
+    font: 500 12px/1 var(--font-sans); letter-spacing: 0.02em; color: var(--ink);
+    text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 6px var(--surface); pointer-events: none; }
+  .realisations-pin.has-count .realisations-pin__name { inset-inline-start: calc(100% - 4px); }
+  /* Where a name would cover another, it moves to the left of its pin, or above, or below (see placeNames). */
+  .realisations-pin__name[data-side="left"] { inset-inline-start: auto; inset-inline-end: calc(100% - 8px); }
+  .realisations-pin.has-count .realisations-pin__name[data-side="left"] { inset-inline-end: calc(100% - 4px); }
+  .realisations-pin__name[data-side="top"], .realisations-pin__name[data-side="bottom"] { inset-inline-start: 50%; translate: -50% 0; }
+  .realisations-pin__name[data-side="top"] { inset-block-start: auto; inset-block-end: calc(100% - 10px); }
+  .realisations-pin__name[data-side="bottom"] { inset-block-start: calc(100% - 10px); }
+  .realisations-pin.is-active .realisations-pin__name { color: var(--brass-text); font-weight: 600; }
   .realisations-pin:hover::before { transform: scale(1.35); }
   .realisations-pin.is-active::before { transform: scale(1.6); outline: 1px solid var(--ink); outline-offset: 1px; }
   .realisations-pin.is-active .realisations-pin__count { transform: scale(1.3); }
@@ -173,7 +184,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     return { surface: t('surface'), raised: t('surface-raised'), alt: t('surface-alt'), line: t('line'), strong: t('line-strong'), muted: t('ink-muted'), brass: t('brass') };
   }
 
-  async function makeStyle(origin: string, c: ReturnType<typeof tokens>) {
+  async function makeStyle(origin: string, c: ReturnType<typeof tokens>, ourCities: string[] = []) {
     const { layers, namedFlavor } = await import('@protomaps/basemaps');
     const base = namedFlavor('black');
     // Every key of the flavour gets a token: land uses (parks, sand, buildings…) all read as land. Land is faint
@@ -199,6 +210,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       // Names in French, else English: Latin letters only, so the few font files in public/maps/fonts cover them.
       // Arabic and Tifinagh names come with the Arabic version of the site.
       if (layer.layout?.['text-field']) layer.layout['text-field'] = ['coalesce', ['get', 'name:fr'], ['get', 'name:en'], ''];
+      // Our cities carry their name beside their pin, at every zoom: the map's own label for them is left out.
+      if (layer.id === 'places_locality' && ourCities.length) {
+        const notOurs = ['!', ['in', ['coalesce', ['get', 'name:fr'], ['get', 'name:en'], ''], ['literal', ourCities]]];
+        layer.filter = layer.filter ? ['all', layer.filter, notOurs] : notOurs;
+      }
       if (layer.id === 'boundaries_country') {
         layer.filter = ['all', ['<=', ['get', 'kind_detail'], 2], ['==', ['get', 'kind'], 'country']];
         layer.paint['line-dasharray'] = ['literal', [2, 0]];
@@ -342,7 +358,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       maplibre = ml;
       const protocol = new Protocol();
       ml.addProtocol('pmtiles', protocol.tile);
-      const style = await makeStyle(location.origin, tokens(root));
+      const style = await makeStyle(location.origin, tokens(root), [...cities.keys()]);
       // Morocco, from Tanger to Lagouira, with a margin.
       const bounds: [[number, number], [number, number]] = [[-17.3, 20.7], [-0.9, 36.0]];
       map = new ml.Map({
@@ -374,6 +390,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         el.className = 'realisations-pin';
         el.setAttribute('aria-label', `${city} : ${count(group.length)}`);
         el.setAttribute('aria-pressed', 'false');
+        // The city's name beside its pin, always shown (the map's own names appear only when zoomed in).
+        const name = document.createElement('span'); name.className = 'realisations-pin__name'; name.setAttribute('aria-hidden', 'true'); name.textContent = city;
+        el.append(name);
         if (group.length > 1) {
           el.classList.add('has-count');
           const n = document.createElement('span'); n.className = 'realisations-pin__count'; n.setAttribute('aria-hidden', 'true'); n.textContent = String(group.length);
@@ -384,7 +403,27 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         new ml.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map);
         pins.set(city, el);
       }
-      map.once('load', () => mapBox.classList.add('is-live'));
+      // City names: each on the first side of its pin (right, left, above, below) where it covers no other pin or
+      // name and stays inside the map; on the right when no side is free. Again after every move, as zooming brings pins closer or apart.
+      const placeNames = () => {
+        const taken: DOMRect[] = [...pins.values()].map((pin) => { const r = pin.getBoundingClientRect(); return new DOMRect(r.x + 14, r.y + 14, r.width - 28, r.height - 28); });
+        const box = mapBox.getBoundingClientRect();
+        const outside = (a: DOMRect) => a.left < box.left + 4 || a.right > box.right - 4 || a.top < box.top + 4 || a.bottom > box.bottom - 4;
+        const hits = (a: DOMRect) => outside(a) || taken.some((b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
+        for (const pin of pins.values()) {
+          const name = pin.querySelector<HTMLElement>('.realisations-pin__name');
+          if (!name) continue;
+          let placed = false;
+          for (const side of ['right', 'left', 'top', 'bottom']) {
+            name.dataset.side = side;
+            const r = name.getBoundingClientRect();
+            if (!hits(r)) { taken.push(r); placed = true; break; }
+          }
+          if (!placed) { name.dataset.side = 'right'; taken.push(name.getBoundingClientRect()); }
+        }
+      };
+      map.on('moveend', placeNames);
+      map.once('load', () => { mapBox.classList.add('is-live'); placeNames(); });
     }
 
     // Load the map only when the section is about to be seen.
