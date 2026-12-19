@@ -170,16 +170,17 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   function tokens(el: Element) {
     const css = getComputedStyle(el);
     const t = (name: string) => css.getPropertyValue(`--${name}`).trim();
-    return { surface: t('surface'), raised: t('surface-raised'), alt: t('surface-alt'), line: t('line'), strong: t('line-strong'), muted: t('ink-muted') };
+    return { surface: t('surface'), raised: t('surface-raised'), alt: t('surface-alt'), line: t('line'), strong: t('line-strong'), muted: t('ink-muted'), brass: t('brass') };
   }
 
   async function makeStyle(origin: string, c: ReturnType<typeof tokens>) {
     const { layers, namedFlavor } = await import('@protomaps/basemaps');
     const base = namedFlavor('black');
-    // Every key of the flavour gets a token: land uses (parks, sand, buildings…) all read as land.
-    const flavor = Object.fromEntries(Object.keys(base).map((k) => [k, c.raised])) as typeof base;
+    // Every key of the flavour gets a token: land uses (parks, sand, buildings…) all read as land. Land is faint
+    // (surface-alt): Morocco itself is drawn over it, see below, so the neighbouring countries fade into the back.
+    const flavor = Object.fromEntries(Object.keys(base).map((k) => [k, c.alt])) as typeof base;
     Object.assign(flavor, {
-      background: c.surface, water: c.surface, earth: c.raised, buildings: c.alt, pier: c.alt, runway: c.alt,
+      background: c.surface, water: c.surface, earth: c.alt, buildings: c.alt, pier: c.alt, runway: c.alt,
       other: c.line, minor_service: c.line, minor_a: c.line, minor_b: c.line, link: c.line, major: c.line, highway: c.line, railway: c.line,
       bridges_other: c.line, bridges_minor: c.line, bridges_link: c.line, bridges_major: c.line, bridges_highway: c.line,
       boundaries: c.strong,
@@ -188,11 +189,10 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     });
     for (const k of Object.keys(flavor)) if (k.endsWith('_halo')) (flavor as any)[k] = c.surface;
     for (const k of Object.keys(flavor)) if (k.endsWith('_casing') || k.endsWith('_casing_early') || k.endsWith('_casing_late')) (flavor as any)[k] = c.raised;
-    // Left out: icons, shields and one-way arrows (no sprite), addresses, country and region names, and every line
-    // below a country border. That last one matters: the map data draws an "unrecognized country" line at 27.67°N,
-    // between Tarfaya and Laâyoune. Only country borders are kept, the Algerian and Mauritanian ones included (the
-    // data marks some of them disputed), so Morocco is drawn whole, from Tanger to Lagouira.
-    const skip = new Set(['roads_oneway', 'roads_shields', 'address_label', 'places_country', 'places_region', 'boundaries']);
+    // Left out: icons, shields and one-way arrows (no sprite), addresses, country and region names, and every border
+    // line of the map data (it draws lines across the Sahara). Morocco's borders are drawn by its own outline below,
+    // so the country is drawn whole, from Tanger to Lagouira.
+    const skip = new Set(['roads_oneway', 'roads_shields', 'address_label', 'places_country', 'places_region', 'boundaries', 'boundaries_country']);
     const all = layers('protomaps', flavor, { lang: 'fr' }).filter((l) => !skip.has(l.id)).map((l) => {
       const layer = structuredClone(l) as any;
       if (layer.layout) { delete layer.layout['icon-image']; delete layer.layout['icon-size']; }
@@ -205,12 +205,20 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       }
       return layer;
     });
+    // Morocco, whole (Tanger to Lagouira), as one shape over the land and under the water, roads and names: a brass
+    // tint and a brass edge. Its outline is public/maps/maroc-contour.geojson, from Natural Earth (public domain),
+    // the Morocco and Sahara shapes joined into one.
+    const at = all.findIndex((l: any) => l.id.startsWith('water'));
+    all.splice(at < 0 ? 1 : at, 0,
+      { id: 'maroc_fill', type: 'fill', source: 'maroc', paint: { 'fill-color': c.brass, 'fill-opacity': 0.14 } } as any,
+      { id: 'maroc_edge', type: 'line', source: 'maroc', paint: { 'line-color': c.brass, 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1, 9, 2] } } as any);
     return {
       version: 8 as const,
       glyphs: `${origin}/maps/fonts/{fontstack}/{range}.pbf`,
       sources: {
         protomaps: { type: 'vector' as const, url: `pmtiles://${origin}/maps/maroc.pmtiles`,
           attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>' },
+        maroc: { type: 'geojson' as const, data: `${origin}/maps/maroc-contour.geojson` },
       },
       layers: all,
     };
