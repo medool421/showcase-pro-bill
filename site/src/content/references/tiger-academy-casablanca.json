@@ -1,0 +1,35 @@
+{
+  "venue": "Tiger Academy",
+  "clientType": "Club",
+  "city": "Casablanca",
+  "year": 2026,
+  "order": 3,
+  "installed": "",
+  "location": {
+    "lat": 33.5591465,
+    "lng": -7.6264087
+  },
+  "instagram": "https://www.instagram.com/tigeracademycasa/",
+  "maps": "https://maps.app.goo.gl/QC4bo4Q3ATvjsAtu8",
+  "logo": {
+    "src": "photos/realisations/tiger-logo.jpg",
+    "alt": "Logo Tiger Academy",
+    "width": 150,
+    "height": 150
+  },
+  "images": [
+    {
+      "src": "photos/realisations/tiger-pool.jpg",
+      "alt": "Tables de pool et de snooker de Tiger Academy, Casablanca",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "src": "photos/realisations/tiger-snooker.jpg",
+      "alt": "Salle de snooker de Tiger Academy, Casablanca",
+      "width": 1440,
+      "height": 1920
+    }
+  ],
+  "sample": false
+}

@@ -29,7 +29,7 @@ const places = await Promise.all(references.filter((r) => r.data.location).map(a
   instagram: r.data.instagram, maps: r.data.maps,
   logo: await shrink(r.data.logo, 128),
   // Only real venues show photos: the sample ones borrow photos from elsewhere on the site.
-  photos: r.data.sample ? [] : (await Promise.all(r.data.images.map((i) => shrink(i, 480)))).filter(Boolean),
+  photos: r.data.sample ? [] : (await Promise.all(r.data.images.map((i) => shrink(i, 960)))).filter(Boolean),
 })));
 // The cities, in the order of their first installation; each with its installations.
 const cities = [...new Set(places.map((p) => p.city))].map((city) => ({ city, items: places.filter((p) => p.city === city) }));
@@ -134,7 +134,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     .realisations.has-js .realisations__panel { display: flex; flex-direction: column; }
     .realisations__city:not([hidden]) { display: flex; flex-direction: column; flex: 1; }
     .realisations__clubs { display: flex; flex-direction: column; flex: 1; }
-    .realisations__club.has-photos { display: flex; flex-direction: column; flex: 1; }
+    .realisations__club.has-photos { display: flex; flex-direction: column; flex: 1 0 auto; } /* grows, never shrinks below its text: with two or three clubs, the cards run longer than the map and the map grows to match */
     /* contain: size keeps the photos from setting the column's height (the map does); they get at least 160px. */
     .realisations__club.has-photos .realisations__club-photos { flex: 1; contain: size; min-block-size: 160px; grid-template-rows: minmax(0, 1fr); }
     .realisations__all { grid-area: all; justify-items: start; align-self: end; }
@@ -159,11 +159,21 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 6px var(--surface); pointer-events: none; }
   .realisations-pin.has-count .realisations-pin__name { inset-inline-start: calc(100% - 4px); }
   /* Where a name would cover another, it moves to the left of its pin, or above, or below (see placeNames). */
-  .realisations-pin__name[data-side="left"] { inset-inline-start: auto; inset-inline-end: calc(100% - 8px); }
+  .realisations-pin .realisations-pin__name[data-side="left"] { inset-inline-start: auto; inset-inline-end: calc(100% - 8px); }
   .realisations-pin.has-count .realisations-pin__name[data-side="left"] { inset-inline-end: calc(100% - 4px); }
-  .realisations-pin__name[data-side="top"], .realisations-pin__name[data-side="bottom"] { inset-inline-start: 50%; translate: -50% 0; }
-  .realisations-pin__name[data-side="top"] { inset-block-start: auto; inset-block-end: calc(100% - 10px); }
-  .realisations-pin__name[data-side="bottom"] { inset-block-start: calc(100% - 10px); }
+  .realisations-pin .realisations-pin__name[data-side="top"], .realisations-pin .realisations-pin__name[data-side="bottom"] { inset-inline-start: 50%; translate: -50% 0; }
+  .realisations-pin .realisations-pin__name[data-side="top"] { inset-block-start: auto; inset-block-end: calc(100% - 10px); }
+  .realisations-pin .realisations-pin__name[data-side="bottom"] { inset-block-start: calc(100% - 10px); }
+  /* Corners, for crowded spots where no side is free: the name starts just past the dot, above or below it. */
+  .realisations-pin .realisations-pin__name[data-side$="-right"], .realisations-pin .realisations-pin__name[data-side$="-left"] { translate: none; }
+  .realisations-pin .realisations-pin__name[data-side$="-right"] { inset-inline-start: calc(50% + 4px); }
+  .realisations-pin .realisations-pin__name[data-side$="-left"] { inset-inline-start: auto; inset-inline-end: calc(50% + 4px); }
+  .realisations-pin .realisations-pin__name[data-side^="top-"] { inset-block-start: auto; inset-block-end: calc(50% + 7px); }
+  .realisations-pin .realisations-pin__name[data-side^="bottom-"] { inset-block-start: calc(50% + 7px); }
+  .realisations-pin.has-count .realisations-pin__name[data-side$="-right"] { inset-inline-start: calc(50% + 8px); }
+  .realisations-pin.has-count .realisations-pin__name[data-side$="-left"] { inset-inline-end: calc(50% + 8px); }
+  .realisations-pin.has-count .realisations-pin__name[data-side^="top-"] { inset-block-end: calc(50% + 11px); }
+  .realisations-pin.has-count .realisations-pin__name[data-side^="bottom-"] { inset-block-start: calc(50% + 11px); }
   .realisations-pin.is-active .realisations-pin__name { color: var(--brass-text); font-weight: 600; }
   .realisations-pin:hover::before { transform: scale(1.35); }
   .realisations-pin.is-active::before { transform: scale(1.6); outline: 1px solid var(--ink); outline-offset: 1px; }
@@ -361,7 +371,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       live.textContent = 'Toutes les villes.';
       if (map && home) map.fitBounds(home, { padding: 24, duration: reduce ? 0 : 900 });
     }
-    reset.addEventListener('click', () => { showAll(); pins.values().next().value?.focus(); });
+    // The list closes, so the page gets shorter: without this, a phone scrolled down to the list lands on the footer.
+    // Back up to the map instead (on PC, where the list is beside the map, it is already in view and nothing moves).
+    reset.addEventListener('click', () => {
+      showAll();
+      pins.values().next().value?.focus({ preventScroll: true });
+      const r = mapBox.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) mapBox.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    });
 
     async function load() {
       const [mod, { Protocol }, { default: workerUrl }] = await Promise.all([
@@ -420,27 +437,35 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         new ml.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map);
         pins.set(city, el);
       }
-      // City names: each on the first side of its pin (right, left, above, below) where it covers no other pin or
-      // name and stays inside the map; on the right when no side is free. Again after every move, as zooming brings pins closer or apart.
+      // City names: each on the first side of its pin (right, left, above, below, then the corners) where it covers no other pin or
+      // name (with a little air between them) and stays inside the map. A name with no free side is hidden until zooming makes room;
+      // cities with the most real clubs are placed first, so they keep theirs. Again after every move, as zooming brings pins closer or apart.
       const placeNames = () => {
         const taken: DOMRect[] = [...pins.values()].map((pin) => { const r = pin.getBoundingClientRect(); return new DOMRect(r.x + 14, r.y + 14, r.width - 28, r.height - 28); });
         const box = mapBox.getBoundingClientRect();
         const outside = (a: DOMRect) => a.left < box.left + 4 || a.right > box.right - 4 || a.top < box.top + 4 || a.bottom > box.bottom - 4;
-        const hits = (a: DOMRect) => outside(a) || taken.some((b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
-        for (const pin of pins.values()) {
+        const gap = 4;
+        const hits = (a: DOMRect) => outside(a) || taken.some((b) => a.left < b.right + gap && a.right > b.left - gap && a.top < b.bottom + gap && a.bottom > b.top - gap);
+        // Real clubs (with photos) count far more than the examples.
+        const weight = (city: string) => (cities.get(city) ?? []).reduce((w, p) => w + (p.photos.length ? 100 : 1), 0);
+        const order = [...pins.entries()].sort((a, b) => weight(b[0]) - weight(a[0])).map(([, pin]) => pin);
+        for (const pin of order) {
           const name = pin.querySelector<HTMLElement>('.realisations-pin__name');
           if (!name) continue;
           let placed = false;
-          for (const side of ['right', 'left', 'top', 'bottom']) {
+          for (const side of ['right', 'left', 'top', 'bottom', 'bottom-right', 'top-right', 'bottom-left', 'top-left']) {
             name.dataset.side = side;
             const r = name.getBoundingClientRect();
             if (!hits(r)) { taken.push(r); placed = true; break; }
           }
-          if (!placed) { name.dataset.side = 'right'; taken.push(name.getBoundingClientRect()); }
+          name.style.visibility = placed ? '' : 'hidden';
+          if (!placed) name.dataset.side = 'right';
         }
       };
       map.on('moveend', placeNames);
-      map.once('load', () => { mapBox.classList.add('is-live'); placeNames(); });
+      map.on('resize', placeNames);
+      // Again once the site's font has loaded: names measured in the fallback font are wider, and could hide one for nothing.
+      map.once('load', () => { mapBox.classList.add('is-live'); placeNames(); document.fonts?.ready.then(placeNames); });
     }
 
     // Load the map only when the section is about to be seen.

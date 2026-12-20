@@ -1,0 +1,29 @@
+{
+  "venue": "Black Lion Academy",
+  "clientType": "Club",
+  "city": "Casablanca",
+  "year": 2026,
+  "order": 2,
+  "installed": "",
+  "location": {
+    "lat": 33.6051926,
+    "lng": -7.5397884
+  },
+  "instagram": "https://www.instagram.com/blacklion_official0/",
+  "maps": "https://maps.app.goo.gl/apV8kRrt2wCsg8CSA",
+  "logo": {
+    "src": "photos/realisations/blacklion-logo.jpg",
+    "alt": "Logo Black Lion Academy",
+    "width": 150,
+    "height": 150
+  },
+  "images": [
+    {
+      "src": "photos/realisations/blacklion-salle.jpg",
+      "alt": "Salle de Black Lion Academy, tables de pool et de snooker, Casablanca",
+      "width": 1360,
+      "height": 1020
+    }
+  ],
+  "sample": false
+}

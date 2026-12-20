@@ -1,0 +1,35 @@
+{
+  "venue": "Double Zero",
+  "clientType": "Club",
+  "city": "Meknès",
+  "year": 2026,
+  "order": 0,
+  "installed": "",
+  "location": {
+    "lat": 33.9000042,
+    "lng": -5.542566
+  },
+  "instagram": "https://www.instagram.com/dou_ble_ze_ro/",
+  "maps": "https://maps.app.goo.gl/4393jdftA96NzFoQ6",
+  "logo": {
+    "src": "photos/realisations/doublezero-logo.jpg",
+    "alt": "Logo Double Zero",
+    "width": 150,
+    "height": 150
+  },
+  "images": [
+    {
+      "src": "photos/realisations/doublezero-salle.jpg",
+      "alt": "Salle de Double Zero avec une table Rasson et des tables de snooker, Meknès",
+      "width": 871,
+      "height": 757
+    },
+    {
+      "src": "photos/realisations/doublezero-snooker.jpg",
+      "alt": "Partie de snooker à Double Zero, Meknès",
+      "width": 765,
+      "height": 1020
+    }
+  ],
+  "sample": false
+}

@@ -1,0 +1,35 @@
+{
+  "venue": "BlackSpin",
+  "clientType": "Club",
+  "city": "Casablanca",
+  "year": 2026,
+  "order": 1,
+  "installed": "",
+  "location": {
+    "lat": 33.5743186,
+    "lng": -7.6383448
+  },
+  "instagram": "https://www.instagram.com/blackspin_casa/",
+  "maps": "https://maps.app.goo.gl/g6DYLQMhNtr8oTWU9",
+  "logo": {
+    "src": "photos/realisations/blackspin-logo.jpg",
+    "alt": "Logo BlackSpin",
+    "width": 150,
+    "height": 150
+  },
+  "images": [
+    {
+      "src": "photos/realisations/blackspin-salle.jpg",
+      "alt": "Salle de BlackSpin avec son bar et ses tables, Casablanca",
+      "width": 640,
+      "height": 853
+    },
+    {
+      "src": "photos/realisations/blackspin-snooker.jpg",
+      "alt": "Tables de snooker de BlackSpin, Casablanca",
+      "width": 640,
+      "height": 853
+    }
+  ],
+  "sample": false
+}
