@@ -6,8 +6,10 @@
   "scripts": {
     "sync:ds": "node scripts/sync-design-system.mjs",
     "build:logo": "node scripts/build-logo.mjs",
+    "predev": "node scripts/build-map-tiles.mjs",
     "dev": "astro dev",
-    "dev:cloudflare": "astro build && wrangler dev --port 8788",
+    "dev:cloudflare": "npm run build && wrangler dev --port 8788",
+    "prebuild": "node scripts/build-map-tiles.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check"

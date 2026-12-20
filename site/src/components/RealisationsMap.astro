@@ -3,7 +3,7 @@
 // installations gets one pin with their number. Choosing a city zooms in on it and lists its installations under the
 // map; "Toutes les villes" goes back to the whole country. Always in Salle (dark).
 //
-// The map is MapLibre GL drawing our own map file (public/maps/maroc.pmtiles, from OpenStreetMap via Protomaps), so
+// The map is MapLibre GL drawing our own map (map/maroc.pmtiles from OpenStreetMap via Protomaps, served as tiles), so
 // there is no account, key or outside map service. Borders and labels are ours to set: the whole of Morocco, no
 // disputed lines, no country names. The map's code and file load only when the section comes near the screen.
 import type { CollectionEntry } from 'astro:content';
@@ -260,7 +260,10 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       version: 8 as const,
       glyphs: `${origin}/maps/fonts/{fontstack}/{range}.pbf`,
       sources: {
-        protomaps: { type: 'vector' as const, url: `pmtiles://${origin}/maps/maroc.pmtiles`,
+        // One file per tile, unpacked from map/maroc.pmtiles by scripts/build-map-tiles.mjs (it prints these zooms and
+        // bounds). Within the bounds every tile exists, so the map never asks for a missing one.
+        protomaps: { type: 'vector' as const, tiles: [`${origin}/maps/tiles/{z}/{x}/{y}.mvt`],
+          minzoom: 0, maxzoom: 11, bounds: [-17.4, 20.6, -0.8, 36.1] as [number, number, number, number],
           attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>' },
         maroc: { type: 'geojson' as const, data: `${origin}/maps/maroc-contour.geojson` },
       },
@@ -382,8 +385,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     });
 
     async function load() {
-      const [mod, { Protocol }, { default: workerUrl }] = await Promise.all([
-        import('maplibre-gl'), import('pmtiles'),
+      const [mod, { default: workerUrl }] = await Promise.all([
+        import('maplibre-gl'),
         // MapLibre draws in a worker. Its file is shipped as a plain asset and named here, so the build keeps it.
         import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
         import('maplibre-gl/dist/maplibre-gl.css'),
@@ -391,8 +394,6 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       const ml: any = (mod as any).default ?? mod;
       ml.setWorkerUrl(workerUrl);
       maplibre = ml;
-      const protocol = new Protocol();
-      ml.addProtocol('pmtiles', protocol.tile);
       const style = await makeStyle(location.origin, tokens(root), [...cities.keys()]);
       // Morocco, from Tanger to Lagouira, with a margin.
       const bounds: [[number, number], [number, number]] = [[-17.3, 20.7], [-0.9, 36.0]];

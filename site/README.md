@@ -22,7 +22,9 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 
 ## Hosting (Cloudflare)
 
-The site is a Cloudflare Worker named `showcase-pro-bill`, built from GitHub on every push to `main`: root directory `site`, build command `npm run build`, deploy command `npx wrangler deploy`. `wrangler.jsonc` tells Cloudflare to serve the static pages in `dist/` and to send `/api/*` to `worker/index.ts`. One limit to watch: Cloudflare refuses any single file over 25 MiB, and `public/maps/maroc.pmtiles` is 24.4 MiB.
+The site is a Cloudflare Worker named `showcase-pro-bill`, built from GitHub on every push to `main`: root directory `site`, build command `npm run build`, deploy command `npx wrangler deploy`. `wrangler.jsonc` tells Cloudflare to serve the static pages in `dist/` and to send `/api/*` to `worker/index.ts`. Two limits to watch on the free plan: no single file over 25 MiB, and at most 20,000 files.
+
+The Réalisations map comes from `map/maroc.pmtiles` (Morocco, from OpenStreetMap via Protomaps). Cloudflare's static files ignore HTTP Range requests, which the map library needs to read a .pmtiles archive, so `scripts/build-map-tiles.mjs` unpacks it into one file per tile in `public/maps/tiles/` (about 13,000 files, not committed). It runs by itself before `npm run dev` and `npm run build`, and only redoes the work when the archive changes. After replacing the archive, keep the zooms and bounds in `src/components/RealisationsMap.astro` in step with what the script prints.
 
 ## Demandes de devis
 
