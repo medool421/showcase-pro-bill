@@ -57,5 +57,14 @@ const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} : tables de 
     </main>
     <SiteFooter />
     <WhatsAppButton />
+    <!-- Images that are in the first screen on some screens only (a card grid: three across on a computer, one on a
+         phone) are lazy in the HTML and marked data-eager-on-screen. Here, before they would load, the ones that are
+         in the first screen on this screen switch to eager. Lazy to eager costs nothing; the other way round would be
+         too late, as an eager image starts downloading as soon as it is read. -->
+    <script is:inline>
+      for (const img of document.querySelectorAll('img[data-eager-on-screen]')) {
+        if (img.getBoundingClientRect().top + scrollY < innerHeight) img.loading = 'eager';
+      }
+    </script>
   </body>
 </html>

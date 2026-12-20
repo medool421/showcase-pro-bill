@@ -10,7 +10,7 @@
     ],
     "description": "Rasson fabrique des tables de billard à Lushan, dans la province du Jiangxi, en Chine. L’entreprise a commencé en 1990 par la taille de l’ardoise de billard, puis a lancé sa propre marque en 2009. Ses tables sont aujourd’hui retenues par les grands circuits, dont la WPA et Matchroom, pour des compétitions comme la Mosconi Cup et le World Pool Championship.",
     "logo": {
-      "src": "brands/rasson.svg",
+      "src": "brands/rasson.png",
       "alt": "Rasson"
     },
     "order": 1
@@ -24,7 +24,7 @@
     ],
     "description": "Supreme est fabriqué au Royaume-Uni depuis 1985 par Heywood Pool & Snooker, dans ses ateliers de Heywood, dans le Lancashire. La marque conçoit et assemble des tables de pool anglais, faites à la main, pour la maison comme pour les salles de jeux. Ses tables sont reconnues par des champions du monde et par les instances du pool, et sont distribuées dans le monde entier.",
     "logo": {
-      "src": "brands/supreme.svg",
+      "src": "brands/supreme.png",
       "alt": "Supreme Pool",
       "colour": true
     },
@@ -40,7 +40,7 @@
       "Tables de snooker"
     ],
     "logo": {
-      "src": "brands/xingpai.svg",
+      "src": "brands/xingpai.png",
       "alt": "Xing Pai"
     },
     "order": 3
@@ -54,7 +54,7 @@
     ],
     "description": "Joy fabrique des tables de billard depuis 1998, à Qinhuangdao, en Chine, et se consacre au billard chinois 8 balles, le heyball. Ses tables sont les tables officielles des Heyball Masters, le grand circuit international de la discipline. La marque détient 7 brevets en Chine et 1 au Royaume-Uni, et environ 3 500 clubs Joy sont ouverts en Chine.",
     "logo": {
-      "src": "brands/joy.svg",
+      "src": "brands/joy.png",
       "alt": "Joy"
     },
     "order": 4
@@ -68,7 +68,7 @@
     ],
     "description": "CPBA fabrique des draps de billard professionnels. La marque est née en 2004, après huit ans de recherche, de développement et d’essais, et ne fait qu’une chose : du drap de billard. Tissé en laine australienne à haute ténacité, il donne une roule régulière et garde ses qualités de jeu après un usage intensif. Les draps CPBA sont utilisés dans des tournois professionnels à travers le monde, et la marque organise elle-même des compétitions internationales.",
     "logo": {
-      "src": "brands/cpba.svg",
+      "src": "brands/cpba.png",
       "alt": "CPBA"
     },
     "order": 5
@@ -82,7 +82,7 @@
     ],
     "description": "Aramith fabrique des billes de billard en Belgique, où elle est le seul fabricant de billes de billard. Produites par l’entreprise Saluc et vendues dans plus de 85 pays, ses billes sont utilisées par plus de 85 % des joueurs dans le monde et dans pratiquement tous les grands tournois, au pool, au snooker comme au carambole. Aramith fait partie du même groupe que les draps Iwan Simonis et Strachan.",
     "logo": {
-      "src": "brands/aramith.svg",
+      "src": "brands/aramith.png",
       "alt": "Aramith Billiard Balls"
     },
     "order": 6
@@ -96,7 +96,7 @@
     ],
     "description": "Dynaspheres fabrique des billes de billard en résine phénolique. La marque a été créée en 2010 par GDM Sports, en Belgique, pour concurrencer le seul fabricant de ce type de billes à l’époque. La fabrication d’un jeu dure 23 jours, en 49 étapes et 54 contrôles, et des jeux sont vérifiés en Chine, chez le fabricant XinBiing, puis à nouveau à leur arrivée au centre technique de Ranst, en Belgique. Sur toute la gamme, l’écart de poids entre les billes d’un même jeu ne dépasse pas 1,5 g. La marque propose des billes de pool, de pool anglais et de snooker.",
     "logo": {
-      "src": "brands/dynaspheres.svg",
+      "src": "brands/dynaspheres.png",
       "alt": "Dynaspheres"
     },
     "order": 7

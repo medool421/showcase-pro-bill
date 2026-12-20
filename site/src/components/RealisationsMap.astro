@@ -16,12 +16,16 @@ interface Props { references: CollectionEntry<'references'>[]; allHref?: string;
 const { references, allHref, headingLevel = 3 } = Astro.props;
 const H = `h${headingLevel}` as 'h2' | 'h3';
 
-// A venue's logo and photos, made small here: the list only shows them as thumbnails.
+// A venue's logo and photos, made small here: the list only shows them as thumbnails. A photo also gets a srcset (320
+// to 960 wide), as its card shows it between 170 and 365px wide: the browser picks the size the screen needs.
+const PHOTO_STEPS = [320, 480, 640, 960];
 async function shrink(img: { src: string; alt: string } | undefined, width: number) {
   const meta = localImage(img?.src);
   if (!img || !meta) return undefined;
-  const out = await getImage({ src: meta, width: Math.min(width, meta.width), format: 'webp', quality: 80 });
-  return { src: out.src, alt: img.alt };
+  const max = Math.min(width, meta.width);
+  const steps = width > 128 ? PHOTO_STEPS.filter((w) => w < max).concat(max) : undefined;
+  const out = await getImage({ src: meta, width: max, widths: steps, format: 'webp', quality: 80 });
+  return { src: out.src, srcset: steps ? out.srcSet.attribute : undefined, alt: img.alt };
 }
 const places = await Promise.all(references.filter((r) => r.data.location).map(async (r) => ({
   id: r.id, lat: r.data.location!.lat, lng: r.data.location!.lng,
@@ -201,7 +205,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 <script>
   type Place = { id: string; lat: number; lng: number; venue: string; type: string; city: string; installed: string;
     instagram?: string; maps?: string; logo?: Pic; photos: Pic[] };
-  type Pic = { src: string; alt: string };
+  type Pic = { src: string; srcset?: string; alt: string };
 
   // The map's colours are the design tokens, read from the section when the map loads (the map draws on a canvas and
   // cannot use CSS variables itself): the sea in surface, the land in surface-raised, roads in line, borders in
@@ -300,13 +304,21 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       clubs.replaceChildren(...group.map((p) => {
         const li = document.createElement('li'); li.className = 'realisations__club';
         const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
-        const pic = (img: Pic, cls: string) => { const i = el('img', cls); i.src = img.src; i.alt = img.alt; i.loading = 'lazy'; i.decoding = 'async'; return i; };
+        // These pictures come out of Astro's image service (getImage, in the frontmatter), as the Image component's
+        // would: data-image-component says so to the dev toolbar's audit, which otherwise asks for the Image component.
+        // sizes: a lone photo spans its card, two or three share it; tall boxes crop a photo, hence some margin.
+        const pic = (img: Pic, cls: string, sizes?: string) => {
+          const i = el('img', cls); i.dataset.imageComponent = 'true';
+          if (img.srcset && sizes) { i.srcset = img.srcset; i.sizes = sizes; }
+          i.src = img.src; i.alt = img.alt; i.loading = 'lazy'; i.decoding = 'async'; return i;
+        };
         // A card: the venue's photos as a band on top, its logo over the band's edge, its name, what was installed
         // (one chip per kind of table) and its Instagram page.
         if (p.photos.length) {
           const photos = el('div', 'realisations__club-photos');
           photos.style.setProperty('--n', String(Math.min(p.photos.length, 3)));
-          photos.append(...p.photos.slice(0, 3).map((ph) => pic(ph, 'realisations__club-photo')));
+          const sizes = p.photos.length === 1 ? '(min-width: 640px) 400px, 92vw' : '(min-width: 640px) 320px, 46vw';
+          photos.append(...p.photos.slice(0, 3).map((ph) => pic(ph, 'realisations__club-photo', sizes)));
           li.append(photos);
           li.classList.add('has-photos');
         }

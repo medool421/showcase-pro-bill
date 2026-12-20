@@ -25,7 +25,7 @@ const copies = Array.from({ length: count }, (_, i) => i > 0);
               rel={b.external ? 'noopener' : undefined}>
               {b.logo?.colour ? (
                 <img class="logos__img" src={b.logo.src} alt={b.logo.alt} width={Math.round(80 * b.logo.ratio)} height="80"
-                  loading="lazy" decoding="async" />
+                  loading="lazy" decoding="async" data-eager-on-screen />
               ) : b.logo ? (
                 <>
                   <span class:list={['logos__mark', { 'logos__mark--stacked': b.logo.ratio < 2.5 }]} aria-hidden="true"

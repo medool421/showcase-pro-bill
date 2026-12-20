@@ -126,10 +126,11 @@ const solutions = defineCollection({
 
 /**
  * Brands the company distributes, shown in the home page's "Marques" section and on /marques.
- * logo: an SVG in src/assets/brands/, written "brands/rasson.svg" (one colour is enough: the site redraws it in
- * ivory). Until the file exists, leave logo out and set logoNote to "logo à fournir": the site shows the brand name
- * as a wordmark instead. colour: true shows the logo in its own colours instead, for a shaded logo that one colour
- * would make unreadable. scripts/build-brand-logo.mjs makes either kind from the brand's image.
+ * logo: a PNG (transparent background) or a vector SVG in src/assets/brands/, written "brands/rasson.png" (one
+ * colour is enough: the site redraws it in ivory). Until the file exists, leave logo out and set logoNote to
+ * "logo à fournir": the site shows the brand name as a wordmark instead. colour: true shows the logo in its own
+ * colours instead, for a shaded logo that one colour would make unreadable. scripts/build-brand-logo.mjs makes either
+ * kind from the brand's image.
  */
 const brands = defineCollection({
   loader: file('src/content/brands.json'),
@@ -141,7 +142,7 @@ const brands = defineCollection({
     /** Pro Billard is the brand's exclusive dealer in Morocco: a badge says so on its pages and cards. */
     exclusive: z.boolean().default(false),
     logo: z.object({
-      src: z.string().regex(/^brands\/[\w-]+\.svg$/, 'Un fichier SVG dans src/assets/brands/'),
+      src: z.string().regex(/^brands\/[\w-]+\.(png|svg)$/, 'Un fichier PNG ou SVG dans src/assets/brands/'),
       alt: z.string(),
       colour: z.boolean().default(false),
     }).optional(),

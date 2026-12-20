@@ -5,23 +5,26 @@ import { Image } from 'astro:assets';
 import TableDrawing from './TableDrawing.astro';
 import { localImage, widthsFor, type Photo } from '../lib/photos';
 export type { Photo };
-/** priority: the page's main photo (eager, high fetch priority). eager: a photo in the first screen (eager only).
+/** priority: the page's main photo (eager, high fetch priority). eager: a photo that may be in the first screen, such
+    as the first cards of a grid: it loads at once where it is in the first screen, and lazily elsewhere (see the
+    data-eager-on-screen script in layouts/Base.astro).
     tint: a cloth layer (grey shading, transparent elsewhere) recoloured with tintColour over the photo. */
 interface Props { image?: Photo; alt?: string; ratio?: string; hint?: string; caption?: string; priority?: boolean; eager?: boolean; sizes?: string; class?: string; tint?: string; tintColour?: string }
 const { image, alt, ratio = '4/3', hint, caption, priority = false, eager = false, sizes = '100vw', class: cls, tint, tintColour } = Astro.props;
 const meta = localImage(image?.src);
 const label = image?.alt ?? alt;
-const loading = priority || eager ? 'eager' : 'lazy';
+const loading = priority ? 'eager' : 'lazy';
 const fetchpriority = priority ? 'high' : undefined;
+const onScreen = !priority && eager ? { 'data-eager-on-screen': '' } : {};
 ---
 <figure class:list={['ub-photo', image?.cutout && 'ub-photo--cutout', cls]}>
   <div class="ub-photo__frame" style={`aspect-ratio: ${ratio.replace('/', ' / ')}`}>
     {image && meta ? (
       <Image src={meta} alt={image.alt} widths={widthsFor(meta)} sizes={sizes} format="webp" quality={80}
-        loading={loading} decoding="async" fetchpriority={fetchpriority} />
+        loading={loading} decoding="async" fetchpriority={fetchpriority} {...onScreen} />
     ) : image ? (
       <img src={image.src} srcset={image.srcset} sizes={image.sizes ?? sizes} alt={image.alt} width={image.width} height={image.height}
-        loading={loading} decoding="async" fetchpriority={fetchpriority} />
+        loading={loading} decoding="async" fetchpriority={fetchpriority} {...onScreen} />
     ) : (
       <div class="ub-photo__empty" role="img" aria-label={'Emplacement photo' + (label ? ' : ' + label : '')}>
         {['ss', 'se', 'es', 'ee'].map((m) => <i class={`ub-photo__mark ub-photo__mark--${m}`} />)}

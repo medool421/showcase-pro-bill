@@ -18,7 +18,7 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
       <li class="brand-card">
         <div class="brand-card__logo">
           {logo?.colour
-            ? <img src={logo.src} alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+            ? <img src={logo.src} alt="" loading="lazy" decoding="async" data-eager-on-screen={i < 3 ? '' : undefined} />
             : logo
             ? <span class="brand__mark" aria-hidden="true" style={`--logo-src: url(${JSON.stringify(logo.src)})`}></span>
             : <span class="brand-card__word" aria-hidden="true">{c.name}</span>}
