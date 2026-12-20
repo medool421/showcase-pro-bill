@@ -1,0 +1,29 @@
+{
+  "venue": "The Black Spot",
+  "clientType": "Club",
+  "city": "Marrakech",
+  "year": 2026,
+  "order": 0,
+  "installed": "",
+  "location": {
+    "lat": 31.6375076,
+    "lng": -8.0151677
+  },
+  "instagram": "https://www.instagram.com/theblackspotacademy/",
+  "maps": "https://maps.app.goo.gl/EBW6Xb92hB4mVjReA",
+  "logo": {
+    "src": "photos/realisations/blackspot-logo.jpg",
+    "alt": "Logo The Black Spot",
+    "width": 150,
+    "height": 150
+  },
+  "images": [
+    {
+      "src": "photos/realisations/blackspot-salle.jpg",
+      "alt": "Salle de billard de The Black Spot, Marrakech",
+      "width": 720,
+      "height": 1280
+    }
+  ],
+  "sample": false
+}
