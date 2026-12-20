@@ -176,12 +176,6 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   .realisations-pin.has-count .realisations-pin__name[data-side^="top-"] { inset-block-end: calc(50% + 11px); }
   .realisations-pin.has-count .realisations-pin__name[data-side^="bottom-"] { inset-block-start: calc(50% + 11px); }
   .realisations-pin.is-active .realisations-pin__name { color: var(--brass-text); font-weight: 600; }
-  /* A chosen city: its pin steps aside for one brass pin per club, each with the club's name. */
-  .realisations-pin.is-open { visibility: hidden; pointer-events: none; }
-  .realisations-pin--club::before { background: var(--brass); }
-  .realisations-pin--club .realisations-pin__name { color: var(--brass-text); font-weight: 600; }
-  .realisations__club.is-flash { animation: realisations-flash 1.2s ease-out; }
-  @keyframes realisations-flash { from { box-shadow: 0 0 0 2px var(--brass); } to { box-shadow: 0 0 0 2px transparent; } }
   .realisations-pin:hover::before { transform: scale(1.35); }
   .realisations-pin.is-active::before { transform: scale(1.6); outline: 1px solid var(--ink); outline-offset: 1px; }
   .realisations-pin.is-active .realisations-pin__count { transform: scale(1.3); }
@@ -294,9 +288,6 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     const cities = new Map<string, Place[]>();
     for (const p of places) cities.set(p.city, [...(cities.get(p.city) ?? []), p]);
     const pins = new Map<string, HTMLButtonElement>();
-    // Once a city is chosen, its pin gives way to one pin per club (removed again when going back to all cities).
-    let clubPins: { el: HTMLButtonElement; marker: any }[] = [];
-    const clearClubPins = () => { clubPins.forEach((c) => c.marker.remove()); clubPins = []; pins.forEach((pin) => pin.classList.remove('is-open')); };
     let map: any = null, maplibre: any = null, home: any = null;
     const count = (n: number) => `${n} ${n > 1 ? 'réalisations' : 'réalisation'}`;
 
@@ -365,34 +356,15 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       };
       if (!map) { toList(); return; }
       map.once('moveend', toList);
-      // Each club gets its own pin, named; pressing one brings its card into view. The city's pin steps aside meanwhile.
-      clearClubPins();
-      pins.get(city)?.classList.add('is-open');
-      const cards = [...clubs.children] as HTMLElement[];
-      clubPins = group.map((p, i) => {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = 'realisations-pin realisations-pin--club';
-        el.setAttribute('aria-label', `${p.venue} : voir sa fiche`);
-        const name = document.createElement('span'); name.className = 'realisations-pin__name'; name.setAttribute('aria-hidden', 'true'); name.textContent = p.venue;
-        name.style.visibility = 'hidden'; // until placed, once the zoom has finished
-        el.append(name);
-        el.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const card = cards[i];
-          if (!card) return;
-          card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-          card.classList.remove('is-flash'); void card.offsetWidth; card.classList.add('is-flash');
-        });
-        return { el, marker: new maplibre.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map) };
-      });
-      // Zoom so that all its clubs fit, centred on them.
-      const lngs = group.map((p) => p.lng), lats = group.map((p) => p.lat);
+      // Centred on the city's pin (it stands at its first installation), and wide enough for all of them: the box
+      // reaches as far on each side of the pin as the farthest installation does.
+      const pin = group[0];
+      const dx = Math.max(...group.map((p) => Math.abs(p.lng - pin.lng))), dy = Math.max(...group.map((p) => Math.abs(p.lat - pin.lat)));
       if (group.length > 1) {
-        map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
-          { padding: 80, maxZoom: 13, duration: reduce ? 0 : 900 });
+        map.fitBounds([[pin.lng - dx, pin.lat - dy], [pin.lng + dx, pin.lat + dy]],
+          { padding: 80, maxZoom: 11, duration: reduce ? 0 : 900 });
       } else {
-        map.easeTo({ center: [group[0].lng, group[0].lat], zoom: 13, duration: reduce ? 0 : 900 });
+        map.easeTo({ center: [group[0].lng, group[0].lat], zoom: 9, duration: reduce ? 0 : 900 });
       }
     }
 
@@ -400,7 +372,6 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     let chosen: string | null = null;
     function showAll() {
       chosen = null;
-      clearClubPins();
       pins.forEach((pin) => { pin.classList.remove('is-active'); pin.setAttribute('aria-pressed', 'false'); });
       cityBox.hidden = true;
       hint.hidden = false;
@@ -475,16 +446,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       // name (with a little air between them) and stays inside the map. A name with no free side is hidden until zooming makes room;
       // cities with the most real clubs are placed first, so they keep theirs. Again after every move, as zooming brings pins closer or apart.
       const placeNames = () => {
-        const shown = [...pins.values()].filter((pin) => !pin.classList.contains('is-open')).concat(clubPins.map((c) => c.el));
-        const taken: DOMRect[] = shown.map((pin) => { const r = pin.getBoundingClientRect(); return new DOMRect(r.x + 14, r.y + 14, r.width - 28, r.height - 28); });
+        const taken: DOMRect[] = [...pins.values()].map((pin) => { const r = pin.getBoundingClientRect(); return new DOMRect(r.x + 14, r.y + 14, r.width - 28, r.height - 28); });
         const box = mapBox.getBoundingClientRect();
         const outside = (a: DOMRect) => a.left < box.left + 4 || a.right > box.right - 4 || a.top < box.top + 4 || a.bottom > box.bottom - 4;
         const gap = 4;
         const hits = (a: DOMRect) => outside(a) || taken.some((b) => a.left < b.right + gap && a.right > b.left - gap && a.top < b.bottom + gap && a.bottom > b.top - gap);
         // Real clubs (with photos) count far more than the examples.
         const weight = (city: string) => (cities.get(city) ?? []).reduce((w, p) => w + (p.photos.length ? 100 : 1), 0);
-        const order = [...clubPins.map((c) => c.el), ...[...pins.entries()].filter(([, pin]) => !pin.classList.contains('is-open'))
-          .sort((a, b) => weight(b[0]) - weight(a[0])).map(([, pin]) => pin)];
+        const order = [...pins.entries()].sort((a, b) => weight(b[0]) - weight(a[0])).map(([, pin]) => pin);
         for (const pin of order) {
           const name = pin.querySelector<HTMLElement>('.realisations-pin__name');
           if (!name) continue;
