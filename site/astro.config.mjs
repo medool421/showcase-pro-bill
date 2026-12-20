@@ -2,9 +2,10 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 
-// Static output. The site URL goes in `site` once the domain is known (canonical links, sitemap).
+// Static output. `site` is the public address, for canonical links and a sitemap when they are added.
 // French only for now; Arabic (right to left) and English come later as locales.
 export default defineConfig({
+  site: 'https://probillard.ma',
   integrations: [react()],
   // MapLibre (the Réalisations map) finds its worker file next to its own code; Vite's dependency bundling in dev
   // would move the code and lose the worker, so it is left as it is.
