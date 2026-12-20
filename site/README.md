@@ -24,16 +24,16 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 
 The quote form posts to `functions/api/devis.ts`, a Cloudflare Pages Function deployed with the site. It checks the request with the same rules as the form (`src/lib/quote.ts`), silently drops requests whose spam trap is filled, and emails the lead to the company through Brevo. When the client gave an e-mail, "Répondre" in the mailbox answers the client directly.
 
-Its settings live in the Cloudflare Pages project (Settings > Variables and secrets), not in `.env`:
+Its settings live in the Cloudflare Pages project (Settings > Variables and secrets), not in `.env`. The repository has no `wrangler.toml` on purpose: with one, Cloudflare takes its settings from the file and locks them in the dashboard.
 
 | Variable | Effect |
 | --- | --- |
 | `BREVO_API_KEY` | Secret. Brevo > SMTP & API > API keys. |
 | `QUOTE_TO` | Who receives the leads, comma-separated. |
 | `QUOTE_FROM` | The sender, verified in Brevo. Use the company's own domain (for example `devis@probillard.ma`): Gmail addresses sent through Brevo are often refused. |
-| `QUOTE_FROM_NAME` | Sender name, `Site Pro Billard` by default (in `wrangler.toml`). |
+| `QUOTE_FROM_NAME` | Optional sender name, `Site Pro Billard` by default. |
 | `QUOTE_DRY_RUN` | `true` logs the email instead of sending it. Local testing only. |
-| `LEADS` | Optional KV binding (see `wrangler.toml`): keeps a copy of every lead, so none is lost if the email fails. |
+| `LEADS` | Optional KV binding (Settings > Bindings, a KV namespace named `LEADS`): keeps a copy of every lead, so none is lost if the email fails. |
 
 To try it locally: copy `.dev.vars.example` to `.dev.vars`, set `PUBLIC_QUOTE_ENDPOINT=/api/devis` in `.env`, then run `npm run dev:pages` (the site with its function, at http://localhost:8788). With `QUOTE_DRY_RUN=true` the email prints in the terminal.
 
