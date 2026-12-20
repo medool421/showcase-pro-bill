@@ -125,16 +125,17 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
      Lagouira) and the chosen city's list sits beside it. */
   @media (min-width: 1024px) {
     .realisations { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "map panel" "map all"; grid-template-rows: 1fr auto; align-items: start; gap: var(--space-6) var(--space-16); }
-    /* The map is at least this tall and otherwise as tall as the column beside it, so the two always end level, even if
-       a city's cards run longer (MapLibre redraws itself when its box changes size). */
-    .realisations__map { grid-area: map; align-self: stretch; block-size: auto; min-block-size: min(680px, max(82vh, 640px)); }
+    /* The map keeps one height whatever the city: when a city's cards run longer than it, the map stays put under the
+       header while they scroll past beside it, instead of stretching to match. */
+    .realisations__map { grid-area: map; align-self: start; block-size: min(680px, max(82vh, 640px));
+      position: sticky; inset-block-start: calc(var(--header-height) + var(--space-4)); }
     /* The column beside the map is filled top to bottom: the chosen city's cards stretch down to the button, and each
        card's photos take whatever height its text leaves (taller photos for a short card, shorter for a long one). */
     .realisations__panel { grid-area: panel; align-self: stretch; }
     .realisations.has-js .realisations__panel { display: flex; flex-direction: column; }
     .realisations__city:not([hidden]) { display: flex; flex-direction: column; flex: 1; }
     .realisations__clubs { display: flex; flex-direction: column; flex: 1; }
-    .realisations__club.has-photos { display: flex; flex-direction: column; flex: 1 0 auto; } /* grows, never shrinks below its text: with two or three clubs, the cards run longer than the map and the map grows to match */
+    .realisations__club.has-photos { display: flex; flex-direction: column; flex: 1 0 auto; } /* grows, never shrinks below its text: with several clubs the cards simply run longer than the map */
     /* contain: size keeps the photos from setting the column's height (the map does); they get at least 160px. */
     .realisations__club.has-photos .realisations__club-photos { flex: 1; contain: size; min-block-size: 160px; grid-template-rows: minmax(0, 1fr); }
     .realisations__all { grid-area: all; justify-items: start; align-self: end; }
