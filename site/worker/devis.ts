@@ -1,10 +1,10 @@
 // POST /api/devis: receives the quote form's JSON, checks it, and emails the lead to the company through Brevo.
-// A Cloudflare Pages Function: Cloudflare deploys everything in functions/ next to the static site in dist/.
-// Settings are in the Pages project (Settings > Variables and secrets); for local runs, in .dev.vars. See the README.
+// Called by the Worker in worker/index.ts. Settings are in the Worker (Settings > Variables and secrets);
+// for local runs, in .dev.vars. See the README.
 
-import { CLIENT_TYPES, PROJECTS, QUOTE_LABELS, QUOTE_MAX, isClientType, isProject, validateQuote, type QuoteKey, type QuoteValues } from '../../src/lib/quote';
+import { CLIENT_TYPES, PROJECTS, QUOTE_LABELS, QUOTE_MAX, isClientType, isProject, validateQuote, type QuoteKey, type QuoteValues } from '../src/lib/quote';
 
-interface Env {
+export interface DevisEnv {
   /** Brevo API key (SMTP & API > API keys). A secret. */
   BREVO_API_KEY?: string;
   /** Who receives the leads. Several addresses are separated by commas. */
@@ -17,7 +17,6 @@ interface Env {
   /** Optional KV namespace: when bound, every lead is also kept there, so none is lost if the email fails. */
   LEADS?: { put(key: string, value: string): Promise<void> };
 }
-interface Context { request: Request; env: Env; waitUntil(p: Promise<unknown>): void }
 
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 /** Far more than the longest valid request (about 4 KB of text). */
@@ -26,7 +25,7 @@ const MAX_BODY = 16_384;
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-export const onRequestPost = async ({ request, env }: Context): Promise<Response> => {
+export async function handleDevis(request: Request, env: DevisEnv): Promise<Response> {
   // Only the site's own pages may post here.
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) return json(403, { ok: false });
@@ -92,7 +91,7 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
     return json(502, { ok: false });
   }
   return json(200, { ok: true });
-};
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 

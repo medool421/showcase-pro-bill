@@ -1,5 +1,5 @@
 // The quote request: its fields, labels and validation. Shared by the form (src/components/QuoteForm.tsx) and the
-// Cloudflare function that receives it (functions/api/devis.ts), so both apply the same rules.
+// Cloudflare Worker that receives it (worker/devis.ts), so both apply the same rules.
 // No imports: the function bundles this file on its own.
 
 export type QuoteKey = 'societe' | 'type' | 'nom' | 'telephone' | 'email' | 'ville' | 'message';

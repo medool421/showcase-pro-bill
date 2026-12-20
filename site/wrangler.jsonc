@@ -1,0 +1,19 @@
+// The Cloudflare Worker that serves the site: the static pages built into dist/, and worker/index.ts for /api/*.
+// Cloudflare builds it from GitHub (root directory: site, build: npm run build, deploy: npx wrangler deploy).
+// Secrets and settings (BREVO_API_KEY, QUOTE_TO, QUOTE_FROM...) are set in the dashboard, never here: keep_vars stops
+// a deploy from erasing them. See the README, "Demandes de devis".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "showcase-pro-bill",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
