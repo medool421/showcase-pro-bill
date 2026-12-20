@@ -18,7 +18,26 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 | Variable | Effect |
 | --- | --- |
 | `PUBLIC_DEMO_MODE` | `true` by default: shows the "version de travail" notice, the "À fournir" markers and unanswered FAQ entries, includes entries marked `"sample": true`, and simulates the quote form when no endpoint is set. Set to `false` for launch: all of these disappear. |
-| `PUBLIC_QUOTE_ENDPOINT` | The URL the quote form posts its JSON to (the function that emails and stores the lead). Without it, and outside demo mode, the form shows its failure message. |
+| `PUBLIC_QUOTE_ENDPOINT` | The URL the quote form posts its JSON to: `/api/devis` on Cloudflare. Without it, and outside demo mode, the form shows its failure message. |
+
+## Demandes de devis
+
+The quote form posts to `functions/api/devis.ts`, a Cloudflare Pages Function deployed with the site. It checks the request with the same rules as the form (`src/lib/quote.ts`), silently drops requests whose spam trap is filled, and emails the lead to the company through Brevo. When the client gave an e-mail, "Répondre" in the mailbox answers the client directly.
+
+Its settings live in the Cloudflare Pages project (Settings > Variables and secrets), not in `.env`:
+
+| Variable | Effect |
+| --- | --- |
+| `BREVO_API_KEY` | Secret. Brevo > SMTP & API > API keys. |
+| `QUOTE_TO` | Who receives the leads, comma-separated. |
+| `QUOTE_FROM` | The sender, verified in Brevo. Use the company's own domain (for example `devis@probillard.ma`): Gmail addresses sent through Brevo are often refused. |
+| `QUOTE_FROM_NAME` | Sender name, `Site Pro Billard` by default (in `wrangler.toml`). |
+| `QUOTE_DRY_RUN` | `true` logs the email instead of sending it. Local testing only. |
+| `LEADS` | Optional KV binding (see `wrangler.toml`): keeps a copy of every lead, so none is lost if the email fails. |
+
+To try it locally: copy `.dev.vars.example` to `.dev.vars`, set `PUBLIC_QUOTE_ENDPOINT=/api/devis` in `.env`, then run `npm run dev:pages` (the site with its function, at http://localhost:8788). With `QUOTE_DRY_RUN=true` the email prints in the terminal.
+
+Before launch, add a rate-limiting rule for `/api/devis` in the Cloudflare dashboard (Security > WAF > Rate limiting rules), for example 5 requests a minute per IP.
 
 ## Where things are
 

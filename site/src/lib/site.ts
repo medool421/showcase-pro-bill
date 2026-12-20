@@ -70,9 +70,9 @@ export function whatsappHref(phone: string): string {
   return 'https://wa.me/' + (digits.startsWith('0') ? '212' + digits.slice(1) : digits);
 }
 
-/** The table types the quote form offers to tick (its "projet" field). */
-export type QuoteProject = 'pool' | 'snooker';
-export type ClientTypeValue = 'hotel' | 'salle' | 'cafe' | 'club' | 'autre';
+/** The table types the quote form offers to tick (its "projet" field), and the establishment types: see lib/quote.ts. */
+import type { ClientTypeValue, QuoteProject } from './quote';
+export type { ClientTypeValue, QuoteProject };
 
 /** Quote page with a project (and a client type) chosen in advance. */
 export function quoteHref(projet?: QuoteProject, type?: ClientTypeValue): string {

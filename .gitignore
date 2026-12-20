@@ -18,3 +18,7 @@ desktop.ini
 
 # Raw product photos, collected before they are optimised into the site
 photos-produits/
+
+# Cloudflare local settings and cache
+.dev.vars
+.wrangler/

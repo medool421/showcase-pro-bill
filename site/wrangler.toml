@@ -1,0 +1,14 @@
+# Cloudflare Pages settings. The static site is dist/ (npm run build); functions/ holds the quote endpoint.
+# Secrets (BREVO_API_KEY) are never written here: set them in the Pages project, or in .dev.vars for local runs.
+name = "pro-billard"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"
+
+[vars]
+QUOTE_FROM_NAME = "Site Pro Billard"
+
+# Optional: keep a copy of every lead in a KV namespace, so none is lost if the email fails.
+# Create it in the Cloudflare dashboard (Storage > KV), then uncomment and paste its id.
+# [[kv_namespaces]]
+# binding = "LEADS"
+# id = ""

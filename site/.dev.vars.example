@@ -1,0 +1,15 @@
+# Settings for the quote function when it runs locally (npm run dev:pages). Copy to .dev.vars and fill in.
+# On Cloudflare, the same names go in the Pages project: Settings > Variables and secrets.
+
+# Log the email in the terminal instead of sending it. Remove (or set to false) to really send through Brevo.
+QUOTE_DRY_RUN=true
+
+# Brevo API key: Brevo > SMTP & API > API keys. Keep it secret: .dev.vars is never committed.
+BREVO_API_KEY=
+
+# Who receives the leads (several addresses separated by commas).
+QUOTE_TO=probillard@gmail.com
+
+# The sender. It must be verified in Brevo (Senders, domains & dedicated IPs), and should be on the company's
+# own domain (for example devis@probillard.ma): mail sent "from" a Gmail address through Brevo is often refused.
+QUOTE_FROM=

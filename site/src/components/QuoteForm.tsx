@@ -2,28 +2,10 @@
 // Posts JSON to `endpoint`. With no endpoint it simulates the send in demo mode, and fails openly otherwise.
 // method="post" so that a submit before hydration never puts personal data in the address bar.
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-
-type Key = 'societe' | 'type' | 'nom' | 'telephone' | 'email' | 'ville' | 'message';
-type Project = 'pool' | 'snooker';
-interface Values { societe: string; type: string; nom: string; telephone: string; email: string; ville: string; projets: Project[]; message: string; website: string }
-type Errors = Partial<Record<Key, string>>;
-
-const CLIENT_TYPES = [['hotel', 'Hôtel'], ['salle', 'Salle de jeux'], ['cafe', 'Café'], ['club', 'Club'], ['autre', 'Autre']] as const;
-const PROJECTS: [Project, string][] = [['pool', 'Pool 7FT'], ['snooker', 'Snooker']];
-const LABELS: Record<Key, string> = { societe: 'Société ou établissement', type: 'Type d’établissement', nom: 'Nom et prénom', telephone: 'Téléphone', email: 'E-mail', ville: 'Ville', message: 'Votre message' };
-const EMPTY: Values = { societe: '', type: '', nom: '', telephone: '', email: '', ville: '', projets: [], message: '', website: '' };
-
-export function validateQuote(x: Values): Errors {
-  const er: Errors = {};
-  if (!x.societe.trim()) er.societe = 'Indiquez le nom de votre société ou établissement.';
-  if (!x.type) er.type = 'Choisissez le type d’établissement.';
-  if (!x.nom.trim()) er.nom = 'Indiquez votre nom.';
-  const digits = x.telephone.replace(/\D/g, '');
-  if (!digits) er.telephone = 'Indiquez un numéro pour vous rappeler.';
-  else if (digits.length < 9) er.telephone = 'Ce numéro semble incomplet. Exemple : 06 12 34 56 78.';
-  if (x.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email.trim())) er.email = 'Cette adresse e-mail n’est pas valide.';
-  return er;
-}
+import {
+  CLIENT_TYPES, EMPTY_QUOTE as EMPTY, PROJECTS, QUOTE_LABELS as LABELS, QUOTE_MAX, isClientType, isProject, validateQuote,
+  type QuoteErrors as Errors, type QuoteKey as Key, type QuoteProject as Project, type QuoteValues as Values,
+} from '../lib/quote';
 
 const PATHS: Record<string, string[]> = {
   check: ['M5 12.5l4.5 4.5L19 7'],
@@ -69,9 +51,9 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
   // /devis?projet=snooker&type=salle ticks that table type and picks that client type. Only known values are read; nothing else from the URL.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const asked = params.getAll('projet').filter((p): p is Project => PROJECTS.some(([k]) => k === p));
+    const asked = params.getAll('projet').filter(isProject);
     const type = params.get('type');
-    const knownType = CLIENT_TYPES.some(([k]) => k === type) ? type! : '';
+    const knownType = isClientType(type) ? type : '';
     if (asked.length || knownType) setV((cur) => ({ ...cur, type: knownType || cur.type, projets: Array.from(new Set([...cur.projets, ...asked])) }));
   }, []);
   useEffect(() => { if (status === 'sent') sentRef.current?.focus(); }, [status]);
@@ -138,7 +120,7 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
     );
   }
   const input = (k: Exclude<Key, 'type' | 'message'>, extra: Record<string, string> = {}) => (a: Record<string, string | undefined>) => (
-    <input className="ub-input" name={k} value={v[k]} onChange={(e) => set(k, e.target.value)} {...extra} {...a} />
+    <input className="ub-input" name={k} value={v[k]} maxLength={QUOTE_MAX[k]} onChange={(e) => set(k, e.target.value)} {...extra} {...a} />
   );
 
   const errKeys = Object.keys(errors) as Key[];
@@ -206,7 +188,7 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
           </div>
         </fieldset>
         {field('message', (a) => (
-          <textarea className="ub-input" name="message" rows={4} value={v.message} placeholder="Nombre de tables, surface de la salle, délai souhaité" onChange={(e) => set('message', e.target.value)} {...a} />
+          <textarea className="ub-input" name="message" rows={4} maxLength={QUOTE_MAX.message} value={v.message} placeholder="Nombre de tables, surface de la salle, délai souhaité" onChange={(e) => set('message', e.target.value)} {...a} />
         ), { optional: true, wide: true })}
         {/* Left empty by people; filled by spam robots. The endpoint drops any request where it is set. */}
         <div className="ub-sr" aria-hidden="true">
