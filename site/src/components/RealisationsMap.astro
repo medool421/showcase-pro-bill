@@ -203,6 +203,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 </style>
 
 <script>
+  import { onPage } from '../lib/page';
+
   type Place = { id: string; lat: number; lng: number; venue: string; type: string; city: string; installed: string;
     instagram?: string; maps?: string; logo?: Pic; photos: Pic[] };
   type Pic = { src: string; srcset?: string; alt: string };
@@ -275,7 +277,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     };
   }
 
-  function setUp(root: HTMLElement) {
+  function setUp(root: HTMLElement, signal: AbortSignal) {
     const places: Place[] = JSON.parse(root.dataset.places ?? '[]');
     const mapBox = root.querySelector<HTMLElement>('.realisations__map')!;
     const container = root.querySelector<HTMLElement>('[data-map]')!;
@@ -410,6 +412,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       ml.setWorkerUrl(workerUrl);
       maplibre = ml;
       const style = await makeStyle(location.origin, tokens(root), [...cities.keys()]);
+      // The visitor may have left the page while the map's code loaded.
+      if (signal.aborted) return;
       // Morocco, from Tanger to Lagouira, with a margin.
       const bounds: [[number, number], [number, number]] = [[-17.3, 20.7], [-0.9, 36.0]];
       map = new ml.Map({
@@ -493,7 +497,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       load().catch((err) => { root.classList.remove('has-js'); console.error('Carte des réalisations :', err); });
     }, { rootMargin: '300px 0px' });
     io.observe(mapBox);
+    // Leaving the page: stop watching, and free the map and its WebGL context.
+    signal.addEventListener('abort', () => { io.disconnect(); map?.remove(); map = null; });
   }
 
-  document.querySelectorAll<HTMLElement>('[data-realisations]').forEach(setUp);
+  // On every page that has the map (see lib/page.ts). This script is a file of its own, run once: the router does not
+  // run it again, so the set-up must be registered.
+  onPage('realisations-map', (signal) => {
+    document.querySelectorAll<HTMLElement>('[data-realisations]').forEach((root) => setUp(root, signal));
+  });
 </script>

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Reveal from '../components/Reveal.astro';
 import PhotoFrame from '../components/PhotoFrame.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import ToProvide from '../components/ToProvide.astro';
@@ -29,10 +30,10 @@ const principles = [
 
   <section class="section" aria-labelledby="offre-title">
     <div class="container split">
-      <div class="split__head">
+      <Reveal class="split__head">
         <h2 id="offre-title" class="title">Ce que nous faisons</h2>
-      </div>
-      <ul class="offer">
+      </Reveal>
+      <ul class="offer" data-reveal-stagger>
         {offer.map((o) => (
           <li>
             <h3 class="heading">{o.title}</h3>
@@ -46,10 +47,10 @@ const principles = [
 
   <section class="section section--alt" aria-labelledby="facon-title">
     <div class="container">
-      <div class="section__head">
+      <Reveal class="section__head">
         <h2 id="facon-title" class="title">Notre façon de travailler</h2>
-      </div>
-      <div class="grid grid--3 principles">
+      </Reveal>
+      <div class="grid grid--3 principles" data-reveal-stagger>
         {principles.map((p) => <div><h3 class="heading">{p.title}</h3><p>{p.text}</p></div>)}
       </div>
       <div class="section__foot">

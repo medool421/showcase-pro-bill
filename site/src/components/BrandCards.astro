@@ -11,7 +11,7 @@ const { cards, prefix, moreLabel } = Astro.props;
 const marks = new Map((await getBrandMarks()).map((m) => [m.id, m]));
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
-<ul class="brand-cards">
+<ul class="brand-cards" data-reveal-stagger>
   {cards.map((c, i) => {
     const logo = marks.get(c.id)?.logo;
     return (

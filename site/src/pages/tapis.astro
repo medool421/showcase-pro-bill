@@ -27,7 +27,7 @@ const names = cloths.map((c) => marks.get(c.data.brand.id)!.name);
   <section class="section section--after-head" aria-label="Tapis par marque">
     <div class="container">
       {cloths.length > 0 ? (
-        <ul class="brand-list">
+        <ul class="brand-list" data-reveal-stagger>
           {cloths.map((c) => {
             const m = marks.get(c.data.brand.id)!;
             return (

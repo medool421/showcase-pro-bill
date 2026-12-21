@@ -26,7 +26,7 @@ const logos = new Map((await getBrandMarks()).map((m) => [m.id, m.logo]));
   <section class="section section--after-head marques-list" aria-label="Liste des marques">
     <div class="container">
       {brands.length > 0 ? (
-        <ul class="brand-list">
+        <ul class="brand-list" data-reveal-stagger>
           {brands.map((b) => (
             <li class="brand" id={b.id}>
               <div class="brand__logo">

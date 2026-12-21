@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import HomeHero from '../components/HomeHero.astro';
+import Reveal from '../components/Reveal.astro';
 import ProductCard from '../components/ProductCard.astro';
 import RangePlan from '../components/RangePlan.astro';
 import CardSlideshow from '../components/CardSlideshow.astro';
@@ -57,7 +58,7 @@ const quoteDark = !showReferences;
   {brandMarks.length > 0 && (
     <section class="section section--salle brands-strip" data-theme="dark" aria-labelledby="marques-title">
       <div class="container">
-        <h2 id="marques-title" class="heading brands-strip__title">Marques que nous distribuons</h2>
+        <h2 id="marques-title" class="heading brands-strip__title" data-reveal>Marques que nous distribuons</h2>
         <LogoCarousel brands={brandMarks} variant="marquee" label="Marques distribuées" />
       </div>
     </section>
@@ -67,11 +68,11 @@ const quoteDark = !showReferences;
 
   <section class="section section--alt" aria-labelledby="catalogue-title">
     <div class="container">
-      <div class="section__head">
+      <Reveal class="section__head">
         <h2 id="catalogue-title" class="title">Le catalogue</h2>
         <p class="lead">Des tables de pool Rasson et Supreme, et des tables de snooker Rasson et Xing Pai.</p>
-      </div>
-      <div class="grid grid--3 home-catalogue">
+      </Reveal>
+      <div class="grid grid--3 home-catalogue" data-reveal-stagger>
         {/* Pool cards are titled by brand alone ("Rasson"); any other type keeps its full label ("Snooker 12FT …").
             Each opens its brand page (/billard/rasson). */}
         {poolBrands.map((g) => (
@@ -100,10 +101,10 @@ const quoteDark = !showReferences;
   {showReferences && (
     <section class="section section--salle" data-theme="dark" aria-labelledby="realisations-title">
       <div class="container">
-        <div class="section__head">
+        <Reveal class="section__head">
           <h2 id="realisations-title" class="title">Réalisations</h2>
           <p class="lead">Les clubs et salles équipés par Pro Billard partout au Maroc. Choisissez une ville sur la carte pour les découvrir.</p>
-        </div>
+        </Reveal>
         <RealisationsMap references={references} allHref="/realisations" />
       </div>
     </section>
@@ -111,7 +112,7 @@ const quoteDark = !showReferences;
 
   <section class:list={['section', quoteDark ? 'section--salle' : 'section--alt']} data-theme={quoteDark ? 'dark' : undefined} id="devis">
     <div class="container">
-      <div class="quote-layout">
+      <div class="quote-layout" data-reveal>
         <QuoteForm client:visible endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
         <aside class="quote-aside" aria-labelledby="apres-title">
           <h2 id="apres-title" class="heading">Après votre demande</h2>

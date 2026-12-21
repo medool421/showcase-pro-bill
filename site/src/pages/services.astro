@@ -24,7 +24,7 @@ const services = [
   </div>
 
   <section class="section section--after-head" aria-label="Liste des services">
-    <div class="container service-list">
+    <div class="container service-list" data-reveal-stagger>
       {services.map((s) => (
         <section class="service" id={s.id} aria-labelledby={`${s.id}-title`}>
           <h2 id={`${s.id}-title`} class="heading">{s.title}</h2>
@@ -38,7 +38,7 @@ const services = [
   </section>
 
   <section class="section section--alt" aria-labelledby="atelier-title">
-    <div class="container product__body">
+    <div class="container product__body" data-reveal-stagger>
       <PhotoFrame alt="Pose d’une ardoise de billard" ratio="4/3" hint="Une pose en cours : ardoise, mise à niveau, drap tendu." />
       <div class="product__aside">
         <h2 id="atelier-title" class="heading">Réglée là où elle jouera</h2>

@@ -29,7 +29,7 @@ const dropOf = (href: string, own?: { label: string; href: string }[]) => {
 };
 const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href, it.links) }));
 ---
-<header class="ub-header" data-site-header>
+<header class="ub-header" data-site-header transition:animate="none">
   <div class="ub-header__inner">
     <a class="ub-logo" href="/" aria-label="Pro Billard, accueil">
       <img class="ub-logo__dark" src="/logo-dark.png" alt="" width="244" height="160" />
@@ -96,102 +96,111 @@ const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href, it.links) }));
 </header>
 
 <script>
-  // Billard / Snooker: with a mouse the brand list opens on hover; a click (keyboard, touch) still opens it.
-  // A click outside, Escape or focus leaving it closes it.
-  const drops = [...document.querySelectorAll<HTMLElement>('[data-nav-drop]')];
-  for (const drop of drops) {
-    const button = drop.querySelector<HTMLButtonElement>('button')!;
-    const panel = drop.querySelector<HTMLElement>('.nav-drop__panel')!;
-    const setOpen = (open: boolean) => { button.setAttribute('aria-expanded', String(open)); panel.hidden = !open; };
-    let closeTimer = 0;
-    let mouse = false;
-    drop.addEventListener('pointerenter', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      clearTimeout(closeTimer);
-      // Only one list open at a time.
-      for (const other of drops) if (other !== drop) other.dispatchEvent(new CustomEvent('nav-drop:close'));
-      setOpen(true);
-    });
-    drop.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      closeTimer = window.setTimeout(() => setOpen(false), 200);
-    });
-    drop.addEventListener('nav-drop:close', () => { clearTimeout(closeTimer); setOpen(false); });
-    button.addEventListener('pointerdown', (e) => { mouse = e.pointerType === 'mouse'; });
-    // A mouse click after the hover keeps the list open instead of closing it.
-    button.addEventListener('click', () => { setOpen(mouse ? true : panel.hidden); mouse = false; });
-    document.addEventListener('click', (e) => { if (!drop.contains(e.target as Node)) setOpen(false); });
-    drop.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); button.focus(); } });
-    drop.addEventListener('focusout', (e) => { const next = e.relatedTarget as Node | null; if (next && !drop.contains(next)) setOpen(false); });
-    addEventListener('pageshow', () => setOpen(false));
-  }
+  import { onPage } from '../lib/page';
 
-  const header = document.querySelector<HTMLElement>('[data-site-header]');
-  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-  const label = header?.querySelector<HTMLElement>('[data-menu-label]');
-  const menu = document.getElementById('site-menu');
+  // Runs on every page (see lib/page.ts): the header is the new page's own. Listeners on window and document take the
+  // page's signal, so they go when the page does.
+  onPage('site-header', (signal) => {
+    // Billard / Snooker: with a mouse the brand list opens on hover; a click (keyboard, touch) still opens it.
+    // A click outside, Escape or focus leaving it closes it.
+    const drops = [...document.querySelectorAll<HTMLElement>('[data-nav-drop]')];
+    for (const drop of drops) {
+      const button = drop.querySelector<HTMLButtonElement>('button')!;
+      const panel = drop.querySelector<HTMLElement>('.nav-drop__panel')!;
+      const setOpen = (open: boolean) => { button.setAttribute('aria-expanded', String(open)); panel.hidden = !open; };
+      let closeTimer = 0;
+      let mouse = false;
+      drop.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(closeTimer);
+        // Only one list open at a time.
+        for (const other of drops) if (other !== drop) other.dispatchEvent(new CustomEvent('nav-drop:close'));
+        setOpen(true);
+      });
+      drop.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        closeTimer = window.setTimeout(() => setOpen(false), 200);
+      });
+      drop.addEventListener('nav-drop:close', () => { clearTimeout(closeTimer); setOpen(false); });
+      button.addEventListener('pointerdown', (e) => { mouse = e.pointerType === 'mouse'; });
+      // A mouse click after the hover keeps the list open instead of closing it.
+      button.addEventListener('click', () => { setOpen(mouse ? true : panel.hidden); mouse = false; });
+      document.addEventListener('click', (e) => { if (!drop.contains(e.target as Node)) setOpen(false); }, { signal });
+      drop.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); button.focus(); } });
+      drop.addEventListener('focusout', (e) => { const next = e.relatedTarget as Node | null; if (next && !drop.contains(next)) setOpen(false); });
+      addEventListener('pageshow', () => setOpen(false), { signal });
+    }
 
-  if (header && toggle && label && menu) {
-    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
-    const setOpen = (open: boolean, moveFocus = false) => {
-      // The menu fills the screen under the header: bring the header to the top first, if anything sits above it.
-      const offset = header.getBoundingClientRect().top;
-      if (open && offset > 0) scrollBy({ top: offset, behavior: 'instant' });
-      toggle.setAttribute('aria-expanded', String(open));
-      label.textContent = open ? 'Fermer le menu' : 'Ouvrir le menu';
-      menu.hidden = !open;
-      document.documentElement.classList.toggle('ub-menu-open', open);
-      // Opened from the toggle: focus moves to the first section.
-      if (open && moveFocus) menu.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
-    };
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const label = header?.querySelector<HTMLElement>('[data-menu-label]');
+    const menu = document.getElementById('site-menu');
 
-    toggle.addEventListener('click', () => setOpen(!isOpen(), !isOpen()));
-    menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setOpen(false); });
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || !isOpen()) return;
-      const inside = header.contains(document.activeElement);
-      setOpen(false);
-      if (inside) toggle.focus({ preventScroll: true });
-    });
-    // Focus leaving the header (Tab past the last link) closes the menu, so nothing is focused under it.
-    header.addEventListener('focusout', (e) => {
-      const next = e.relatedTarget as Node | null;
-      if (isOpen() && next && !header.contains(next)) setOpen(false);
-    });
-    // The menu only exists under 1040px: widening the window closes it.
-    matchMedia('(min-width: 1040px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
-    // Coming back through the history cache must not restore an open menu.
-    addEventListener('pageshow', () => setOpen(false));
-  }
+    if (header && toggle && label && menu) {
+      const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+      const setOpen = (open: boolean, moveFocus = false) => {
+        // The menu fills the screen under the header: bring the header to the top first, if anything sits above it.
+        const offset = header.getBoundingClientRect().top;
+        if (open && offset > 0) scrollBy({ top: offset, behavior: 'instant' });
+        toggle.setAttribute('aria-expanded', String(open));
+        label.textContent = open ? 'Fermer le menu' : 'Ouvrir le menu';
+        menu.hidden = !open;
+        document.documentElement.classList.toggle('ub-menu-open', open);
+        // Opened from the toggle: focus moves to the first section.
+        if (open && moveFocus) menu.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+      };
 
-  // Out of the way while reading: the header slides up once the page has scrolled past the first screen's top and
-  // the visitor keeps going down; any scroll up brings it back. Over the footer it stays away (the footer has every
-  // link and the quote button). It always shows at the top of the page, while its menu or a brand list is open, and
-  // when focus is inside it, so keyboard users never tab into a hidden header.
-  if (header) {
-    const footer = document.querySelector('.site-footer');
-    const HIDE_AFTER = 240; // px from the top before it may hide
-    const STEP = 6; // px of scroll in one direction before it reacts (ignores trackpad jitter)
-    let lastY = scrollY;
-    let ticking = false;
-    // Keyboard focus only: a mouse click on the theme switch also leaves focus in the header, and must not pin it.
-    const busy = () => header.querySelector(':focus-visible, [aria-expanded="true"]') !== null;
-    const update = () => {
-      ticking = false;
-      const y = Math.max(0, scrollY);
-      const delta = y - lastY;
-      // "On the footer": once it fills the bottom fifth of the screen or more. Read here, in the same frame as the scroll.
-      const onFooter = footer !== null && footer.getBoundingClientRect().top < innerHeight * 0.8;
-      let hide = header.classList.contains('is-hidden');
-      if (y < HIDE_AFTER || busy()) hide = false;
-      else if (onFooter) hide = true;
-      else if (delta > STEP) hide = true;
-      else if (delta < -STEP) hide = false;
-      else return; // too small a move to decide: keep lastY so slow scrolls still add up
-      header.classList.toggle('is-hidden', hide);
-      lastY = y;
-    };
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    header.addEventListener('focusin', (e) => { if ((e.target as Element).matches(':focus-visible')) header.classList.remove('is-hidden'); });
-  }
+      toggle.addEventListener('click', () => setOpen(!isOpen(), !isOpen()));
+      menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setOpen(false); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !isOpen()) return;
+        const inside = header.contains(document.activeElement);
+        setOpen(false);
+        if (inside) toggle.focus({ preventScroll: true });
+      }, { signal });
+      // Focus leaving the header (Tab past the last link) closes the menu, so nothing is focused under it.
+      header.addEventListener('focusout', (e) => {
+        const next = e.relatedTarget as Node | null;
+        if (isOpen() && next && !header.contains(next)) setOpen(false);
+      });
+      // The menu only exists under 1040px: widening the window closes it.
+      matchMedia('(min-width: 1040px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); }, { signal });
+      // Coming back through the history cache must not restore an open menu.
+      addEventListener('pageshow', () => setOpen(false), { signal });
+    }
+
+    // Out of the way while reading: the header slides up once the page has scrolled past the first screen's top and
+    // the visitor keeps going down; any scroll up brings it back. Over the footer it stays away (the footer has every
+    // link and the quote button). It always shows at the top of the page, while its menu or a brand list is open, and
+    // when focus is inside it, so keyboard users never tab into a hidden header.
+    // Away from the very top it also turns translucent over a blur of the page (is-scrolled; the look is in site.css).
+    if (header) {
+      const footer = document.querySelector('.site-footer');
+      const HIDE_AFTER = 240; // px from the top before it may hide
+      const STEP = 6; // px of scroll in one direction before it reacts (ignores trackpad jitter)
+      let lastY = scrollY;
+      let ticking = false;
+      // Keyboard focus only: a mouse click on the theme switch also leaves focus in the header, and must not pin it.
+      const busy = () => header.querySelector(':focus-visible, [aria-expanded="true"]') !== null;
+      const update = () => {
+        ticking = false;
+        const y = Math.max(0, scrollY);
+        header.classList.toggle('is-scrolled', y > 8);
+        const delta = y - lastY;
+        // "On the footer": once it fills the bottom fifth of the screen or more. Read here, in the same frame as the scroll.
+        const onFooter = footer !== null && footer.getBoundingClientRect().top < innerHeight * 0.8;
+        let hide = header.classList.contains('is-hidden');
+        if (y < HIDE_AFTER || busy()) hide = false;
+        else if (onFooter) hide = true;
+        else if (delta > STEP) hide = true;
+        else if (delta < -STEP) hide = false;
+        else return; // too small a move to decide: keep lastY so slow scrolls still add up
+        header.classList.toggle('is-hidden', hide);
+        lastY = y;
+      };
+      addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true, signal });
+      header.addEventListener('focusin', (e) => { if ((e.target as Element).matches(':focus-visible')) header.classList.remove('is-hidden'); });
+      header.classList.toggle('is-scrolled', scrollY > 8);
+    }
+  });
 </script>

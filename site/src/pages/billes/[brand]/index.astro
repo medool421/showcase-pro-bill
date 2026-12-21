@@ -37,7 +37,7 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
   <section class="section section--after-head billes-page" aria-label={`Jeux de billes ${name}`}>
     <div class="container">
       {sets.length > 0 ? (
-        <ul class="grid grid--3 balls-grid">
+        <ul class="grid grid--3 balls-grid" data-reveal-stagger>
           {sets.map((s, i) => (
             <li id={s.id}>
               <ProductCard name={s.data.name} href={ballSetHref(s)} range={s.data.game} tone="neutral" summary={s.data.summary}

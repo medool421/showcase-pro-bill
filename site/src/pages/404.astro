@@ -172,6 +172,8 @@ const BALLS: Ball[] = [
 </style>
 
 <script>
+  import { onPage } from '../lib/page';
+
   // Replays the shot: a cue comes in, draws back and strikes the first 4, which rolls into the 0 and the second 4
   // and breaks them apart. Every ball's final place is its place in the layout, so each animation only moves a ball
   // (translateX) and turns its markings (rotateY) from a computed start back to zero; the cue is only seen during
@@ -306,41 +308,44 @@ const BALLS: Ball[] = [
     })];
   }
 
-  const rack = document.querySelector<HTMLElement>('[data-pool404]');
-  const felt = rack?.parentElement;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  if (rack && felt) {
-    let shot: Animation[] = [];
-    try {
-      // Still hidden means nobody has seen the balls yet. Once they show (reduced motion, no `js` class, or the CSS
-      // fallback above after a very slow load), replaying the shot would make them jump back, so leave them.
-      const hidden = getComputedStyle(rack).opacity === '0';
-      if (hidden && !motion.matches && typeof rack.animate === 'function') {
-        shot = shoot(rack, felt);
-        rack.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' });
-        const skip = () => shot.forEach((anim) => anim.finish());
-        // In a background tab, wait until the page is seen.
-        if (document.visibilityState !== 'visible') {
-          shot.forEach((anim) => anim.pause());
-          document.addEventListener('visibilitychange', () => shot.forEach((anim) => anim.play()), { once: true });
+  // Runs on every page that has the rack (see lib/page.ts); its window listeners take the page's signal.
+  onPage('pool-404', (signal) => {
+    const rack = document.querySelector<HTMLElement>('[data-pool404]');
+    const felt = rack?.parentElement;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (rack && felt) {
+      let shot: Animation[] = [];
+      try {
+        // Still hidden means nobody has seen the balls yet. Once they show (reduced motion, no `js` class, or the CSS
+        // fallback above after a very slow load), replaying the shot would make them jump back, so leave them.
+        const hidden = getComputedStyle(rack).opacity === '0';
+        if (hidden && !motion.matches && typeof rack.animate === 'function') {
+          shot = shoot(rack, felt);
+          rack.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' });
+          const skip = () => shot.forEach((anim) => anim.finish());
+          // In a background tab, wait until the page is seen.
+          if (document.visibilityState !== 'visible') {
+            shot.forEach((anim) => anim.pause());
+            document.addEventListener('visibilitychange', () => shot.forEach((anim) => anim.play()), { once: true, signal });
+          }
+          // The positions were measured for this width, and motion may be turned off mid-shot: jump to the end.
+          const width = innerWidth;
+          const onResize = () => innerWidth !== width && skip();
+          addEventListener('resize', onResize, { signal });
+          // Optional: Safari before 14 (iOS 13) has no addEventListener on media queries.
+          motion.addEventListener?.('change', skip, { once: true, signal });
+          Promise.allSettled(shot.map((anim) => anim.finished)).then(() => {
+            removeEventListener('resize', onResize);
+            motion.removeEventListener?.('change', skip);
+          });
         }
-        // The positions were measured for this width, and motion may be turned off mid-shot: jump to the end.
-        const width = innerWidth;
-        const onResize = () => innerWidth !== width && skip();
-        addEventListener('resize', onResize);
-        // Optional: Safari before 14 (iOS 13) has no addEventListener on media queries.
-        motion.addEventListener?.('change', skip, { once: true });
-        Promise.allSettled(shot.map((anim) => anim.finished)).then(() => {
-          removeEventListener('resize', onResize);
-          motion.removeEventListener?.('change', skip);
-        });
+      } catch (error) {
+        // Leave the balls where the layout puts them.
+        shot.forEach((anim) => anim.cancel());
+        console.error(error);
+      } finally {
+        rack.dataset.ready = '';
       }
-    } catch (error) {
-      // Leave the balls where the layout puts them.
-      shot.forEach((anim) => anim.cancel());
-      console.error(error);
-    } finally {
-      rack.dataset.ready = '';
     }
-  }
+  });
 </script>

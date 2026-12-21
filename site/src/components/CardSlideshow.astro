@@ -19,27 +19,35 @@ const sizes = '(min-width: 1040px) 33vw, (min-width: 640px) 50vw, 100vw';
   </div>
 </figure>
 <script>
-  // Advance each slideshow every `interval` ms while it is on screen and the tab is visible.
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const show of document.querySelectorAll<HTMLElement>('[data-card-slides]')) {
-    const slides = [...show.querySelectorAll<HTMLElement>('.card-slides__slide')];
-    if (slides.length < 2) continue;
-    const interval = Number(show.dataset.interval) || 1000;
-    let i = 0;
-    let timer: number | undefined;
-    let onScreen = false;
-    const step = () => {
-      slides[i].classList.remove('is-active');
-      i = (i + 1) % slides.length;
-      slides[i].classList.add('is-active');
-    };
-    const sync = () => {
-      const run = onScreen && !document.hidden && !still.matches;
-      if (run && timer === undefined) timer = window.setInterval(step, interval);
-      if (!run && timer !== undefined) { clearInterval(timer); timer = undefined; }
-    };
-    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(show);
-    document.addEventListener('visibilitychange', sync);
-    still.addEventListener('change', sync);
-  }
+  import { onPage } from '../lib/page';
+
+  // Runs on every page (see lib/page.ts); listeners on window, document and media queries take the page's signal.
+  // Timers and observers stop with the page.
+  onPage('card-slideshow', (signal) => {
+    // Advance each slideshow every `interval` ms while it is on screen and the tab is visible.
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    for (const show of document.querySelectorAll<HTMLElement>('[data-card-slides]')) {
+      const slides = [...show.querySelectorAll<HTMLElement>('.card-slides__slide')];
+      if (slides.length < 2) continue;
+      const interval = Number(show.dataset.interval) || 1000;
+      let i = 0;
+      let timer: number | undefined;
+      let onScreen = false;
+      const step = () => {
+        slides[i].classList.remove('is-active');
+        i = (i + 1) % slides.length;
+        slides[i].classList.add('is-active');
+      };
+      const sync = () => {
+        const run = onScreen && !document.hidden && !still.matches;
+        if (run && timer === undefined) timer = window.setInterval(step, interval);
+        if (!run && timer !== undefined) { clearInterval(timer); timer = undefined; }
+      };
+      const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); });
+      io.observe(show);
+      document.addEventListener('visibilitychange', sync, { signal });
+      still.addEventListener('change', sync, { signal });
+      signal.addEventListener('abort', () => { io.disconnect(); clearInterval(timer); });
+    }
+  });
 </script>

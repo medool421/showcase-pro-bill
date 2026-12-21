@@ -48,7 +48,7 @@ const plan = type === 'snooker' ? 'snooker' : 'pool';
     </form>
   )}
   <p class="ub-sr" aria-live="polite" data-size-count></p>
-  <div class="grid grid--3 all-tables__grid" data-view="2">
+  <div class="grid grid--3 all-tables__grid" data-view="2" data-reveal-stagger>
     {tables.map((p) => {
       const brand = brandOf(p);
       const props = { name: `${brand.data.name} ${p.data.name}`, href: productHref(p), summary: p.data.summary, specs: p.data.keySpecs,
@@ -66,58 +66,63 @@ const plan = type === 'snooker' ? 'snooker' : 'pool';
 </section>
 
 <script>
-  // The size filter: hides the tables of the other sizes and says how many are shown.
-  const form = document.querySelector<HTMLFormElement>('[data-size-filter]');
-  const count = document.querySelector<HTMLElement>('[data-size-count]');
-  if (form && count) {
-    const items = [...document.querySelectorAll<HTMLElement>('[data-size]')];
-    form.hidden = false;
-    const apply = () => {
-      const size = String(new FormData(form).get('size') ?? '');
-      let shown = 0;
-      for (const el of items) { el.hidden = !!size && el.dataset.size !== size; if (!el.hidden) shown++; }
-      count.textContent = `${shown} ${shown > 1 ? 'tables affichées' : 'table affichée'}`;
-    };
-    form.addEventListener('change', apply);
-    addEventListener('pageshow', apply);
+  import { onPage } from '../lib/page';
 
-    // Phones: the filter stays folded until the Filtrer button opens it (CSS hides [data-collapsed] under 720px only).
-    // The button shows the size picked, so a filtered list is never mistaken for the full one.
-    const btn = document.querySelector<HTMLButtonElement>('[data-filter-btn]');
-    const current = document.querySelector<HTMLElement>('[data-filter-current]');
-    if (btn && current) {
-      btn.hidden = false;
-      form.dataset.collapsed = '';
-      btn.addEventListener('click', () => {
-        const open = btn.getAttribute('aria-expanded') !== 'true';
-        btn.setAttribute('aria-expanded', String(open));
-        if (open) delete form.dataset.collapsed; else form.dataset.collapsed = '';
-      });
-      const label = () => {
+  // Runs on every page (see lib/page.ts); listeners on window, document and media queries take the page's signal.
+  onPage('all-tables', (signal) => {
+    // The size filter: hides the tables of the other sizes and says how many are shown.
+    const form = document.querySelector<HTMLFormElement>('[data-size-filter]');
+    const count = document.querySelector<HTMLElement>('[data-size-count]');
+    if (form && count) {
+      const items = [...document.querySelectorAll<HTMLElement>('[data-size]')];
+      form.hidden = false;
+      const apply = () => {
         const size = String(new FormData(form).get('size') ?? '');
-        current.textContent = size ? ` : ${size}FT` : '';
+        let shown = 0;
+        for (const el of items) { el.hidden = !!size && el.dataset.size !== size; if (!el.hidden) shown++; }
+        count.textContent = `${shown} ${shown > 1 ? 'tables affichées' : 'table affichée'}`;
       };
-      form.addEventListener('change', label);
-      addEventListener('pageshow', label);
-    }
-  }
+      form.addEventListener('change', apply);
+      addEventListener('pageshow', apply, { signal });
 
-  // One or two tables per row on phones. The change animates where the browser supports view transitions.
-  const toggle = document.querySelector<HTMLElement>('[data-view-toggle]');
-  const grid = document.querySelector<HTMLElement>('.all-tables__grid');
-  if (toggle && grid) {
-    toggle.hidden = false;
-    const buttons = [...toggle.querySelectorAll<HTMLButtonElement>('[data-view]')];
-    const setView = (view: string) => {
-      grid.dataset.view = view;
-      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.view === view));
-    };
-    for (const b of buttons) b.addEventListener('click', () => {
-      const view = b.dataset.view ?? '1';
-      if (view === grid.dataset.view) return;
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!still && 'startViewTransition' in document) (document as any).startViewTransition(() => setView(view));
-      else setView(view);
-    });
-  }
+      // Phones: the filter stays folded until the Filtrer button opens it (CSS hides [data-collapsed] under 720px only).
+      // The button shows the size picked, so a filtered list is never mistaken for the full one.
+      const btn = document.querySelector<HTMLButtonElement>('[data-filter-btn]');
+      const current = document.querySelector<HTMLElement>('[data-filter-current]');
+      if (btn && current) {
+        btn.hidden = false;
+        form.dataset.collapsed = '';
+        btn.addEventListener('click', () => {
+          const open = btn.getAttribute('aria-expanded') !== 'true';
+          btn.setAttribute('aria-expanded', String(open));
+          if (open) delete form.dataset.collapsed; else form.dataset.collapsed = '';
+        });
+        const label = () => {
+          const size = String(new FormData(form).get('size') ?? '');
+          current.textContent = size ? ` : ${size}FT` : '';
+        };
+        form.addEventListener('change', label);
+        addEventListener('pageshow', label, { signal });
+      }
+    }
+
+    // One or two tables per row on phones. The change animates where the browser supports view transitions.
+    const toggle = document.querySelector<HTMLElement>('[data-view-toggle]');
+    const grid = document.querySelector<HTMLElement>('.all-tables__grid');
+    if (toggle && grid) {
+      toggle.hidden = false;
+      const buttons = [...toggle.querySelectorAll<HTMLButtonElement>('[data-view]')];
+      const setView = (view: string) => {
+        grid.dataset.view = view;
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+      };
+      for (const b of buttons) b.addEventListener('click', () => {
+        const view = b.dataset.view ?? '1';
+        if (view === grid.dataset.view) return;
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!still && 'startViewTransition' in document) (document as any).startViewTransition(() => setView(view));
+        else setView(view);
+      });
+    }
+  });
 </script>

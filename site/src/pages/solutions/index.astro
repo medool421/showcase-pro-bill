@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Reveal from '../../components/Reveal.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import RoomPlanner from '../../components/RoomPlanner.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
@@ -21,7 +22,7 @@ const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order
   <section class="section section--after-head" aria-labelledby="types-title">
     <div class="container">
       <h2 id="types-title" class="ub-sr">Par type d’établissement</h2>
-      <div class="grid grid--2">
+      <div class="grid grid--2" data-reveal-stagger>
         {solutions.map((s, i) => (
           <ProductCard name={s.data.name} href={`/solutions/${s.id}`} summary={s.data.intro} image={s.data.image} ratio="3/2" eager={i < 2}
             priceNote={false} moreLabel="Voir la page" hint={`Une salle équipée : ${s.data.clientType.toLowerCase()}, vue d’ensemble.`} />
@@ -34,10 +35,10 @@ const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order
 
   <section class="section" aria-labelledby="etapes-title">
     <div class="container">
-      <div class="section__head">
+      <Reveal class="section__head">
         <h2 id="etapes-title" class="title">Les étapes d’un projet</h2>
-      </div>
-      <ol class="steps">
+      </Reveal>
+      <ol class="steps" data-reveal-stagger>
         <li><h3>La salle</h3><p>Vous décrivez le lieu : surface, accès, clientèle, nombre de joueurs attendus.</p></li>
         <li><h3>Le choix des tables</h3><p>Le modèle, le nombre de tables et la place de chacune dans la salle.</p></li>
         <li><h3>Le devis</h3><p>Un devis détaillé, table par table, avant toute commande.</p></li>

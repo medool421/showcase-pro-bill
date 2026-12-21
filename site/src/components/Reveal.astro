@@ -1,0 +1,12 @@
+---
+// Wraps a block that should rise softly into place as it scrolls into view: a section's heading and intro, a call to
+// action, an atelier block. It renders one element (a div unless `as` says otherwise) with the given class, so it can
+// take the place of an existing wrapper without adding a level. delay (ms) starts it later, to stagger blocks that
+// arrive together (0, 100, 200). For the items of a grid or list, put data-reveal-stagger on the list instead: each
+// item then rises in turn. The script is in lib/reveal.ts, the motion in site.css ("Reveal").
+import type { HTMLTag } from 'astro/types';
+
+interface Props { as?: HTMLTag; delay?: number; class?: string; [attr: string]: unknown }
+const { as: Tag = 'div', delay = 0, class: cls, ...attrs } = Astro.props;
+---
+<Tag class={cls} data-reveal="" style={delay ? `--reveal-delay: ${delay}ms` : undefined} {...attrs}><slot /></Tag>

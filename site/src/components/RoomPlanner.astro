@@ -59,36 +59,40 @@ const counts = Array.from({ length: MAX_TABLES }, (_, i) => i + 1);
 </section>
 
 <script>
+  import { onPage } from '../lib/page';
   import { computePlan, labelPositions, planLabel, planSvg, roomSize, squareMetres, viewBox, type CueId, type FormatId } from '../lib/room';
 
-  for (const root of document.querySelectorAll<HTMLElement>('[data-planner]')) {
-    const form = root.querySelector<HTMLFormElement>('[data-planner-form]')!;
-    const svg = root.querySelector<SVGSVGElement>('[data-plan-svg]')!;
-    const box = root.querySelector<HTMLElement>('[data-plan]')!;
-    const size = root.querySelector<HTMLElement>('[data-out-size]')!;
-    const area = root.querySelector<HTMLElement>('[data-out-area]')!;
-    const lx = root.querySelector<HTMLElement>('[data-label-x]')!;
-    const ly = root.querySelector<HTMLElement>('[data-label-y]')!;
+  // Runs on every page (see lib/page.ts); listeners on window, document and media queries take the page's signal.
+  onPage('room-planner', (signal) => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-planner]')) {
+      const form = root.querySelector<HTMLFormElement>('[data-planner-form]')!;
+      const svg = root.querySelector<SVGSVGElement>('[data-plan-svg]')!;
+      const box = root.querySelector<HTMLElement>('[data-plan]')!;
+      const size = root.querySelector<HTMLElement>('[data-out-size]')!;
+      const area = root.querySelector<HTMLElement>('[data-out-area]')!;
+      const lx = root.querySelector<HTMLElement>('[data-label-x]')!;
+      const ly = root.querySelector<HTMLElement>('[data-label-y]')!;
 
-    const update = () => {
-      const data = new FormData(form);
-      const input = { format: String(data.get('format')) as FormatId, count: Number(data.get('count')), cue: String(data.get('cue')) as CueId };
-      const plan = computePlan(input);
-      const pos = labelPositions(plan);
-      svg.setAttribute('viewBox', viewBox(plan));
-      svg.setAttribute('aria-label', planLabel(input, plan));
-      svg.innerHTML = planSvg(plan);
-      box.style.aspectRatio = pos.ratio;
-      size.textContent = roomSize(plan);
-      area.textContent = `soit environ ${squareMetres(plan.area)}`;
-      Object.assign(lx.style, { left: `${pos.x.left}%`, top: `${pos.x.top}%` });
-      Object.assign(ly.style, { left: `${pos.y.left}%`, top: `${pos.y.top}%` });
-      lx.textContent = pos.x.text;
-      ly.textContent = pos.y.text;
-    };
-    form.addEventListener('change', update);
-    form.addEventListener('submit', (e) => e.preventDefault());
-    // A browser restoring the form after "back" keeps the old choice: draw what is checked.
-    addEventListener('pageshow', update);
-  }
+      const update = () => {
+        const data = new FormData(form);
+        const input = { format: String(data.get('format')) as FormatId, count: Number(data.get('count')), cue: String(data.get('cue')) as CueId };
+        const plan = computePlan(input);
+        const pos = labelPositions(plan);
+        svg.setAttribute('viewBox', viewBox(plan));
+        svg.setAttribute('aria-label', planLabel(input, plan));
+        svg.innerHTML = planSvg(plan);
+        box.style.aspectRatio = pos.ratio;
+        size.textContent = roomSize(plan);
+        area.textContent = `soit environ ${squareMetres(plan.area)}`;
+        Object.assign(lx.style, { left: `${pos.x.left}%`, top: `${pos.x.top}%` });
+        Object.assign(ly.style, { left: `${pos.y.left}%`, top: `${pos.y.top}%` });
+        lx.textContent = pos.x.text;
+        ly.textContent = pos.y.text;
+      };
+      form.addEventListener('change', update);
+      form.addEventListener('submit', (e) => e.preventDefault());
+      // A browser restoring the form after "back" keeps the old choice: draw what is checked.
+      addEventListener('pageshow', update, { signal });
+    }
+  });
 </script>

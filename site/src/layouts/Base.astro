@@ -5,6 +5,7 @@ import '../styles/site.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { ClientRouter, fade } from 'astro:transitions';
 import { SITE_NAME } from '../lib/site';
 import { THEME_COLORS, THEME_KEY } from '../lib/theme';
 
@@ -17,7 +18,8 @@ const { title, description } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} : tables de billard professionnelles`;
 ---
 <!doctype html>
-<html lang="fr" dir="ltr" data-theme="dark">
+<!-- Pages change in place (ClientRouter): the old page fades into the new one; the header stays put (SiteHeader). -->
+<html lang="fr" dir="ltr" data-theme="dark" transition:animate={fade({ duration: '0.35s' })}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,19 +28,25 @@ const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} : tables de 
     <meta name="theme-color" content={THEME_COLORS.dark} />
     <meta name="color-scheme" content="dark" />
     <!-- Before the first paint: mark JavaScript as available and apply a saved theme, so nothing flashes or moves.
-         Salle (dark) is the default; theme-color tints the browser's address bar. -->
+         Salle (dark) is the default; theme-color tints the browser's address bar. Again after every page change: the
+         router gives <html> the new page's attributes (Salle, no js class), and this script does not run again. -->
     <script is:inline define:vars={{ key: THEME_KEY, colors: THEME_COLORS }}>
-      var d = document.documentElement;
-      d.classList.add('js');
-      try {
-        var t = localStorage.getItem(key);
-        if (t === 'light' || t === 'dark') {
-          d.dataset.theme = t;
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', colors[t]);
-          document.querySelector('meta[name="color-scheme"]').setAttribute('content', t);
-        }
-      } catch (e) {}
+      function applyTheme() {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var t = localStorage.getItem(key);
+          if (t === 'light' || t === 'dark') {
+            d.dataset.theme = t;
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', colors[t]);
+            document.querySelector('meta[name="color-scheme"]').setAttribute('content', t);
+          }
+        } catch (e) {}
+      }
+      applyTheme();
+      document.addEventListener('astro:after-swap', applyTheme);
     </script>
+    <ClientRouter />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -57,6 +65,12 @@ const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} : tables de 
     </main>
     <SiteFooter />
     <WhatsAppButton />
+    <script>
+      // Sections, card grids and calls to action rise into place as they scroll into view (data-reveal; see Reveal.astro).
+      import { onPage } from '../lib/page';
+      import { setUpReveal } from '../lib/reveal';
+      onPage('reveal', setUpReveal);
+    </script>
     <!-- Images that are in the first screen on some screens only (a card grid: three across on a computer, one on a
          phone) are lazy in the HTML and marked data-eager-on-screen. Here, before they would load, the ones that are
          in the first screen on this screen switch to eager. Lazy to eager costs nothing; the other way round would be

@@ -794,3 +794,64 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .wa-float:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 @media (min-width: 720px) { .wa-float { inset-inline-end: 28px; inset-block-end: 28px; } }
 @media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } .wa-float:hover { transform: none; } }
+
+/* ── Motion ────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Calm and weighty, never bouncy: one easing with a long, soft landing, and only transform and opacity move, so nothing
+   shifts the layout (the header's background is the one exception: a colour, not a size). Page changes cross-fade
+   (ClientRouter in Base.astro). The card and arrow rules below replace the design system's quicker ones (ub.css).
+   Everything here stops under prefers-reduced-motion (end of section). */
+:root { --ease-settle: cubic-bezier(.22, 1, .36, 1); }
+
+/* Reveal (lib/reveal.ts, Reveal.astro): "wait" is set by the script, only below the screen; "in" rises once. */
+[data-reveal="wait"] { opacity: 0; transform: translateY(18px); }
+[data-reveal="in"] { animation: reveal-rise .7s var(--ease-settle) var(--reveal-delay, 0ms) backwards; }
+@keyframes reveal-rise { from { opacity: 0; transform: translateY(18px); } }
+@media print { [data-reveal="wait"] { opacity: 1; transform: none; } }
+
+/* Home hero: the photo settles from a slight zoom; the words rise in turn, readable within a fraction of a second. */
+.home-hero__photo { animation: hero-settle 1.4s var(--ease-settle) backwards; }
+@keyframes hero-settle { from { transform: scale(1.05); } }
+.home-hero__text > * { animation: hero-rise .9s var(--ease-settle) backwards; }
+.home-hero__text > :nth-child(2) { animation-delay: .1s; }
+.home-hero__text > :nth-child(3) { animation-delay: .2s; }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* Cards (products, brands' ranges, references): the photo eases in a little closer under the pointer. The frame clips it. */
+.ub-card .ub-photo__frame img, .ub-ref .ub-photo__frame img, .range-plan svg { transition: transform .6s var(--ease-settle); }
+.ub-card:hover .ub-photo__frame img, .ub-ref:hover .ub-photo__frame img, .ub-card:hover .range-plan svg { transform: scale(1.04); }
+/* The slideshow's photos keep their cross-fade (the card rule above would otherwise replace it). */
+.ub-card .card-slides .card-slides__slide { transition: opacity .4s ease, transform .6s var(--ease-settle); }
+
+/* Arrows (→) on links, buttons and cards slide 5px forward. translate, not transform, so it adds to the RTL flip. */
+.ub-icon--arrow, .ub-btn--ghost .ub-icon--arrow, .ub-card__more .ub-icon { transition: translate .45s var(--ease-settle); }
+:is(a, button, .ub-card, .ub-ref, .brand-card):hover .ub-icon--arrow { translate: 5px 0; }
+[dir="rtl"] :is(a, button, .ub-card, .ub-ref, .brand-card):hover .ub-icon--arrow { translate: -5px 0; }
+.ub-btn--ghost:hover .ub-icon--arrow, .ub-card:hover .ub-card__more .ub-icon { transform: none; }
+[dir="rtl"] .ub-btn--ghost:hover .ub-icon--arrow, [dir="rtl"] .ub-card:hover .ub-card__more .ub-icon { transform: scaleX(-1); }
+
+/* Main navigation: a hairline draws itself under the word, from the start side. The current page keeps its diamond
+   sight instead (ub.css), so it gets no line. */
+:is(a.ub-nav__link, .nav-drop__toggle:not(.nav-drop__toggle--icon))::before { content: ""; position: absolute;
+  inset-inline: var(--space-3); inset-block-end: calc(50% - 14px); block-size: 1px; background: currentColor;
+  transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-settle); pointer-events: none; }
+[dir="rtl"] :is(a.ub-nav__link, .nav-drop__toggle)::before { transform-origin: right; }
+.nav-drop__label::before { inset-inline-end: var(--space-1); }
+:is(a.ub-nav__link, .nav-drop__toggle:not(.nav-drop__toggle--icon)):hover::before { transform: scaleX(1); }
+.ub-nav__link[aria-current="page"]::before { display: none; }
+
+/* Header: solid at the very top; once the page scrolls (is-scrolled, SiteHeader), the page shows faintly through a
+   blur. Solid again while the phone menu is open, and wherever the blur is not supported. */
+.ub-header { transition: transform 200ms ease, background-color .5s var(--ease-settle), -webkit-backdrop-filter .5s var(--ease-settle), backdrop-filter .5s var(--ease-settle); }
+.ub-header.is-scrolled { background: color-mix(in srgb, var(--surface) 84%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+html.ub-menu-open .ub-header { background: var(--surface); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .ub-header.is-scrolled { background: var(--surface); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal="wait"] { opacity: 1; transform: none; }
+  [data-reveal="in"], .home-hero__photo, .home-hero__text > * { animation: none; }
+  .ub-card .ub-photo__frame img, .ub-ref .ub-photo__frame img, .range-plan svg, .ub-card .card-slides .card-slides__slide { transition: none; }
+  .ub-card:hover .ub-photo__frame img, .ub-ref:hover .ub-photo__frame img, .ub-card:hover .range-plan svg { transform: none; }
+  :is(a, button, .ub-card, .ub-ref, .brand-card):hover .ub-icon--arrow { translate: none; }
+  :is(a.ub-nav__link, .nav-drop__toggle)::before { transition: none; }
+  .ub-header { transition: none; }
+}

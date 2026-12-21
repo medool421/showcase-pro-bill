@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Reveal from '../../components/Reveal.astro';
 import PhotoFrame from '../../components/PhotoFrame.astro';
 import ReferenceCard from '../../components/ReferenceCard.astro';
 import QuoteForm from '../../components/QuoteForm.tsx';
@@ -54,10 +55,10 @@ const others = all.filter((o) => o.id !== solution.id);
   {references.length > 0 && (
     <section class="section" aria-labelledby="refs-title">
       <div class="container">
-        <div class="section__head">
+        <Reveal class="section__head">
           <h2 id="refs-title" class="title">Réalisations</h2>
-        </div>
-        <div class="grid grid--2">
+        </Reveal>
+        <div class="grid grid--2" data-reveal-stagger>
           {references.map((r) => (
             <ReferenceCard venue={r.data.venue} clientType={r.data.clientType} city={r.data.city} year={r.data.year}
               installed={r.data.installed} image={r.data.images[0]} />
@@ -69,7 +70,7 @@ const others = all.filter((o) => o.id !== solution.id);
 
   <section class="section section--alt" id="devis">
     <div class="container">
-      <div class="quote-layout">
+      <div class="quote-layout" data-reveal>
         <QuoteForm client:visible clientType={s.formType}
           intro="Décrivez votre établissement en quatre champs : un conseiller vous rappelle pour choisir les tables avec vous."
           endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />

@@ -126,59 +126,67 @@ const dashes = Array.from({ length: 22 }, (_, i) => {
   </section>
 )}
 <script>
-  // The loop: each table plays dark → light (first word) → light (model name), then the next table. The timer keeps
-  // what is left of a step when paused, and CSS animations pause with it (.is-paused).
-  const STEPS: [string, number][] = [['dark', 3600], ['light-1', 3400], ['light-2', 2900]];
-  for (const show of document.querySelectorAll<HTMLElement>('[data-bs-show]')) {
-    const slides = [...show.querySelectorAll<HTMLElement>('.bs-show__slide')];
-    const words = [...show.querySelectorAll<HTMLElement>('.bs-show__words')];
-    const pauseBtn = show.querySelector<HTMLButtonElement>('[data-bs-pause]');
-    const pauseLabel = show.querySelector<HTMLElement>('[data-bs-pause-label]');
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
-    let table = 0;
-    let step = 0;
-    let left = STEPS[0][1];
-    let started = 0;
-    let timer: number | undefined;
-    let onScreen = false;
-    let userPaused = false;
+  import { onPage } from '../lib/page';
 
-    const show_ = (i: number) => {
-      for (const el of [...slides, ...words]) el.classList.toggle('is-active', Number(el.dataset.bsSlide) === i);
-      slides.forEach((s, j) => { s.inert = j !== i; });
-    };
-    const next = () => {
-      step = (step + 1) % STEPS.length;
-      if (step === 0) { table = (table + 1) % slides.length; show_(table); }
-      show.dataset.phase = STEPS[step][0];
-      left = STEPS[step][1];
-      run();
-    };
-    const run = () => {
-      started = performance.now();
-      timer = window.setTimeout(next, left);
-    };
-    const sync = () => {
-      const playing = onScreen && !document.hidden && !userPaused && !still.matches;
-      show.classList.toggle('is-paused', !playing);
-      if (playing && timer === undefined) run();
-      if (!playing && timer !== undefined) {
-        clearTimeout(timer);
-        timer = undefined;
-        left = Math.max(0, left - (performance.now() - started));
-      }
-    };
-    pauseBtn?.addEventListener('click', () => {
-      userPaused = !userPaused;
-      pauseBtn.setAttribute('aria-pressed', String(userPaused));
-      if (pauseLabel) pauseLabel.textContent = userPaused ? 'Relancer l’animation' : 'Mettre l’animation en pause';
-      sync();
-    });
-    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }, { threshold: 0.25 }).observe(show);
-    document.addEventListener('visibilitychange', sync);
-    still.addEventListener('change', () => {
-      if (still.matches) { show.dataset.phase = 'dark'; step = 0; left = STEPS[0][1]; }
-      sync();
-    });
-  }
+  // Runs on every page (see lib/page.ts); listeners on window, document and media queries take the page's signal.
+  // Timers and observers stop with the page.
+  onPage('best-seller-show', (signal) => {
+    // The loop: each table plays dark → light (first word) → light (model name), then the next table. The timer keeps
+    // what is left of a step when paused, and CSS animations pause with it (.is-paused).
+    const STEPS: [string, number][] = [['dark', 3600], ['light-1', 3400], ['light-2', 2900]];
+    for (const show of document.querySelectorAll<HTMLElement>('[data-bs-show]')) {
+      const slides = [...show.querySelectorAll<HTMLElement>('.bs-show__slide')];
+      const words = [...show.querySelectorAll<HTMLElement>('.bs-show__words')];
+      const pauseBtn = show.querySelector<HTMLButtonElement>('[data-bs-pause]');
+      const pauseLabel = show.querySelector<HTMLElement>('[data-bs-pause-label]');
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      let table = 0;
+      let step = 0;
+      let left = STEPS[0][1];
+      let started = 0;
+      let timer: number | undefined;
+      let onScreen = false;
+      let userPaused = false;
+
+      const show_ = (i: number) => {
+        for (const el of [...slides, ...words]) el.classList.toggle('is-active', Number(el.dataset.bsSlide) === i);
+        slides.forEach((s, j) => { s.inert = j !== i; });
+      };
+      const next = () => {
+        step = (step + 1) % STEPS.length;
+        if (step === 0) { table = (table + 1) % slides.length; show_(table); }
+        show.dataset.phase = STEPS[step][0];
+        left = STEPS[step][1];
+        run();
+      };
+      const run = () => {
+        started = performance.now();
+        timer = window.setTimeout(next, left);
+      };
+      const sync = () => {
+        const playing = onScreen && !document.hidden && !userPaused && !still.matches;
+        show.classList.toggle('is-paused', !playing);
+        if (playing && timer === undefined) run();
+        if (!playing && timer !== undefined) {
+          clearTimeout(timer);
+          timer = undefined;
+          left = Math.max(0, left - (performance.now() - started));
+        }
+      };
+      pauseBtn?.addEventListener('click', () => {
+        userPaused = !userPaused;
+        pauseBtn.setAttribute('aria-pressed', String(userPaused));
+        if (pauseLabel) pauseLabel.textContent = userPaused ? 'Relancer l’animation' : 'Mettre l’animation en pause';
+        sync();
+      });
+      const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }, { threshold: 0.25 });
+      io.observe(show);
+      document.addEventListener('visibilitychange', sync, { signal });
+      still.addEventListener('change', () => {
+        if (still.matches) { show.dataset.phase = 'dark'; step = 0; left = STEPS[0][1]; }
+        sync();
+      }, { signal });
+      signal.addEventListener('abort', () => { io.disconnect(); clearTimeout(timer); });
+    }
+  });
 </script>

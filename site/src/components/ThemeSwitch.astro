@@ -11,25 +11,29 @@ const label = themeLabel('dark');
 </button>
 
 <script>
+  import { onPage } from '../lib/page';
   import { THEME_COLORS, THEME_KEY, themeLabel, type Theme } from '../lib/theme';
 
-  const root = document.documentElement;
-  const current = (): Theme => (root.dataset.theme === 'light' ? 'light' : 'dark');
-  const apply = (theme: Theme, save: boolean) => {
-    root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
-    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
-    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]')) {
-      btn.setAttribute('aria-label', themeLabel(theme));
-      btn.title = themeLabel(theme);
-    }
-    if (save) try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked: the choice lasts for this page */ }
-  };
+  // Runs on every page (see lib/page.ts); listeners on window, document and media queries take the page's signal.
+  onPage('theme-switch', (signal) => {
+    const root = document.documentElement;
+    const current = (): Theme => (root.dataset.theme === 'light' ? 'light' : 'dark');
+    const apply = (theme: Theme, save: boolean) => {
+      root.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
+      document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
+      for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]')) {
+        btn.setAttribute('aria-label', themeLabel(theme));
+        btn.title = themeLabel(theme);
+      }
+      if (save) try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked: the choice lasts for this page */ }
+    };
 
-  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]')) {
-    btn.addEventListener('click', () => apply(current() === 'light' ? 'dark' : 'light', true));
-  }
-  // Another tab changed the theme: follow it.
-  addEventListener('storage', (e) => { if (e.key === THEME_KEY && (e.newValue === 'light' || e.newValue === 'dark')) apply(e.newValue, false); });
-  apply(current(), false);
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]')) {
+      btn.addEventListener('click', () => apply(current() === 'light' ? 'dark' : 'light', true));
+    }
+    // Another tab changed the theme: follow it.
+    addEventListener('storage', (e) => { if (e.key === THEME_KEY && (e.newValue === 'light' || e.newValue === 'dark')) apply(e.newValue, false); }, { signal });
+    apply(current(), false);
+  });
 </script>

@@ -11,11 +11,11 @@ const { group, first = false } = Astro.props;
 const count = group.products.length;
 ---
 <section class="cat-group" id={group.id} data-type={group.type} data-brand={group.brand.id} aria-labelledby={`${group.id}-title`}>
-  <div class="cat-group__head">
+  <div class="cat-group__head" data-reveal>
     <h2 id={`${group.id}-title`} class="title">{group.label}</h2>
     <p class="cat-group__count">{count} {count > 1 ? 'modèles' : 'modèle'}</p>
   </div>
-  <div class="grid grid--3">
+  <div class="grid grid--3" data-reveal-stagger>
     {group.products.map((p, i) => (
       p.data.images.length > 0 ? (
         <ProductCard name={p.data.name} href={productHref(p)} summary={p.data.summary} specs={p.data.keySpecs}
