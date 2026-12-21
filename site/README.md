@@ -39,7 +39,7 @@ Two kinds of settings, both in the Cloudflare dashboard, never in the repository
 | --- | --- |
 | `BREVO_API_KEY` | Secret. Brevo > SMTP & API > API keys. |
 | `QUOTE_TO` | Who receives the leads, comma-separated. |
-| `QUOTE_FROM` | The sender, verified in Brevo, on the company's own domain (for example `devis@probillard.ma`): Gmail addresses sent through Brevo are often refused. |
+| `QUOTE_FROM` | The sender, verified in Brevo, on the company's own domain but not one of the receiving mailbox's addresses: `site@probillard.ma` (no mailbox behind it). Sent from `devis@`, Zoho lists every lead as "Me"; Gmail addresses sent through Brevo are often refused. |
 | `QUOTE_FROM_NAME` | Optional sender name, `Site Pro Billard` by default. |
 | `QUOTE_DRY_RUN` | `true` logs the email instead of sending it. Local testing only. |
 
