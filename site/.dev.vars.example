@@ -8,7 +8,7 @@ QUOTE_DRY_RUN=true
 BREVO_API_KEY=
 
 # Who receives the leads (several addresses separated by commas).
-QUOTE_TO=probillard@gmail.com
+QUOTE_TO=devis@probillard.ma
 
 # The sender. It must be verified in Brevo (Senders, domains & dedicated IPs), and should be on the company's
 # own domain (for example devis@probillard.ma): mail sent "from" a Gmail address through Brevo is often refused.
