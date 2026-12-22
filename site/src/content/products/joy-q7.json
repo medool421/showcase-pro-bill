@@ -21,8 +21,9 @@
   "compare": {
     "playingSurface": "254 × 126 cm",
     "outerSize": "284,5 × 156,5 × 85 cm",
-    "slate": "Ardoise de Dianjin (Jinping, Guizhou)",
+    "slate": "46 mm, ardoise de Dianjin (Jinping, Guizhou)",
     "cushions": "Structure « I » en acier à ressort automobile",
+    "cloth": "Liber Win H153",
     "weight": "697,35 kg"
   },
   "specSections": [
@@ -44,19 +45,35 @@
       ]
     },
     {
-      "title": "Ardoise et bandes",
+      "title": "Ardoise, bandes et drap",
       "rows": [
         {
           "label": "Ardoise",
           "value": "Ardoise de Dianjin (Jinping, Guizhou)"
         },
         {
+          "label": "Épaisseur",
+          "value": "46 mm"
+        },
+        {
           "label": "Rectification",
           "value": "Meulage de précision en 5 étapes"
         },
         {
+          "label": "Planéité",
+          "value": "Écart inférieur à 0,02 mm par mètre"
+        },
+        {
           "label": "Bandes",
           "value": "Structure « I » en acier à ressort automobile et bois dur"
+        },
+        {
+          "label": "Caoutchouc des bandes",
+          "value": "J-Hong Dragon Ridge, niveau S (vert)"
+        },
+        {
+          "label": "Drap",
+          "value": "Liber Win H153, vert"
         }
       ]
     },
@@ -69,11 +86,19 @@
         },
         {
           "label": "Pieds",
-          "value": "Forme diamant, finition argentée"
+          "value": "Panneau de fibres haute densité, forme diamant, finition argentée"
         },
         {
           "label": "Poches",
-          "value": "Moulées mécaniquement"
+          "value": "Cuivre et cuir de vache, moulées mécaniquement"
+        },
+        {
+          "label": "Ouverture des poches",
+          "value": "85 mm"
+        },
+        {
+          "label": "Mise à niveau",
+          "value": "Réglage fin, écrou demi-cercle"
         },
         {
           "label": "Poids",
@@ -100,5 +125,14 @@
       ]
     }
   ],
-  "order": 19
+  "order": 19,
+  "images": [
+    {
+      "src": "photos/tables/joy-q7-detouree.webp",
+      "alt": "Table de billard chinois Joy Q7 à pieds argentés, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }

@@ -21,7 +21,9 @@
   "compare": {
     "playingSurface": "254 × 126 cm",
     "outerSize": "282 × 154 × 85 cm",
-    "slate": "Ardoise de Dianjin (Jinping, Guizhou)",
+    "slate": "46 mm, ardoise de Dianjin (Jinping, Guizhou)",
+    "cushions": "Acier, structure en équerre brevetée",
+    "cloth": "Liber Win 8848",
     "weight": "751,9 kg"
   },
   "specSections": [
@@ -43,15 +45,35 @@
       ]
     },
     {
-      "title": "Ardoise",
+      "title": "Ardoise, bandes et drap",
       "rows": [
         {
           "label": "Ardoise",
           "value": "Ardoise de Dianjin (Jinping, Guizhou)"
         },
         {
+          "label": "Épaisseur",
+          "value": "46 mm"
+        },
+        {
           "label": "Rectification",
           "value": "Meulage de précision en 6 étapes"
+        },
+        {
+          "label": "Planéité",
+          "value": "Écart inférieur à 0,02 mm par mètre"
+        },
+        {
+          "label": "Bandes",
+          "value": "Acier, structure en équerre (brevet britannique) : l’acier remplace le bois derrière le caoutchouc"
+        },
+        {
+          "label": "Caoutchouc des bandes",
+          "value": "J-Hong Dragon Ridge, niveau S (noir)"
+        },
+        {
+          "label": "Drap",
+          "value": "Liber Win 8848, vert"
         }
       ]
     },
@@ -68,11 +90,28 @@
         },
         {
           "label": "Poches",
-          "value": "Moulées mécaniquement"
+          "value": "Cuivre et cuir de vache, moulées mécaniquement"
+        },
+        {
+          "label": "Ouverture des poches",
+          "value": "85 mm"
+        },
+        {
+          "label": "Mise à niveau",
+          "value": "Réglage fin, écrou demi-cercle"
         },
         {
           "label": "Poids",
           "value": "751,9 kg"
+        }
+      ]
+    },
+    {
+      "title": "Fournis avec la table",
+      "rows": [
+        {
+          "label": "Accessoires",
+          "value": "Housse, 1 jeu de billes TV Aramith, 4 queues de heyball, râtelier 8 queues, 1 pont court, plateau à billes, brosse, triangle en bois, colle, 5 procédés, 5 craies"
         }
       ]
     },
@@ -86,5 +125,14 @@
       ]
     }
   ],
-  "order": 18
+  "order": 18,
+  "images": [
+    {
+      "src": "photos/tables/joy-q8-detouree.webp",
+      "alt": "Table de billard chinois Joy Q8 à pieds dorés, vue de trois quarts",
+      "width": 2000,
+      "height": 1500,
+      "cutout": true
+    }
+  ]
 }
