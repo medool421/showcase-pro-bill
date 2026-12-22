@@ -15,7 +15,9 @@ interface Props {
   description: string;
 }
 const { title, description } = Astro.props;
-const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} : tables de billard professionnelles`;
+const fullTitle = title ? `${title} | ${SITE_NAME}` : `Tables de billard au Maroc : pool et snooker | ${SITE_NAME}`;
+// The page's one official address, so www.probillard.ma and probillard.ma count as the same page. None on the 404.
+const canonical = Astro.url.pathname.startsWith('/404') ? undefined : new URL(Astro.url.pathname.replace(/\/*$/, '/'), Astro.site).href;
 ---
 <!doctype html>
 <!-- Pages change in place (ClientRouter): the old page fades into the new one; the header stays put (SiteHeader). -->
@@ -25,6 +27,7 @@ const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} : tables de 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content={THEME_COLORS.dark} />
     <meta name="color-scheme" content="dark" />
     <!-- Before the first paint: mark JavaScript as available and apply a saved theme, so nothing flashes or moves.
