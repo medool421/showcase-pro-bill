@@ -1,17 +1,76 @@
 [
   {
-    "id": "prix",
-    "group": "Projet et devis",
+    "id": "acheter",
+    "group": "Billard au Maroc",
     "order": 1,
-    "question": "Pourquoi les prix ne sont-ils pas affichés ?",
-    "answer": "Le prix d’une table dépend de son format, de ses finitions, de la quantité et de l’installation. Chaque demande reçoit un devis détaillé."
+    "question": "Où acheter une table de billard au Maroc ?",
+    "answer": "Chez Pro Billard, à Casablanca. Nous vendons des tables de billard professionnelles pour les clubs, les salles de jeux, les cafés et les hôtels, et nous sommes le distributeur officiel et exclusif de Rasson et de Xing Pai au Maroc.",
+    "link": {
+      "label": "Voir les tables de billard",
+      "href": "/billard"
+    }
+  },
+  {
+    "id": "prix",
+    "group": "Billard au Maroc",
+    "order": 2,
+    "question": "Quel est le prix d’une table de billard au Maroc ?",
+    "answer": "Il dépend du format (7FT, 9FT ou snooker 12FT), du modèle, des finitions, du nombre de tables et de l’installation. C’est pourquoi nous n’affichons pas de prix : chaque demande reçoit un devis détaillé.",
+    "link": {
+      "label": "Demander un prix",
+      "href": "/devis"
+    }
+  },
+  {
+    "id": "marques",
+    "group": "Billard au Maroc",
+    "order": 3,
+    "question": "Quelles marques de billard proposez-vous au Maroc ?",
+    "answer": "Rasson et Supreme pour le pool, Rasson et Xing Pai pour le snooker, Joy pour le billard chinois (heyball). Côté accessoires : les billes Aramith et Dynaspheres, et les draps CPBA.",
+    "link": {
+      "label": "Découvrir les marques",
+      "href": "/marques"
+    }
+  },
+  {
+    "id": "choisir",
+    "group": "Billard au Maroc",
+    "order": 4,
+    "question": "Pool, snooker ou billard chinois : quelle table choisir ?",
+    "answer": "Le pool 7FT est le format le plus compact : il convient aux cafés, aux hôtels et aux salles de jeux. Le 9FT et le billard chinois 8 balles demandent plus de place et s’adressent surtout aux clubs. Le snooker 12FT est le plus grand format, pour les clubs et les académies.",
+    "link": {
+      "label": "Conseils par type d’établissement",
+      "href": "/solutions"
+    }
+  },
+  {
+    "id": "ouvrir-salle",
+    "group": "Billard au Maroc",
+    "order": 5,
+    "question": "Comment équiper une salle de billard au Maroc ?",
+    "answer": "Commencez par la surface : elle fixe le format et le nombre de tables. Nous vous conseillons ensuite sur les modèles et l’implantation, puis nous livrons, montons et réglons les tables sur place.",
+    "link": {
+      "label": "Préparer votre salle",
+      "href": "/solutions"
+    }
+  },
+  {
+    "id": "accessoires",
+    "group": "Billard au Maroc",
+    "order": 6,
+    "question": "Où trouver des billes et des tapis de billard au Maroc ?",
+    "answer": "Pro Billard fournit aussi les accessoires : des billes Aramith et Dynaspheres, et des tapis (draps) de billard CPBA.",
+    "link": {
+      "label": "Voir les billes de billard",
+      "href": "/billes"
+    }
   },
   {
     "id": "devis",
     "group": "Projet et devis",
-    "order": 2,
-    "question": "Comment se passe une demande de devis ?",
-    "answer": "Vous remplissez le formulaire : quatre champs suffisent. Un conseiller vous rappelle pour préciser le projet, puis vous envoie le devis.",
+    "order": 1,
+    "question": "Comment se passe une demande de devis ?",
+    "answer": "Vous remplissez le formulaire : quatre champs suffisent. Un conseiller vous rappelle pour préciser le projet, puis vous envoie le devis.",
     "link": {
       "label": "Demander un devis",
       "href": "/devis"
@@ -20,9 +79,9 @@
   {
     "id": "surface",
     "group": "Projet et devis",
-    "order": 3,
-    "question": "Quelle surface faut-il pour une table ?",
-    "answer": "Comptez la surface de jeu, plus une longueur de queue (environ 1,47 m) tout autour. Pour une table de pool 7FT, cela fait environ 4,92 × 3,93 m.",
+    "order": 2,
+    "question": "Quelle surface faut-il pour une table de billard ?",
+    "answer": "Comptez la surface de jeu, plus une longueur de queue (environ 1,47 m) tout autour. Cela fait environ 4,92 × 3,93 m pour un pool 7FT, 5,48 × 4,21 m pour un 9FT et 6,51 × 4,72 m pour un snooker 12FT.",
     "link": {
       "label": "Calculer pour votre format",
       "href": "/solutions#surface"
@@ -32,43 +91,47 @@
     "id": "installation",
     "group": "Livraison et installation",
     "order": 1,
-    "question": "Installez-vous les tables ?",
-    "answer": "Oui : la livraison, le montage et le réglage sur place font partie du projet."
+    "question": "Livrez-vous et installez-vous les tables de billard ?",
+    "answer": "Oui : la livraison, le montage et le réglage sur place font partie du projet."
   },
   {
     "id": "delai",
     "group": "Livraison et installation",
     "order": 2,
-    "question": "Quel est le délai de livraison ?",
+    "question": "Quel est le délai de livraison ?",
     "answer": "Il dépend du modèle, des finitions et des quantités. Il est indiqué dans le devis."
   },
   {
     "id": "zone",
     "group": "Livraison et installation",
     "order": 3,
-    "question": "Intervenez-vous en dehors de Casablanca ?",
-    "pending": true
+    "question": "Intervenez-vous partout au Maroc ?",
+    "answer": "Nous sommes basés à Casablanca et nous avons déjà équipé des clubs à Casablanca, Marrakech, Agadir et Meknès. Pour une autre ville, indiquez-la dans votre demande : le devis précise la livraison et l’installation.",
+    "link": {
+      "label": "Voir nos réalisations au Maroc",
+      "href": "/realisations"
+    }
   },
   {
     "id": "entretien",
     "group": "Entretien",
     "order": 1,
-    "question": "Comment entretenir une table ?",
+    "question": "Comment entretenir une table de billard ?",
     "answer": "Brossez le drap dans le sens de la longueur, couvrez la table quand la salle est fermée, et tenez-la à l’écart du soleil direct et de l’humidité."
   },
   {
     "id": "niveau",
     "group": "Entretien",
     "order": 2,
-    "question": "Faut-il régler la table après l’installation ?",
+    "question": "Faut-il régler la table après l’installation ?",
     "answer": "Une table bien posée garde son niveau. Après un déplacement ou des travaux au sol, une nouvelle mise à niveau est nécessaire."
   },
   {
     "id": "drap",
     "group": "Entretien",
     "order": 3,
-    "question": "Quand faut-il changer le drap ?",
-    "answer": "Quand il est usé, troué ou lustré : les billes ralentissent et les rebonds deviennent irréguliers. Une salle très fréquentée le change plus souvent qu’un hôtel.",
+    "question": "Quand faut-il changer le tapis (drap) d’un billard ?",
+    "answer": "Quand il est usé, troué ou lustré : les billes ralentissent et les rebonds deviennent irréguliers. Une salle très fréquentée le change plus souvent qu’un hôtel.",
     "link": {
       "label": "Les services",
       "href": "/services"
@@ -78,7 +141,7 @@
     "id": "garantie",
     "group": "Entretien",
     "order": 4,
-    "question": "Les tables sont-elles garanties ?",
+    "question": "Les tables de billard sont-elles garanties ?",
     "pending": true
   }
 ]

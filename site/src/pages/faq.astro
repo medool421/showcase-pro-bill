@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import { DEMO, quoteHref } from '../lib/site';
 
-const GROUPS = ['Projet et devis', 'Livraison et installation', 'Entretien'] as const;
+const GROUPS = ['Billard au Maroc', 'Projet et devis', 'Livraison et installation', 'Entretien'] as const;
 const entries = (await getCollection('faq'))
   .filter((e) => DEMO || (!e.data.pending && e.data.answer))
   .sort((a, b) => a.data.order - b.data.order);
@@ -21,12 +21,12 @@ const jsonLd = {
   })),
 };
 ---
-<Base title="Questions fréquentes" description="Prix, surface, délais, installation et entretien des tables de billard : les réponses aux questions que l’on nous pose le plus.">
+<Base title="Billard au Maroc : questions fréquentes" description="Acheter une table de billard au Maroc : prix, marques, surface, livraison, installation et entretien. Les réponses de Pro Billard, à Casablanca.">
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
-        <h1 class="display">Questions fréquentes</h1>
-        <p class="lead">Prix, surface, délais, installation, entretien : les réponses aux questions que l’on nous pose le plus.</p>
+        <h1 class="display">Billard au Maroc : questions fréquentes</h1>
+        <p class="lead">Prix, marques, surface, livraison, installation, entretien : tout savoir avant d’acheter une table de billard au Maroc.</p>
       </div>
       <nav aria-label="Thèmes">
         <ul class="range-index">

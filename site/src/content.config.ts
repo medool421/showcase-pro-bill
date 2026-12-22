@@ -156,7 +156,7 @@ const brands = defineCollection({
 const faq = defineCollection({
   loader: file('src/content/faq.json'),
   schema: z.object({
-    group: z.enum(['Projet et devis', 'Livraison et installation', 'Entretien']),
+    group: z.enum(['Billard au Maroc', 'Projet et devis', 'Livraison et installation', 'Entretien']),
     question: z.string(),
     answer: z.string().default(''),
     link: z.object({ label: z.string(), href: z.string() }).optional(),
