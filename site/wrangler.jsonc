@@ -1,6 +1,6 @@
-// The Cloudflare Worker that serves the site: the static pages built into dist/, and worker/index.ts for /api/*.
+// The Cloudflare Worker that serves the site: the static pages built into dist/, and worker/index.ts for /api/* and /admin.
 // Cloudflare builds it from GitHub (root directory: site, build: npm run build, deploy: npx wrangler deploy).
-// Secrets and settings (BREVO_API_KEY, QUOTE_TO, QUOTE_FROM...) are set in the dashboard, never here: keep_vars stops
+// Secrets and settings (BREVO_API_KEY, QUOTE_TO, ACCESS_AUD...) are set in the dashboard, never here: keep_vars stops
 // a deploy from erasing them. See the README, "Demandes de devis".
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -12,8 +12,18 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
   },
+  // The quote requests (migrations/). The ID is shown on the database's page in the dashboard; it is not a secret.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "probillard-leads", "database_id": "03979c1f-9798-47fc-b8da-58157dcc57ed", "migrations_dir": "migrations" }
+  ],
+  // At most about 5 quote requests a minute per visitor.
+  "ratelimits": [
+    { "name": "DEVIS_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ],
+  // The admin's style sheets are imported as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.css"], "fallthrough": true }],
   "keep_vars": true,
   "observability": { "enabled": true }
 }

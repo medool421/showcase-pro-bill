@@ -1,6 +1,6 @@
 // The quote request: its fields, labels and validation. Shared by the form (src/components/QuoteForm.tsx) and the
 // Cloudflare Worker that receives it (worker/devis.ts), so both apply the same rules.
-// No imports: the function bundles this file on its own.
+// No imports: the Worker bundles this file on its own.
 
 export type QuoteKey = 'societe' | 'type' | 'nom' | 'telephone' | 'email' | 'ville' | 'message';
 export type QuoteProject = 'pool' | 'snooker';

@@ -59,16 +59,7 @@ export function published<T extends { data: { sample?: boolean } }>(entries: T[]
   return DEMO ? entries : entries.filter((e) => !e.data.sample);
 }
 
-/** French phone number to a tel: href. */
-export function telHref(phone: string): string {
-  return 'tel:' + phone.replace(/[^+\d]/g, '');
-}
-
-/** Moroccan number to a WhatsApp link (06… becomes 2126…). */
-export function whatsappHref(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  return 'https://wa.me/' + (digits.startsWith('0') ? '212' + digits.slice(1) : digits);
-}
+export { telHref, whatsappHref } from './phone';
 
 /** The table types the quote form offers to tick (its "projet" field), and the establishment types: see lib/quote.ts. */
 import type { ClientTypeValue, QuoteProject } from './quote';

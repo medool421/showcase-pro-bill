@@ -22,13 +22,13 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 
 ## Hosting (Cloudflare)
 
-The site is a Cloudflare Worker named `showcase-pro-bill`, built from GitHub on every push to `main`: root directory `site`, build command `npm run build`, deploy command `npx wrangler deploy`. `wrangler.jsonc` tells Cloudflare to serve the static pages in `dist/` and to send `/api/*` to `worker/index.ts`. Two limits to watch on the free plan: no single file over 25 MiB, and at most 20,000 files.
+The site is a Cloudflare Worker named `showcase-pro-bill`, built from GitHub on every push to `main`: root directory `site`, build command `npm run build`, deploy command `npx wrangler deploy`. `wrangler.jsonc` tells Cloudflare to serve the static pages in `dist/` and to send `/api/*` and `/admin` to `worker/index.ts`. Two limits to watch on the free plan: no single file over 25 MiB, and at most 20,000 files.
 
 The Réalisations map comes from `map/maroc.pmtiles` (Morocco, from OpenStreetMap via Protomaps). Cloudflare's static files ignore HTTP Range requests, which the map library needs to read a .pmtiles archive, so `scripts/build-map-tiles.mjs` unpacks it into one file per tile in `public/maps/tiles/` (about 13,000 files, not committed). It runs by itself before `npm run dev` and `npm run build`, and only redoes the work when the archive changes. After replacing the archive, keep the zooms and bounds in `src/components/RealisationsMap.astro` in step with what the script prints.
 
 ## Demandes de devis
 
-The quote form posts to `/api/devis`, handled by `worker/devis.ts`. It checks the request with the same rules as the form (`src/lib/quote.ts`), silently drops requests whose spam trap is filled, and emails the lead to the company through Brevo. When the client gave an e-mail, "Répondre" in the mailbox answers the client directly.
+The quote form posts to `/api/devis`, handled by `worker/devis.ts`. It checks the request with the same rules as the form (`src/lib/quote.ts`), silently drops requests whose spam trap is filled, saves the request in the database, then emails it to the company through Brevo and, when the client gave an e-mail, sends them a confirmation (once a day per address at most). If the email fails, the request is still in the list, marked « e-mail non envoyé »; if the database fails, the email still goes out. The form fails only when both do. When the client gave an e-mail, "Répondre" in the mailbox answers the client directly.
 
 Two kinds of settings, both in the Cloudflare dashboard, never in the repository:
 
@@ -42,12 +42,19 @@ Two kinds of settings, both in the Cloudflare dashboard, never in the repository
 | `QUOTE_FROM` | The sender, verified in Brevo, on the company's own domain but not one of the receiving mailbox's addresses: `site@probillard.ma` (no mailbox behind it). Sent from `devis@`, Zoho lists every lead as "Me"; Gmail addresses sent through Brevo are often refused. |
 | `QUOTE_FROM_NAME` | Optional sender name, `Site Pro Billard` by default. |
 | `QUOTE_DRY_RUN` | `true` logs the email instead of sending it. Local testing only. |
+| `ACCESS_TEAM_DOMAIN` | The Zero Trust team's address, `xxx.cloudflareaccess.com`. |
+| `ACCESS_AUD` | The Access application's Audience (AUD) tag. Without both, `/admin` refuses everyone. |
 
-Optional: to keep a copy of every lead, so none is lost if the email fails, create a KV namespace (Storage > KV) and add it to `wrangler.jsonc` as `"kv_namespaces": [{ "binding": "LEADS", "id": "…" }]`. Bindings come from that file: one added only in the dashboard is removed by the next deploy.
+### The private list (/admin)
 
-To try it locally: copy `.dev.vars.example` to `.dev.vars`, set `PUBLIC_QUOTE_ENDPOINT=/api/devis` in `.env`, then run `npm run dev:cloudflare` (the built site with its Worker, at http://localhost:8788). With `QUOTE_DRY_RUN=true` the email prints in the terminal.
+`/admin` lists the requests by status, with call and WhatsApp buttons, call notes and a history. It is plain HTML made by `worker/admin/`; the data is in the D1 database `probillard-leads`, read and written only by `worker/leads.ts`.
 
-Before launch, add a rate-limiting rule for `/api/devis` (Security > WAF > Rate limiting rules), for example 5 requests a minute per IP.
+- **Sign-in**: Cloudflare Access protects `probillard.ma/admin`, and `worker/access.ts` checks its signed token again on every request, because the site also answers on addresses Access does not cover. Those addresses redirect to probillard.ma.
+- **Database**: created by hand in the dashboard (Storage & databases > D1), by pasting `migrations/0001_leads.sql` in its Console; its ID is in `wrangler.jsonc`. Cloudflare's build token cannot change databases, so a later change is a new file in `migrations/`, pasted the same way **before** the push that needs it. Bindings come from `wrangler.jsonc`: one added only in the dashboard is removed by the next deploy.
+- **Restoring**: D1 can go back to any minute of the last 7 days (Time Travel).
+- **Too many requests**: `ratelimits` in `wrangler.jsonc` allows about 5 requests a minute per visitor. Cloudflare counts per location, so the limit is approximate.
+
+To try it locally: copy `.dev.vars.example` to `.dev.vars`, set `PUBLIC_QUOTE_ENDPOINT=/api/devis` in `.env`, then run `npm run dev:cloudflare` (the built site with its Worker and a local database, at http://localhost:8788; the list is at /admin). With `QUOTE_DRY_RUN=true` the emails print in the terminal.
 
 ## Where things are
 

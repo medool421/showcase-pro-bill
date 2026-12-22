@@ -1,35 +1,38 @@
-// POST /api/devis: receives the quote form's JSON, checks it, and emails the lead to the company through Brevo.
-// Called by the Worker in worker/index.ts. Settings are in the Worker (Settings > Variables and secrets);
-// for local runs, in .dev.vars. See the README.
+// POST /api/devis: receives the quote form's JSON, checks it, saves the request in the database, then emails it to the
+// company and confirms it to the client. Called by the Worker in worker/index.ts. Settings are in the Worker
+// (Settings > Variables and secrets); for local runs, in .dev.vars. See the README.
 
+import company from '../src/data/company.json';
+import { hasWhatsapp, telHref, whatsappHref } from '../src/lib/phone';
 import { CLIENT_TYPES, PROJECTS, QUOTE_LABELS, QUOTE_MAX, isClientType, isProject, validateQuote, type QuoteKey, type QuoteValues } from '../src/lib/quote';
+import { sendEmail, type BrevoEnv } from './brevo';
+import { esc } from './html';
+import { confirmedRecently, createLead, markEmailSent, type Database } from './leads';
+import { canonicalOrigin } from './origin';
 
-export interface DevisEnv {
-  /** Brevo API key (SMTP & API > API keys). A secret. */
-  BREVO_API_KEY?: string;
+export interface DevisEnv extends BrevoEnv {
   /** Who receives the leads. Several addresses are separated by commas. */
   QUOTE_TO?: string;
-  /** The sender: an address Brevo has verified, ideally on the company's own domain. */
-  QUOTE_FROM?: string;
-  QUOTE_FROM_NAME?: string;
-  /** "true": log the email instead of sending it. For local testing only. */
-  QUOTE_DRY_RUN?: string;
-  /** Optional KV namespace: when bound, every lead is also kept there, so none is lost if the email fails. */
-  LEADS?: { put(key: string, value: string): Promise<void> };
+  /** The D1 database (wrangler.jsonc). */
+  DB?: Database;
+  /** Cloudflare's rate limiter (wrangler.jsonc). Counts per location, so the limit is approximate. */
+  DEVIS_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
-const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 /** Far more than the longest valid request (about 4 KB of text). */
 const MAX_BODY = 16_384;
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-export async function handleDevis(request: Request, env: DevisEnv): Promise<Response> {
+/** `later` keeps the Worker running after the answer, for the emails. */
+export async function handleDevis(request: Request, env: DevisEnv, later: (work: Promise<unknown>) => void): Promise<Response> {
+  const url = new URL(request.url);
   // Only the site's own pages may post here.
   const origin = request.headers.get('Origin');
-  if (origin && origin !== new URL(request.url).origin) return json(403, { ok: false });
+  if (origin && origin !== url.origin) return json(403, { ok: false });
   if (!(request.headers.get('Content-Type') ?? '').includes('application/json')) return json(415, { ok: false });
+  if (await tooMany(request, env)) return json(429, { ok: false });
 
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json(413, { ok: false });
@@ -42,7 +45,7 @@ export async function handleDevis(request: Request, env: DevisEnv): Promise<Resp
     return json(400, { ok: false });
   }
 
-  // The spam trap is filled: answer as if it worked, and send nothing.
+  // The spam trap is filled: answer as if it worked, and keep nothing.
   if (str(body.website)) return json(200, { ok: true });
 
   const lead = readLead(body);
@@ -50,57 +53,66 @@ export async function handleDevis(request: Request, env: DevisEnv): Promise<Resp
   const errors = validateQuote(lead.values);
   if (Object.keys(errors).length) return json(400, { ok: false, errors });
 
-  const at = new Date();
-  const site = new URL(request.url).origin;
-  const email = buildEmail(lead, at, site);
+  const saved = await save(env.DB, lead, formId(body.id));
+  // This very form was already received (the visitor tried again after a cut connection).
+  if (saved && !saved.created) return json(200, { ok: true });
 
-  if (env.LEADS) {
+  const site = canonicalOrigin(url);
+  const notify = () => sendEmail(env, { ...buildEmail(lead, new Date(), site, saved?.id), to: (env.QUOTE_TO ?? '').split(',').map((s) => s.trim()).filter(Boolean), tag: 'devis' });
+
+  // Not saved: the email is the only copy, so the visitor's answer depends on it.
+  if (!saved) return (await notify()) ? json(200, { ok: true }) : json(502, { ok: false });
+
+  // Saved: nothing can be lost any more, so the visitor does not wait for the emails.
+  const { DB: db } = env;
+  later((async () => {
     try {
-      await env.LEADS.put(`lead:${at.toISOString()}:${crypto.randomUUID()}`, JSON.stringify({ at: at.toISOString(), ...lead.values, modele: lead.modele, page: lead.page }));
+      if (await notify()) await markEmailSent(db!, saved.id);
+      const { email } = lead.values;
+      // Once a day per address at most, so the form cannot be used to flood someone's mailbox.
+      if (email && !(await confirmedRecently(db!, email, saved.id))) await sendEmail(env, buildConfirmation(email));
     } catch (e) {
-      console.error('devis: could not store the lead', e);
+      console.error('devis: after saving request ' + saved.id, e);
     }
-  }
-
-  if (env.QUOTE_DRY_RUN === 'true') {
-    console.log('devis (dry run, not sent):\n' + JSON.stringify(email, null, 2));
-    return json(200, { ok: true });
-  }
-
-  const to = (env.QUOTE_TO ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  if (!env.BREVO_API_KEY || !env.QUOTE_FROM || !to.length) {
-    console.error('devis: BREVO_API_KEY, QUOTE_FROM and QUOTE_TO must all be set');
-    return json(503, { ok: false });
-  }
-
-  const res = await fetch(BREVO_URL, {
-    method: 'POST',
-    headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      sender: { email: env.QUOTE_FROM, name: env.QUOTE_FROM_NAME || 'Site Pro Billard' },
-      to: to.map((address) => ({ email: address })),
-      ...(email.replyTo && { replyTo: email.replyTo }),
-      subject: email.subject,
-      htmlContent: email.html,
-      textContent: email.text,
-      tags: ['devis'],
-    }),
-  });
-  if (!res.ok) {
-    console.error(`devis: Brevo answered ${res.status}: ${(await res.text()).slice(0, 500)}`);
-    return json(502, { ok: false });
-  }
+  })());
   return json(200, { ok: true });
 }
 
+async function tooMany(request: Request, env: DevisEnv): Promise<boolean> {
+  try {
+    return !!env.DEVIS_LIMIT && !(await env.DEVIS_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' })).success;
+  } catch (e) {
+    // A broken limiter must not cost a request.
+    console.error('devis: rate limiter', e);
+    return false;
+  }
+}
+
+/** Null when the request could not be saved: it then travels by email only. */
+async function save(db: Database | undefined, { values: v, modele, page }: QuoteRequest, id: string) {
+  if (!db) {
+    console.error('devis: no database (DB) is bound');
+    return null;
+  }
+  try {
+    return await createLead(db, id, { source: 'site', societe: v.societe, type: v.type, nom: v.nom, phone: v.telephone, email: v.email, ville: v.ville, projets: v.projets, modele, page, message: v.message });
+  } catch (e) {
+    console.error('devis: could not save the request', e);
+    return null;
+  }
+}
+
+/** The form's own number, so that sending it twice counts once. */
+const formId = (x: unknown) => (typeof x === 'string' && /^[\w-]{16,64}$/.test(x) ? x : crypto.randomUUID());
+
 // ---------------------------------------------------------------------------------------------------------------
 
-interface Lead { values: QuoteValues; modele: string; page: string }
+interface QuoteRequest { values: QuoteValues; modele: string; page: string }
 
 const str = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
 
 /** Keeps only the known fields, as clean strings. Null when a field has the wrong shape or is too long. */
-function readLead(b: Record<string, unknown>): Lead | null {
+function readLead(b: Record<string, unknown>): QuoteRequest | null {
   const keys: QuoteKey[] = ['societe', 'type', 'nom', 'telephone', 'email', 'ville', 'message'];
   const values = { projets: [], website: '' } as unknown as QuoteValues;
   for (const k of keys) {
@@ -120,14 +132,16 @@ function readLead(b: Record<string, unknown>): Lead | null {
 }
 
 const label = (pairs: readonly (readonly [string, string])[], k: string) => pairs.find(([v]) => v === k)?.[1] ?? k;
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
 
-function buildEmail({ values: v, modele, page }: Lead, at: Date, site: string) {
+/** The company's email. `id` is the request's number in the admin, when it could be saved. */
+function buildEmail({ values: v, modele, page }: QuoteRequest, at: Date, site: string, id?: number) {
   const when = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Casablanca' }).format(at);
   const typeLabel = label(CLIENT_TYPES, v.type);
   const projets = v.projets.map((p) => label(PROJECTS, p)).join(', ');
-  const telHref = 'tel:' + v.telephone.replace(/[^+\d]/g, '');
+  const call = telHref(v.telephone);
+  const whatsapp = hasWhatsapp(v.telephone) ? whatsappHref(v.telephone) : '';
+  const open = id ? `${site}/admin/demandes/${id}` : '';
 
   // [label, plain text, html]. Empty optional fields are left out.
   const rows: [string, string, string][] = [];
@@ -135,7 +149,7 @@ function buildEmail({ values: v, modele, page }: Lead, at: Date, site: string) {
   add(QUOTE_LABELS.societe, v.societe);
   add(QUOTE_LABELS.type, typeLabel);
   add(QUOTE_LABELS.nom, v.nom);
-  add(QUOTE_LABELS.telephone, v.telephone, `<a href="${esc(telHref)}">${esc(v.telephone)}</a>`);
+  add(QUOTE_LABELS.telephone, v.telephone, `<a href="${esc(call)}">${esc(v.telephone)}</a>`);
   add(QUOTE_LABELS.email, v.email, `<a href="mailto:${esc(v.email)}">${esc(v.email)}</a>`);
   add(QUOTE_LABELS.ville, v.ville);
   add('Type de table', projets);
@@ -147,9 +161,13 @@ function buildEmail({ values: v, modele, page }: Lead, at: Date, site: string) {
     `Nouvelle demande de devis reçue le ${when}.`, '',
     ...rows.map(([l, t]) => `${l} : ${t}`),
     ...(v.message ? ['', `${QUOTE_LABELS.message} :`, v.message] : []),
-    '', `Rappeler ${v.nom} au ${v.telephone}.`,
+    '', `Appeler ${v.nom} au ${v.telephone}.`,
+    ...(whatsapp ? [`WhatsApp : ${whatsapp}`] : []),
+    ...(open ? [`Ouvrir la demande : ${open}`] : ['Cette demande n’a pas pu être enregistrée dans la liste : gardez cet e-mail.']),
   ].join('\n');
 
+  const button = (href: string, text: string, colour: string) =>
+    `<a href="${esc(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;background:${colour};color:#fff;text-decoration:none;border-radius:4px">${esc(text)}</a>`;
   const cell = 'padding:6px 16px 6px 0;vertical-align:top;';
   const html = `<!doctype html><html lang="fr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
 <p>Nouvelle demande de devis reçue le ${esc(when)}.</p>
@@ -157,9 +175,33 @@ function buildEmail({ values: v, modele, page }: Lead, at: Date, site: string) {
 ${rows.map(([l, , h]) => `<tr><th align="left" style="${cell}color:#666;font-weight:normal">${esc(l)}</th><td style="${cell}">${h}</td></tr>`).join('\n')}
 </table>
 ${v.message ? `<p style="margin-top:20px;color:#666">${esc(QUOTE_LABELS.message)}</p><p style="white-space:pre-wrap;margin-top:0">${esc(v.message)}</p>` : ''}
-<p style="margin-top:24px"><a href="${esc(telHref)}" style="display:inline-block;padding:10px 18px;background:#1a1a1a;color:#fff;text-decoration:none;border-radius:4px">Rappeler ${esc(v.nom)}</a></p>
+<p style="margin-top:24px">${button(call, `Appeler ${v.nom}`, '#1a1a1a')}${whatsapp && button(whatsapp, 'WhatsApp', '#1f5240')}${open && button(open, 'Ouvrir la demande', '#7d5d20')}</p>
+${open ? '' : '<p style="color:#a3301d">Cette demande n’a pas pu être enregistrée dans la liste : gardez cet e-mail.</p>'}
 </body></html>`;
 
   const replyTo = v.email ? { email: v.email, name: oneLine(v.nom) } : undefined;
   return { subject, text, html, replyTo };
+}
+
+/** The client's confirmation. It repeats nothing typed in the form, so the form cannot be used to send someone a message. */
+function buildConfirmation(to: string) {
+  const paragraphs = [
+    'Bonjour,',
+    'Nous avons bien reçu votre demande de devis. Notre équipe vous appelle pour préciser votre besoin (modèles, quantités, livraison), puis établit votre devis.',
+    `Pour nous joindre : ${company.phone} ou ${company.email}.`,
+    'Pro Billard',
+  ];
+  const note = 'Vous n’avez rien demandé ? Quelqu’un a sans doute saisi votre adresse par erreur : ignorez cet e-mail.';
+  return {
+    to: [to],
+    tag: 'devis-confirmation',
+    fromName: 'Pro Billard',
+    replyTo: { email: company.email, name: 'Pro Billard' },
+    subject: 'Votre demande de devis est bien reçue',
+    text: [...paragraphs, note].join('\n\n'),
+    html: `<!doctype html><html lang="fr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
+${paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n')}
+<p style="margin-top:24px;color:#666;font-size:13px">${esc(note)}</p>
+</body></html>`,
+  };
 }

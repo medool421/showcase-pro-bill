@@ -1,7 +1,10 @@
 # Settings for the quote function when it runs locally (npm run dev:cloudflare). Copy to .dev.vars and fill in.
 # On Cloudflare, the same names go in the Worker: Settings > Variables and secrets.
 
-# Log the email in the terminal instead of sending it. Remove (or set to false) to really send through Brevo.
+# Open http://localhost:8788/admin without signing in. Works on localhost only; never set it on Cloudflare.
+ADMIN_LOCAL=true
+
+# Log the emails in the terminal instead of sending it. Remove (or set to false) to really send through Brevo.
 QUOTE_DRY_RUN=true
 
 # Brevo API key: Brevo > SMTP & API > API keys. Keep it secret: .dev.vars is never committed.

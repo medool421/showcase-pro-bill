@@ -6,6 +6,7 @@ import {
   CLIENT_TYPES, EMPTY_QUOTE as EMPTY, PROJECTS, QUOTE_LABELS as LABELS, QUOTE_MAX, isClientType, isProject, validateQuote,
   type QuoteErrors as Errors, type QuoteKey as Key, type QuoteProject as Project, type QuoteValues as Values,
 } from '../lib/quote';
+import { telHref as tel } from '../lib/phone';
 
 const PATHS: Record<string, string[]> = {
   check: ['M5 12.5l4.5 4.5L19 7'],
@@ -19,7 +20,8 @@ function Icon({ name, size = 20 }: { name: keyof typeof PATHS; size?: number }) 
     </svg>
   );
 }
-const tel = (p: string) => 'tel:' + p.replace(/[^+\d]/g, '');
+/** A number for this filled-in form: sent again after a cut connection, it still counts once. */
+const newId = () => globalThis.crypto?.randomUUID?.() ?? '';
 
 interface Props {
   title?: string;
@@ -41,9 +43,10 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
   const initial = (): Values => ({ ...EMPTY, type: clientType, projets: projects });
   const [v, setV] = useState<Values>(initial);
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed' | 'busy'>('idle');
   const [tried, setTried] = useState(false);
   const uid = 'ubq-' + useId().replace(/[^A-Za-z0-9_-]/g, '');
+  const formId = useRef('');
   const summaryRef = useRef<HTMLDivElement>(null);
   const sentRef = useRef<HTMLDivElement>(null);
   const H = (headingLevel === 1 ? 'h1' : 'h2') as 'h1' | 'h2';
@@ -60,6 +63,8 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
 
   function set<K extends keyof Values>(k: K, val: Values[K]) {
     const n = { ...v, [k]: val };
+    // Changed since the last attempt: a new request.
+    formId.current = '';
     setV(n);
     if (tried) setErrors(validateQuote(n));
   }
@@ -68,17 +73,19 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
   }
   const focusSummary = () => setTimeout(() => summaryRef.current?.focus(), 0);
 
-  async function send(values: Values) {
+  async function send(values: Values): Promise<'sent' | 'busy'> {
     if (endpoint) {
+      formId.current ||= newId();
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ ...values, modele: model ?? '', page: location.pathname }),
+        body: JSON.stringify({ ...values, modele: model ?? '', page: location.pathname, id: formId.current }),
       });
+      if (res.status === 429) return 'busy';
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return;
+      return 'sent';
     }
-    if (demo) { await new Promise((r) => setTimeout(r, 1200)); return; }
+    if (demo) { await new Promise((r) => setTimeout(r, 1200)); return 'sent'; }
     throw new Error('No quote endpoint configured');
   }
 
@@ -90,16 +97,16 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
     setErrors(er);
     if (Object.keys(er).length) { focusSummary(); return; }
     setStatus('sending');
-    send(v).then(() => setStatus('sent'), () => { setStatus('failed'); focusSummary(); });
+    send(v).then((result) => { setStatus(result); if (result === 'busy') focusSummary(); }, () => { setStatus('failed'); focusSummary(); });
   }
-  function reset() { setV(initial()); setErrors({}); setTried(false); setStatus('idle'); }
+  function reset() { formId.current = ''; setV(initial()); setErrors({}); setTried(false); setStatus('idle'); }
 
   if (status === 'sent') {
     return (
       <div className="ub-form ub-form--sent" role="status" tabIndex={-1} ref={sentRef}>
         <span className="ub-form__sent-icon"><Icon name="check" size={28} /></span>
         <H className="ub-form__title">Demande envoyée</H>
-        <p>Merci. Un conseiller vous rappelle pour préciser votre projet.</p>
+        <p>Merci, nous avons bien reçu votre demande. Nous vous appelons pour préciser votre besoin (modèles, quantités, livraison), puis nous établissons votre devis.</p>
         {demo && !endpoint && <p className="quote-demo">Version de travail : la demande n’a été transmise à personne.</p>}
         <button type="button" className="ub-btn ub-btn--ghost ub-btn--md" onClick={reset}><span className="ub-btn__label">Envoyer une autre demande</span></button>
       </div>
@@ -125,13 +132,13 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
 
   const errKeys = Object.keys(errors) as Key[];
   let summary: ReactNode = null;
-  if (status === 'failed') {
+  if (status === 'failed' || status === 'busy') {
     summary = (
       <div className="ub-form__summary" role="alert" tabIndex={-1} ref={summaryRef}>
         <Icon name="alert" />
         <div>
-          <p className="ub-form__summary-title">L’envoi n’a pas abouti.</p>
-          <p>{phone ? <>Réessayez dans un instant, ou appelez-nous au <a className="ub-link" href={tel(phone)}>{phone}</a>.</> : 'Réessayez dans un instant.'}</p>
+          <p className="ub-form__summary-title">{status === 'busy' ? 'Trop de demandes envoyées en peu de temps.' : 'L’envoi n’a pas abouti.'}</p>
+          <p>{phone ? <>Réessayez dans {status === 'busy' ? 'une minute' : 'un instant'}, ou appelez-nous au <a className="ub-link" href={tel(phone)}>{phone}</a>.</> : `Réessayez dans ${status === 'busy' ? 'une minute' : 'un instant'}.`}</p>
         </div>
       </div>
     );
@@ -196,6 +203,7 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
           <input id={`${uid}-website`} name="website" tabIndex={-1} autoComplete="off" value={v.website} onChange={(e) => set('website', e.target.value)} />
         </div>
       </div>
+      <p className="quote-privacy">Vos coordonnées servent uniquement à traiter votre demande de devis.</p>
       <div className="ub-form__actions">
         <button type="submit" className={['ub-btn ub-btn--primary ub-btn--lg', sending && 'is-busy'].filter(Boolean).join(' ')}
           aria-busy={sending || undefined} aria-disabled={sending || undefined}>
