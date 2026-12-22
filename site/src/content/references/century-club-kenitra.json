@@ -1,0 +1,21 @@
+{
+  "venue": "Century Club",
+  "clientType": "Club",
+  "city": "Kénitra",
+  "year": 2026,
+  "order": 4,
+  "installed": "",
+  "location": {
+    "lat": 34.258518,
+    "lng": -6.5825399
+  },
+  "maps": "https://www.google.com/maps?cid=5562638607030300961",
+  "logo": {
+    "src": "photos/realisations/century-club-logo.jpg",
+    "alt": "Logo Century Club",
+    "width": 200,
+    "height": 200
+  },
+  "images": [],
+  "sample": false
+}

@@ -1,0 +1,22 @@
+{
+  "venue": "Century Break Academy",
+  "clientType": "Club",
+  "city": "Casablanca",
+  "year": 2026,
+  "order": 5,
+  "installed": "",
+  "location": {
+    "lat": 33.5747625,
+    "lng": -7.6454187
+  },
+  "instagram": "https://www.instagram.com/centurybreakacademy/",
+  "maps": "https://www.google.com/maps?cid=14702943130967890794",
+  "logo": {
+    "src": "photos/realisations/century-break-logo.jpg",
+    "alt": "Logo Century Break Academy",
+    "width": 150,
+    "height": 150
+  },
+  "images": [],
+  "sample": false
+}

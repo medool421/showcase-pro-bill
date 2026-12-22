@@ -1,0 +1,22 @@
+{
+  "venue": "UK Academy",
+  "clientType": "Club",
+  "city": "Casablanca",
+  "year": 2026,
+  "order": 6,
+  "installed": "",
+  "location": {
+    "lat": 33.5774386,
+    "lng": -7.6455112
+  },
+  "instagram": "https://www.instagram.com/ukacademyofficiel/",
+  "maps": "https://www.google.com/maps?cid=6003969321654846646",
+  "logo": {
+    "src": "photos/realisations/uk-logo.jpg",
+    "alt": "Logo UK Academy",
+    "width": 150,
+    "height": 150
+  },
+  "images": [],
+  "sample": false
+}

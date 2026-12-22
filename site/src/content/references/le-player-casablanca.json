@@ -1,0 +1,21 @@
+{
+  "venue": "Club Le Player",
+  "clientType": "Club",
+  "city": "Casablanca",
+  "year": 2026,
+  "order": 9,
+  "installed": "",
+  "location": {
+    "lat": 33.5797399,
+    "lng": -7.6145178
+  },
+  "maps": "https://www.google.com/maps?cid=14512405574840477492",
+  "logo": {
+    "src": "photos/realisations/le-player-logo.jpg",
+    "alt": "Logo Club Le Player",
+    "width": 200,
+    "height": 200
+  },
+  "images": [],
+  "sample": false
+}

@@ -1,0 +1,22 @@
+{
+  "venue": "Legends Academy",
+  "clientType": "Club",
+  "city": "Casablanca",
+  "year": 2026,
+  "order": 8,
+  "installed": "",
+  "location": {
+    "lat": 33.5795628,
+    "lng": -7.6171786
+  },
+  "instagram": "https://www.instagram.com/legends.ac/",
+  "maps": "https://www.google.com/maps?cid=16598750149678783793",
+  "logo": {
+    "src": "photos/realisations/legends-logo.jpg",
+    "alt": "Logo Legends Academy",
+    "width": 150,
+    "height": 150
+  },
+  "images": [],
+  "sample": false
+}

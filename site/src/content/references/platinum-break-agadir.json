@@ -1,0 +1,22 @@
+{
+  "venue": "Platinum Break",
+  "clientType": "Club",
+  "city": "Agadir",
+  "year": 2026,
+  "order": 6,
+  "installed": "",
+  "location": {
+    "lat": 30.401384,
+    "lng": -9.5511871
+  },
+  "instagram": "https://www.instagram.com/platinum_break/",
+  "maps": "https://www.google.com/maps?cid=10226307177373709948",
+  "logo": {
+    "src": "photos/realisations/platinum-logo.jpg",
+    "alt": "Logo Platinum Break",
+    "width": 150,
+    "height": 150
+  },
+  "images": [],
+  "sample": false
+}

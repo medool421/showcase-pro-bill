@@ -1,0 +1,22 @@
+{
+  "venue": "Winchester Academy",
+  "clientType": "Club",
+  "city": "Casablanca",
+  "year": 2026,
+  "order": 4,
+  "installed": "",
+  "location": {
+    "lat": 33.5856449,
+    "lng": -7.6315244
+  },
+  "instagram": "https://www.instagram.com/winchesteracademyy/",
+  "maps": "https://www.google.com/maps?cid=1716072231949719900",
+  "logo": {
+    "src": "photos/realisations/winchester-logo.jpg",
+    "alt": "Logo Winchester Academy",
+    "width": 122,
+    "height": 122
+  },
+  "images": [],
+  "sample": false
+}

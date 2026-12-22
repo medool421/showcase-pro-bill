@@ -121,10 +121,10 @@ export async function productPaths(type: TableType) {
   }));
 }
 
-/** Real installations only (never samples, even in demo mode), with a photo. */
+/** Real installations only (never samples, even in demo mode), with a photo or a place on the map. */
 export async function getRealReferences() {
   return (await getCollection('references'))
-    .filter((r) => !r.data.sample && r.data.images.length > 0)
+    .filter((r) => !r.data.sample && (r.data.images.length > 0 || r.data.location))
     .sort((a, b) => a.data.order - b.data.order);
 }
 

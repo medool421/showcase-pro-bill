@@ -1,0 +1,15 @@
+{
+  "venue": "La Boule d’Or Academy",
+  "clientType": "Club",
+  "city": "Agadir",
+  "year": 2026,
+  "order": 4,
+  "installed": "",
+  "location": {
+    "lat": 30.4190386,
+    "lng": -9.596339
+  },
+  "maps": "https://www.google.com/maps?cid=5493460318953014001",
+  "images": [],
+  "sample": false
+}

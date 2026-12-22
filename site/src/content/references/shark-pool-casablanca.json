@@ -1,0 +1,15 @@
+{
+  "venue": "Shark Pool",
+  "clientType": "Club",
+  "city": "Casablanca",
+  "year": 2026,
+  "order": 7,
+  "installed": "",
+  "location": {
+    "lat": 33.5776407,
+    "lng": -7.6247536
+  },
+  "maps": "https://www.google.com/maps?cid=752372514387546665",
+  "images": [],
+  "sample": false
+}

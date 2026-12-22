@@ -17,7 +17,8 @@ interface Props { solution: CollectionEntry<'solutions'>; all: CollectionEntry<'
 const { solution, all } = Astro.props;
 const s = solution.data;
 const references = published(await getCollection('references'))
-  .filter((r) => r.data.clientType === s.clientType)
+  // Cards here are built around a photo: a venue without one shows on the Réalisations map only.
+  .filter((r) => r.data.clientType === s.clientType && r.data.images.length > 0)
   .sort((a, b) => a.data.order - b.data.order);
 const others = all.filter((o) => o.id !== solution.id);
 ---

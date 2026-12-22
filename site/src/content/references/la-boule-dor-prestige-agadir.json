@@ -1,0 +1,22 @@
+{
+  "venue": "La Boule d’Or Prestige",
+  "clientType": "Club",
+  "city": "Agadir",
+  "year": 2026,
+  "order": 5,
+  "installed": "",
+  "location": {
+    "lat": 30.4016735,
+    "lng": -9.5500759
+  },
+  "instagram": "https://www.instagram.com/labouledor.prestige/",
+  "maps": "https://www.google.com/maps?cid=1991087439977813455",
+  "logo": {
+    "src": "photos/realisations/prestige-logo.jpg",
+    "alt": "Logo La Boule d’Or Prestige",
+    "width": 200,
+    "height": 200
+  },
+  "images": [],
+  "sample": false
+}

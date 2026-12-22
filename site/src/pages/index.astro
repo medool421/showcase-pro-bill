@@ -41,7 +41,7 @@ const poolBrands = groups.filter((g) => g.type === 'pool' && !HOME_HIDDEN_BRANDS
 const snookerPhotos = photosOf(snookerGroups.flatMap((g) => g.products));
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 
-// Réalisations: only real installations with a photo, and only once there are two. In demo mode the sample
+// Réalisations: only real installations (with a photo or a place on the map), and only once there are two. In demo mode the sample
 // installations stand in for them, so the photos and the map can be judged before real ones exist.
 const references = DEMO
   ? published(await getCollection('references')).sort((a, b) => a.data.order - b.data.order)
