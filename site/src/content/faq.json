@@ -105,8 +105,8 @@
     "id": "zone",
     "group": "Livraison et installation",
     "order": 3,
-    "question": "Intervenez-vous partout au Maroc ?",
-    "answer": "Nous sommes basés à Casablanca et nous avons déjà équipé des clubs à Casablanca, Marrakech, Agadir et Meknès. Pour une autre ville, indiquez-la dans votre demande : le devis précise la livraison et l’installation.",
+    "question": "Livrez-vous partout au Maroc ?",
+    "answer": "Oui, nous livrons et installons nos tables de billard partout au Maroc. Basés à Casablanca, nous avons déjà équipé des clubs dans tout le Maroc, notamment à Casablanca, Marrakech, Agadir et Meknès.",
     "link": {
       "label": "Voir nos réalisations au Maroc",
       "href": "/realisations"
