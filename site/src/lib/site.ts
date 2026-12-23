@@ -61,7 +61,7 @@ export function published<T extends { data: { sample?: boolean } }>(entries: T[]
 
 export { telHref, whatsappHref } from './phone';
 
-/** The table types the quote form offers to tick (its "projet" field), and the establishment types: see lib/quote.ts. */
+/** The table types a link can send with a quote request (its "projet" value), and the establishment types: see lib/quote.ts. */
 import type { ClientTypeValue, QuoteProject } from './quote';
 export type { ClientTypeValue, QuoteProject };
 

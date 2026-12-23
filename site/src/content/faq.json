@@ -70,7 +70,7 @@
     "group": "Projet et devis",
     "order": 1,
     "question": "Comment se passe une demande de devis ?",
-    "answer": "Vous remplissez le formulaire : quatre champs suffisent. Un conseiller vous rappelle pour préciser le projet, puis vous envoie le devis.",
+    "answer": "Vous remplissez le formulaire : trois champs suffisent. Un conseiller vous rappelle pour préciser le projet, puis vous envoie le devis.",
     "link": {
       "label": "Demander un devis",
       "href": "/devis"

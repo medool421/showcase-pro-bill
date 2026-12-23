@@ -137,6 +137,7 @@ const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
 /** The company's email. `id` is the request's number in the admin, when it could be saved. */
 function buildEmail({ values: v, modele, page }: QuoteRequest, at: Date, site: string, id?: number) {
   const when = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Casablanca' }).format(at);
+  // Only known when the visitor came from a page about one type of venue: the form does not ask.
   const typeLabel = label(CLIENT_TYPES, v.type);
   const projets = v.projets.map((p) => label(PROJECTS, p)).join(', ');
   const call = telHref(v.telephone);
@@ -156,7 +157,8 @@ function buildEmail({ values: v, modele, page }: QuoteRequest, at: Date, site: s
   add('Modèle', modele);
   add('Page', page && site + page, page && `<a href="${esc(site + page)}">${esc(page)}</a>`);
 
-  const subject = oneLine(`Demande de devis : ${v.societe} (${typeLabel}${v.ville ? ', ' + v.ville : ''})`);
+  const about = [typeLabel, v.ville].filter(Boolean).join(', ');
+  const subject = oneLine(`Demande de devis : ${v.societe}${about && ` (${about})`}`);
   const text = [
     `Nouvelle demande de devis reçue le ${when}.`, '',
     ...rows.map(([l, t]) => `${l} : ${t}`),

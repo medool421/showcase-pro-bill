@@ -3,7 +3,7 @@
 // method="post" so that a submit before hydration never puts personal data in the address bar.
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
-  CLIENT_TYPES, EMPTY_QUOTE as EMPTY, PROJECTS, QUOTE_LABELS as LABELS, QUOTE_MAX, isClientType, isProject, validateQuote,
+  EMPTY_QUOTE as EMPTY, QUOTE_LABELS as LABELS, QUOTE_MAX, isClientType, isProject, validateQuote,
   type QuoteErrors as Errors, type QuoteKey as Key, type QuoteProject as Project, type QuoteValues as Values,
 } from '../lib/quote';
 import { telHref as tel } from '../lib/phone';
@@ -11,7 +11,6 @@ import { telHref as tel } from '../lib/phone';
 const PATHS: Record<string, string[]> = {
   check: ['M5 12.5l4.5 4.5L19 7'],
   alert: ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', 'M12 7.5v5', 'M12 16.5h.01'],
-  chevron: ['M6 9l6 6 6-6'],
 };
 function Icon({ name, size = 20 }: { name: keyof typeof PATHS; size?: number }) {
   return (
@@ -30,16 +29,16 @@ interface Props {
   headingLevel?: 1 | 2;
   /** The model the request is about, sent with the request and shown above the fields. */
   model?: string;
-  /** Projects ticked from the start. The form also reads ?projet= from its address. */
+  /** Table types sent with the request, not shown in the form. The form also reads ?projet= from its address. */
   projects?: Project[];
-  /** Establishment type chosen from the start (hotel, salle, cafe, club, autre). The form also reads ?type=. */
+  /** Establishment type sent with the request (hotel, salle, cafe, club, autre), not shown in the form. The form also reads ?type=. */
   clientType?: string;
   endpoint?: string;
   demo?: boolean;
   phone?: string;
 }
 
-export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre champs suffisent. Un conseiller vous rappelle pour préciser le reste.', headingLevel = 2, model, projects = [], clientType = '', endpoint = '', demo = false, phone = '' }: Props) {
+export default function QuoteForm({ title = 'Demander un devis', intro = 'Trois champs suffisent. Un conseiller vous rappelle pour préciser le reste.', headingLevel = 2, model, projects = [], clientType = '', endpoint = '', demo = false, phone = '' }: Props) {
   const initial = (): Values => ({ ...EMPTY, type: clientType, projets: projects });
   const [v, setV] = useState<Values>(initial);
   const [errors, setErrors] = useState<Errors>({});
@@ -51,7 +50,7 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
   const sentRef = useRef<HTMLDivElement>(null);
   const H = (headingLevel === 1 ? 'h1' : 'h2') as 'h1' | 'h2';
 
-  // /devis?projet=snooker&type=salle ticks that table type and picks that client type. Only known values are read; nothing else from the URL.
+  // /devis?projet=snooker&type=salle sends that table type and client type with the request (no field shows them). Only known values are read; nothing else from the URL.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const asked = params.getAll('projet').filter(isProject);
@@ -67,9 +66,6 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
     formId.current = '';
     setV(n);
     if (tried) setErrors(validateQuote(n));
-  }
-  function toggle(k: Project) {
-    set('projets', v.projets.includes(k) ? v.projets.filter((x) => x !== k) : [...v.projets, k]);
   }
   const focusSummary = () => setTimeout(() => summaryRef.current?.focus(), 0);
 
@@ -166,34 +162,11 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Quatre
       {model && <p className="quote-model">Modèle : <span>{model}</span></p>}
       {summary}
       <div className="ub-form__grid">
-        {field('societe', input('societe', { autoComplete: 'organization' }))}
-        {field('type', (a) => (
-          <div className="ub-select">
-            <select className="ub-input" name="type" value={v.type} onChange={(e) => set('type', e.target.value)} {...a}>
-              <option value="">Choisir</option>
-              {CLIENT_TYPES.map(([val, label]) => <option key={val} value={val}>{label}</option>)}
-            </select>
-            <Icon name="chevron" size={20} />
-          </div>
-        ))}
+        {field('societe', input('societe', { autoComplete: 'organization' }), { wide: true })}
         {field('nom', input('nom', { autoComplete: 'name' }))}
         {field('telephone', input('telephone', { type: 'tel', inputMode: 'tel', autoComplete: 'tel' }), { hint: 'Fixe ou mobile. C’est le numéro auquel nous vous rappelons.' })}
         {field('email', input('email', { type: 'email', autoComplete: 'email' }), { optional: true })}
         {field('ville', input('ville', { autoComplete: 'address-level2' }), { optional: true })}
-        <fieldset className="ub-field ub-field--wide">
-          <legend className="ub-field__label">Type de table<span className="ub-field__opt"> (facultatif)</span></legend>
-          <div className="ub-chips__list">
-            {PROJECTS.map(([val, label]) => {
-              const on = v.projets.includes(val);
-              return (
-                <label key={val} className="ub-chip">
-                  <input type="checkbox" className="ub-sr" name="projets" value={val} checked={on} onChange={() => toggle(val)} />
-                  <span className="ub-chip__face">{on && <Icon name="check" size={18} />}{label}</span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
         {field('message', (a) => (
           <textarea className="ub-input" name="message" rows={4} maxLength={QUOTE_MAX.message} value={v.message} placeholder="Nombre de tables, surface de la salle, délai souhaité" onChange={(e) => set('message', e.target.value)} {...a} />
         ), { optional: true, wide: true })}

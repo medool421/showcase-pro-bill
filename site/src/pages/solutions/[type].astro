@@ -73,7 +73,7 @@ const others = all.filter((o) => o.id !== solution.id);
     <div class="container">
       <div class="quote-layout" data-reveal>
         <QuoteForm client:visible clientType={s.formType}
-          intro="Décrivez votre établissement en quatre champs : un conseiller vous rappelle pour choisir les tables avec vous."
+          intro="Décrivez votre établissement en trois champs : un conseiller vous rappelle pour choisir les tables avec vous."
           endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
         <nav class="quote-aside" aria-labelledby="autres-title">
           <h2 id="autres-title" class="heading">Autres établissements</h2>

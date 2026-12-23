@@ -28,7 +28,6 @@ export const isProject = (p: unknown): p is QuoteProject => PROJECTS.some(([k]) 
 export function validateQuote(x: QuoteValues): QuoteErrors {
   const er: QuoteErrors = {};
   if (!x.societe.trim()) er.societe = 'Indiquez le nom de votre société ou établissement.';
-  if (!x.type) er.type = 'Choisissez le type d’établissement.';
   if (!x.nom.trim()) er.nom = 'Indiquez votre nom.';
   const digits = x.telephone.replace(/\D/g, '');
   if (!digits) er.telephone = 'Indiquez un numéro pour vous rappeler.';
