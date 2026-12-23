@@ -4,7 +4,7 @@
 // nothing in it changes any more: changing it means a new version.
 
 import { normalizePhone } from '../src/lib/phone';
-import { computeTotals, formatPercent, amountInWords, type LineInput, type PriceMode, type Remise, type RemiseType, type Totals } from '../src/lib/money';
+import { computeTotals, formatPercent, amountInWords, printedLines, type LineInput, type PriceMode, type Remise, type RemiseType, type Totals } from '../src/lib/money';
 import { DEFAULT_LOGO, type CompanyDetails, type DevisDoc } from '../src/lib/devis-doc';
 import { fold, once, phoneSearch, PAGE_SIZE, type Database, type Lead } from './leads';
 
@@ -120,6 +120,7 @@ export async function companyOf(db: Database, d: Pick<Devis, 'company' | 'compan
 const copyOf = (c: Company) => ({ ...Object.fromEntries(DETAILS.map((k) => [k, c[k]])), logo_id: c.logo_id, cachet_id: c.cachet_id }) as CompanyCopy;
 
 export function docOf(d: Devis, c: CompanyCopy): DevisDoc {
+  const totals = totalsOf(d);
   const at = d.issued_at ?? new Date().toISOString();
   const { logo_id, cachet_id, ...company } = c;
   const image = (id: number | null) => (id ? '/admin/images/' + id : '');
@@ -127,7 +128,7 @@ export function docOf(d: Devis, c: CompanyCopy): DevisDoc {
     number: numberOf(d.state === 'brouillon' ? { ...d, number: null } : d), date: dayOf(at), validUntil: dayOf(lastDay(d, at)), company,
     logo: image(logo_id) || DEFAULT_LOGO, cachet: image(cachet_id),
     client: { name: d.client_name, ice: d.client_ice, address: d.client_address, phone: d.client_phone },
-    totals: totalsOf(d), remiseLabel: d.remise_value ? 'REMISE' + (d.remise_type === 'pct' ? ' ' + formatPercent(d.remise_value) : '') : '',
+    totals: { ...totals, lines: printedLines(totals.lines) }, remiseLabel: d.remise_value ? 'REMISE' + (d.remise_type === 'pct' ? ' ' + formatPercent(d.remise_value) : '') : '',
     terms: d.terms, words: amountInWords(d.total_ttc) + ' TTC',
   };
 }

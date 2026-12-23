@@ -9,6 +9,7 @@ export interface LineInput { label: string; qty: number; price: number }
 /** `value`: centimes for "dh", hundredths of a percent for "pct" (7,5 % is 750). */
 export interface Remise { type: RemiseType; value: number }
 
+/** `qty` is 0 only on the services' line made by printedLines. */
 export interface DevisLine { label: string; qty: number; unitHt: number; totalHt: number }
 export interface Totals {
   lines: DevisLine[];
@@ -22,7 +23,7 @@ export interface Totals {
   ttc: number;
 }
 
-/** The services with a field of their own on a draft. On the devis each is a plain line with this label, after the tables. */
+/** The services with a field of their own on a draft. Each is saved as a plain line with this label (the delivery's may name its city); the devis shows them together (printedLines). */
 export const SERVICES = [['livraison', 'Livraison'], ['installation', 'Installation']] as const;
 export type ServiceKey = (typeof SERVICES)[number][0];
 
@@ -59,6 +60,29 @@ export function computeTotals(input: LineInput[], mode: PriceMode, remise: Remis
   const ht = grossHt - off;
   const tva = Math.round((ht * TVA_PERCENT) / 100);
   return { lines, grossHt, remiseHt: off, ht, tva, ttc: ht + tva };
+}
+
+/** The label of a delivery to a city: "Livraison à Agadir". */
+export const deliveryTo = (city: string) => 'Livraison' + (city && ' à ' + city);
+
+/** Takes the services' own lines out of a devis's lines, with the delivery's city. The last one counts when a label comes twice. */
+export function splitServices<T extends { label: string; qty: number }>(all: T[]): { lines: T[]; city: string } & Partial<Record<ServiceKey, T>> {
+  const lines = [...all];
+  const take = (test: RegExp) => {
+    const i = lines.findLastIndex((l) => l.qty === 1 && test.test(l.label));
+    return i < 0 ? undefined : lines.splice(i, 1)[0];
+  };
+  const livraison = take(/^Livraison(?: à .+)?$/), installation = take(/^Installation$/);
+  return { lines, livraison, installation, city: livraison?.label.slice(deliveryTo(' ').length - 1) ?? '' };
+}
+
+/** The lines as the devis shows them: the services share the last one, "Livraison et installation à Agadir", whose quantity is 0 (shown as "-"). */
+export function printedLines(all: DevisLine[]): DevisLine[] {
+  const { lines, livraison, installation, city } = splitServices(all);
+  if (!livraison && !installation) return all;
+  const total = (livraison?.totalHt ?? 0) + (installation?.totalHt ?? 0);
+  const name = livraison && installation ? 'Livraison et installation' : livraison ? 'Livraison' : 'Installation';
+  return [...lines, { label: name + (city && ' à ' + city), qty: 0, unitHt: total, totalHt: total }];
 }
 
 /** What stops these totals from being sent, in French. Empty when they are fine. */

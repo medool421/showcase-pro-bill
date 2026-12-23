@@ -2,10 +2,11 @@
 // live totals and draws the PDF; it finds its elements by their data- attributes.
 
 import { hasWhatsapp, whatsappHref } from '../../src/lib/phone';
-import { formatAmount, formatPercent, MAX_LINES, plainAmount, SERVICES, type ServiceKey } from '../../src/lib/money';
+import { formatAmount, formatPercent, MAX_LINES, plainAmount, SERVICES, splitServices, type ServiceKey } from '../../src/lib/money';
 import { DEFAULT_COLOR, type DevisDoc } from '../../src/lib/devis-doc';
 import { isExpired, linesOf, numberOf, type Company, type Devis, type DevisEvent, type DevisRow, type PriceItem } from '../devis-db';
 import { html, type Html } from '../html';
+import { CITIES, cityIn, OTHER_CITY } from './cities';
 import { ago, formId, layout, when } from './views';
 
 const SCRIPT = '/admin-assets/devis.js';
@@ -51,19 +52,29 @@ export interface Typed {
   price_mode: string; validity_days: string; terms: string; remise_type: string; remise: string;
   /** Prices of the services. Empty: not on the devis. */
   livraison: string; installation: string;
+  /** The delivery's city, shown on the devis. */
+  livraison_ville: string;
   lines: { label: string; qty: string; price: string }[];
 }
 export type DraftErrors = Partial<Record<Exclude<keyof Typed, 'lines'> | `line${number}`, string>>;
 
-/** The devis's lines, with those of the services (see SERVICES) set apart for their own fields. */
-function splitLines(d: Devis): Pick<Typed, 'lines' | ServiceKey> {
-  const lines = linesOf(d).map((l) => ({ label: l.label, qty: String(l.qty), price: plainAmount(l.price) }));
-  const own = { livraison: '', installation: '' };
-  for (const [key, label] of SERVICES) {
-    const i = lines.findLastIndex((l) => l.label === label && l.qty === '1');
-    if (i >= 0) own[key] = lines.splice(i, 1)[0].price;
-  }
-  return { ...own, lines };
+/** The devis's lines, with those of the services set apart for their own fields. Until there is a delivery, its city is the client's. */
+function splitLines(d: Devis): Pick<Typed, 'lines' | ServiceKey | 'livraison_ville'> {
+  const { lines, livraison, installation, city } = splitServices(linesOf(d));
+  return {
+    livraison: livraison ? plainAmount(livraison.price) : '', installation: installation ? plainAmount(installation.price) : '',
+    livraison_ville: livraison ? city : cityIn(d.client_address),
+    lines: lines.map((l) => ({ label: l.label, qty: String(l.qty), price: plainAmount(l.price) })),
+  };
+}
+
+/** The delivery's city: one of the list, or "Autre ville…" and a field to write it (shown by client/devis.ts). */
+function citySelect(city: string, error = ''): Html {
+  const other = !!city && !CITIES.includes(city);
+  return html`<div><label for="f-livraison_ville">Ville de livraison</label>
+<select id="f-livraison_ville" name="livraison_ville" data-city><option value="">Choisir…</option><option value="${OTHER_CITY}"${other && html` selected`}>Autre ville…</option>${CITIES.map((c) => html`<option${c === city && html` selected`}>${c}</option>`)}</select>
+<input class="services__other" name="livraison_autre" value="${other && city}" maxlength="60" placeholder="Écrivez la ville" aria-label="Autre ville de livraison" data-city-other${error && html` aria-invalid="true" aria-describedby="e-livraison_ville"`}${!other && html` hidden`}>
+${error && html`<p class="error" id="e-livraison_ville">${error}</p>`}</div>`;
 }
 
 export const typedOf = (d: Devis): Typed => ({
@@ -129,10 +140,10 @@ ${field(errors, 'client_email', 'E-mail', v.client_email, 160, html`type="email"
 </fieldset>
 
 <fieldset><legend class="h2">Livraison et installation</legend>
-<p class="muted small">Laissez vide pour ne pas l’ajouter au devis. Tapez 0 si c’est offert.</p>
+<p class="muted small">Laissez un prix vide pour ne pas l’ajouter au devis. Tapez 0 si c’est offert. La ville apparaît avec la livraison.</p>
 <div class="services">${SERVICES.map(([k, label]) => html`<div><label for="f-${k}">${label}, prix <span data-mode-name>TTC</span></label>
 <input id="f-${k}" name="${k}" value="${v[k]}" inputmode="decimal" maxlength="16" data-service="${label}"${errors[k] && html` aria-invalid="true" aria-describedby="e-${k}"`}>
-${errors[k] && html`<p class="error" id="e-${k}">${errors[k]}</p>`}</div>`)}</div>
+${errors[k] && html`<p class="error" id="e-${k}">${errors[k]}</p>`}</div>${k === 'livraison' && citySelect(v.livraison_ville, errors.livraison_ville)}`)}</div>
 </fieldset>
 
 <fieldset><legend>Remise (facultatif)</legend>
@@ -159,7 +170,7 @@ ${v.terms}</textarea>${errors.terms && html`<p class="error">${errors.terms}</p>
 function summary(doc: DevisDoc): Html {
   const t = doc.totals;
   const line = (name: string, value: number, strong = false) => html`<div${strong && html` class="strong"`}><span>${name}</span><span>${dh(value)}</span></div>`;
-  return html`<ul class="plain">${t.lines.map((l) => html`<li class="item"><span>${l.label}<br><span class="muted small">${l.qty} × ${dh(l.unitHt)} HT</span></span><span>${dh(l.totalHt)}</span></li>`)}</ul>
+  return html`<ul class="plain">${t.lines.map((l) => html`<li class="item"><span>${l.label}<br><span class="muted small">${l.qty ? `${l.qty} × ${dh(l.unitHt)} HT` : 'Quantité : -'}</span></span><span>${dh(l.totalHt)}</span></li>`)}</ul>
 <div class="totals">
 ${doc.remiseLabel && html`${line('Sous-total HT', t.grossHt)}${line(doc.remiseLabel[0] + doc.remiseLabel.slice(1).toLowerCase(), -t.remiseHt)}`}
 ${line('Total HT', t.ht)}${line('TVA 20 %', t.tva)}${line('Total TTC', t.ttc, true)}

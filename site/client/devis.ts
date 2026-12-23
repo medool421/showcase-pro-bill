@@ -95,6 +95,11 @@ function draft(form: HTMLFormElement) {
     show();
     input(row, free ? 'line_label' : price ? 'line_qty' : 'line_price').focus();
   });
+  const city = $<HTMLSelectElement>('[data-city]', form)!, otherCity = $<HTMLInputElement>('[data-city-other]', form)!;
+  city.addEventListener('change', () => {
+    otherCity.hidden = city.value !== 'autre';
+    if (!otherCity.hidden) otherCity.focus();
+  });
   // Enter moves on instead of sending a half-filled devis.
   form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault(); });
   show();

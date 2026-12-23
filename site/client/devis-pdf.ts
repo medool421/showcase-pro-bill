@@ -130,7 +130,7 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
     const height = 17 + label.length * 12;
     if (need(height)) tableHead();
     label.forEach((s, k) => text(s, LEFT + 12, y + 11 + k * 12, { font: regular, size: 9.5 }));
-    text(String(l.qty).padStart(2, '0'), COL.qty - 4, y + 11, { font: regular, size: 9.5, align: 'right' });
+    text(l.qty ? String(l.qty).padStart(2, '0') : '-', COL.qty - (l.qty ? 4 : 7.5), y + 11, { font: regular, size: 9.5, align: 'right' });
     text(amount(l.unitHt), COL.unit, y + 11, { font: regular, size: 9.5, align: 'right' });
     text(amount(l.totalHt), COL.total, y + 11, { font: bold, size: 9.5, align: 'right' });
     y += height;
