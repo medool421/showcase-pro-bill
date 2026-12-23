@@ -40,6 +40,7 @@ function draft(form: HTMLFormElement) {
     for (const el of $$('[data-remove]', box)) el.hidden = false;
     adder.hidden = rows().length >= Number(box.dataset.max);
     const lines = rows().map((r) => ({ label: input(r, 'line_label').value.trim(), qty: Number(input(r, 'line_qty').value), price: parseAmount(input(r, 'line_price').value) }))
+      .concat($$<HTMLInputElement>('[data-service]', form).map((el) => ({ label: el.dataset.service!, qty: 1, price: parseAmount(el.value) })))
       .filter((l): l is { label: string; qty: number; price: number } => l.price !== null && Number.isInteger(l.qty) && l.qty > 0);
     const typed = input(form, 'remise').value.trim();
     const type = $<HTMLSelectElement>('[name="remise_type"]', form)!.value as Remise['type'];

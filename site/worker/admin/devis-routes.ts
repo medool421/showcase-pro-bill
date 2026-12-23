@@ -1,7 +1,7 @@
 // The admin's addresses for the devis and the settings: /admin/devis…, /admin/reglages…, /admin/images/… The sign-in, the
 // Origin check and the headers are handled before, in index.ts.
 
-import { MAX_LINES, MAX_PRICE, MAX_QTY, parseAmount, parsePercent, plainAmount, totalsProblem, type LineInput } from '../../src/lib/money';
+import { MAX_LINES, MAX_PRICE, MAX_QTY, parseAmount, parsePercent, plainAmount, SERVICES, totalsProblem, type LineInput } from '../../src/lib/money';
 import { printable, unprintable } from '../../src/lib/devis-doc';
 import { sendEmail, type BrevoEnv } from '../brevo';
 import {
@@ -177,6 +177,7 @@ function readDraft(field: (k: string) => string, form: URLSearchParams): Typed {
   return {
     company_id: field('company_id'), client_name: field('client_name'), client_ice: field('client_ice'), client_address: field('client_address'), client_phone: field('client_phone'), client_email: field('client_email'),
     price_mode: field('price_mode') === 'ht' ? 'ht' : 'ttc', validity_days: field('validity_days'), terms: field('terms'), remise_type: field('remise_type') === 'pct' ? 'pct' : 'dh', remise: field('remise'),
+    livraison: field('livraison'), installation: field('installation'),
     // A line left empty is not a line.
     lines: all('line_label').map((label, i) => ({ label, qty: qty[i] ?? '', price: price[i] ?? '' })).filter((l) => l.label || l.price).slice(0, MAX_LINES),
   };
@@ -208,6 +209,12 @@ function checkDraft(v: Typed, companies: Company[]): { values: DevisForm | null;
     if (problem) errors[`line${i}`] = problem;
     return { label: l.label, qty, price: price ?? 0 };
   });
+  for (const [key, label] of SERVICES) {
+    if (!v[key]) continue;
+    const price = parseAmount(v[key]);
+    if (price === null || price > MAX_PRICE) errors[key] = 'Ce prix n’est pas valide. Exemple : 1 500.';
+    else lines.push({ label, qty: 1, price });
+  }
   const company = companies.find((c) => String(c.id) === v.company_id);
   if (!company) errors.company_id = 'Choisissez la société.';
   if (Object.keys(errors).length || !company) return { values: null, errors };

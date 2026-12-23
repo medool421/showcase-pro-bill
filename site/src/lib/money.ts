@@ -22,6 +22,10 @@ export interface Totals {
   ttc: number;
 }
 
+/** The services with a field of their own on a draft. On the devis each is a plain line with this label, after the tables. */
+export const SERVICES = [['livraison', 'Livraison'], ['installation', 'Installation']] as const;
+export type ServiceKey = (typeof SERVICES)[number][0];
+
 export const TVA_PERCENT = 20;
 export const MAX_PRICE = 1_000_000_000; // 10 000 000 DH
 export const MAX_QTY = 999;

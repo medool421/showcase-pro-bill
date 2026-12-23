@@ -2,7 +2,7 @@
 // live totals and draws the PDF; it finds its elements by their data- attributes.
 
 import { hasWhatsapp, whatsappHref } from '../../src/lib/phone';
-import { formatAmount, formatPercent, MAX_LINES, plainAmount } from '../../src/lib/money';
+import { formatAmount, formatPercent, MAX_LINES, plainAmount, SERVICES, type ServiceKey } from '../../src/lib/money';
 import { DEFAULT_COLOR, type DevisDoc } from '../../src/lib/devis-doc';
 import { isExpired, linesOf, numberOf, type Company, type Devis, type DevisEvent, type DevisRow, type PriceItem } from '../devis-db';
 import { html, type Html } from '../html';
@@ -49,15 +49,28 @@ ${(p.page > 1 || p.more) && html`<nav class="pages" aria-label="Pages">${p.page 
 export interface Typed {
   company_id: string; client_name: string; client_ice: string; client_address: string; client_phone: string; client_email: string;
   price_mode: string; validity_days: string; terms: string; remise_type: string; remise: string;
+  /** Prices of the services. Empty: not on the devis. */
+  livraison: string; installation: string;
   lines: { label: string; qty: string; price: string }[];
 }
 export type DraftErrors = Partial<Record<Exclude<keyof Typed, 'lines'> | `line${number}`, string>>;
+
+/** The devis's lines, with those of the services (see SERVICES) set apart for their own fields. */
+function splitLines(d: Devis): Pick<Typed, 'lines' | ServiceKey> {
+  const lines = linesOf(d).map((l) => ({ label: l.label, qty: String(l.qty), price: plainAmount(l.price) }));
+  const own = { livraison: '', installation: '' };
+  for (const [key, label] of SERVICES) {
+    const i = lines.findLastIndex((l) => l.label === label && l.qty === '1');
+    if (i >= 0) own[key] = lines.splice(i, 1)[0].price;
+  }
+  return { ...own, lines };
+}
 
 export const typedOf = (d: Devis): Typed => ({
   company_id: String(d.company_id), client_name: d.client_name, client_ice: d.client_ice, client_address: d.client_address, client_phone: d.client_phone, client_email: d.client_email,
   price_mode: d.price_mode, validity_days: String(d.validity_days), terms: d.terms, remise_type: d.remise_type,
   remise: d.remise_value ? (d.remise_type === 'pct' ? formatPercent(d.remise_value).replace(' %', '') : plainAmount(d.remise_value)) : '',
-  lines: linesOf(d).map((l) => ({ label: l.label, qty: String(l.qty), price: plainAmount(l.price) })),
+  ...splitLines(d),
 });
 
 function lineFields(l: Typed['lines'][number], i: number | string, error = ''): Html {
@@ -113,6 +126,13 @@ ${field(errors, 'client_email', 'E-mail', v.client_email, 160, html`type="email"
 <label class="sr" for="add-from">Ajouter depuis la liste</label>
 <select id="add-from"><option value="">Ajouter une ligne…</option><option value="libre">Ligne libre</option>${prices.map((p) => html`<option value="${p.name}" data-price="${p.price}">${p.name}${p.price !== null && ` (${dh(p.price)} TTC)`}</option>`)}</select>
 </div>
+</fieldset>
+
+<fieldset><legend class="h2">Livraison et installation</legend>
+<p class="muted small">Laissez vide pour ne pas l’ajouter au devis. Tapez 0 si c’est offert.</p>
+<div class="services">${SERVICES.map(([k, label]) => html`<div><label for="f-${k}">${label}, prix <span data-mode-name>TTC</span></label>
+<input id="f-${k}" name="${k}" value="${v[k]}" inputmode="decimal" maxlength="16" data-service="${label}"${errors[k] && html` aria-invalid="true" aria-describedby="e-${k}"`}>
+${errors[k] && html`<p class="error" id="e-${k}">${errors[k]}</p>`}</div>`)}</div>
 </fieldset>
 
 <fieldset><legend>Remise (facultatif)</legend>
