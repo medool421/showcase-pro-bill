@@ -1,7 +1,8 @@
 ---
 // Réalisations (home page and /realisations): a map of Morocco with one pin per city. A city with two or three
 // installations gets one pin with their number. Choosing a city zooms in on it and lists its installations under the
-// map; "Toutes les villes" goes back to the whole country. Always in Salle (dark).
+// map; "Toutes les villes" goes back to the whole country. Zoomed in on a city (by choosing it or by hand), its pin
+// gives way to one pin per club. Always in Salle (dark).
 //
 // The map is MapLibre GL drawing our own map (map/maroc.pmtiles from OpenStreetMap via Protomaps, served as tiles), so
 // there is no account, key or outside map service. Borders and labels are ours to set: the whole of Morocco, no
@@ -42,6 +43,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 <div class="realisations" data-realisations data-places={JSON.stringify(places)}>
   <div class="realisations__map" role="region" aria-label={`Carte du Maroc : ${plural(places.length, 'installation', 'installations')} dans ${plural(cities.length, 'ville', 'villes')}`}>
     <div class="realisations__canvas" data-map></div>
+    {/* On the map itself while it is zoomed in: the way back is always at hand. */}
+    <button type="button" class="realisations__reset realisations__reset--map" data-reset>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"></path></svg>
+      Toutes les villes
+    </button>
     {/* While the map loads: the design system's busy sign, three diamond sights lighting in turn, on the land's colour. */}
     <div class="realisations__loading" aria-hidden="true">
       <span class="ub-btn__busy"><i></i><i></i><i></i></span>
@@ -103,6 +109,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     border-radius: 999px; background: none; color: var(--ink); font: 500 14px/20px var(--font-sans); cursor: pointer; }
   .realisations__reset:hover { border-color: var(--ink); }
   .realisations__reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .realisations__reset--map { position: absolute; inset-block-start: var(--space-3); inset-inline-start: var(--space-3); z-index: 3; background: var(--surface); visibility: hidden; }
+  .realisations__map.is-zoomed .realisations__reset--map { visibility: visible; }
   .realisations__clubs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
   .realisations__club { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
   /* The photo strip has one height whatever the number of photos (two photos at 4:5 made a strip half as tall again
@@ -144,6 +152,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     .realisations__club.has-photos .realisations__club-photos { flex: 1; contain: size; min-block-size: 160px; grid-template-rows: minmax(0, 1fr); }
     .realisations__all { grid-area: all; justify-items: start; align-self: end; }
     .realisations__hint { text-align: start; }
+    .realisations__city-head .realisations__reset { display: none; } /* the map, with its own button, stays in view */
     .realisations__clubs { grid-template-columns: minmax(0, 1fr); }
   }
 
@@ -181,6 +190,19 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   .realisations-pin.has-count .realisations-pin__name[data-side^="bottom-"] { inset-block-start: calc(50% + 11px); }
   .realisations-pin.is-active .realisations-pin__name { color: var(--brass-text); font-weight: 600; }
   .realisations-pin:hover::before { transform: scale(1.35); }
+  /* Zoomed in: the city pins step aside (is-off) for one brass pin per club. Smaller to press than a city's, so that
+     neighbouring clubs do not cover each other. A name with no room shows when its pin is pointed at or focused. */
+  .realisations-pin.is-off { visibility: hidden; pointer-events: none; }
+  .realisations-pin--club { inline-size: 24px; block-size: 24px; }
+  .realisations-pin--club::before { background: var(--brass); }
+  .realisations-pin--club .realisations-pin__name, .realisations-pin--club .realisations-pin__name[data-side="right"] { inset-inline-start: calc(100% - 1px); }
+  .realisations-pin--club .realisations-pin__name[data-side="left"] { inset-inline-start: auto; inset-inline-end: calc(100% - 1px); }
+  .realisations-pin--club .realisations-pin__name[data-side="top"] { inset-block-end: calc(100% - 1px); }
+  .realisations-pin--club .realisations-pin__name[data-side="bottom"] { inset-block-start: calc(100% - 1px); }
+  .realisations-pin--club:not(.is-off):is(:hover, :focus-visible) { z-index: 2; }
+  .realisations-pin--club:not(.is-off):is(:hover, :focus-visible) .realisations-pin__name { visibility: visible !important; padding: 4px 6px; margin: -4px -6px; border-radius: var(--radius-sm); background: var(--surface); color: var(--brass-text); }
+  .realisations__club.is-flash { animation: realisations-flash 1.6s ease-out; }
+  @keyframes realisations-flash { 0%, 40% { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); } }
   .realisations-pin.is-active::before { transform: scale(1.6); outline: 1px solid var(--ink); outline-offset: 1px; }
   .realisations-pin.is-active .realisations-pin__count { transform: scale(1.3); }
   .realisations-pin:focus-visible { outline: 2px solid var(--focus); outline-offset: -6px; border-radius: var(--radius-full); }
@@ -286,7 +308,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     const cityName = root.querySelector<HTMLElement>('[data-city-name]')!;
     const clubs = root.querySelector<HTMLElement>('[data-clubs]')!;
     const live = root.querySelector<HTMLElement>('[data-live]')!;
-    const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+    const resets = root.querySelectorAll<HTMLButtonElement>('[data-reset]');
+    const mapReset = root.querySelector<HTMLButtonElement>('.realisations__reset--map')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     root.classList.add('has-js');
 
@@ -294,13 +317,18 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     const cities = new Map<string, Place[]>();
     for (const p of places) cities.set(p.city, [...(cities.get(p.city) ?? []), p]);
     const pins = new Map<string, HTMLButtonElement>();
-    let map: any = null, maplibre: any = null, home: any = null;
+    // One pin per club too, shown instead of the city pins from CLUB_ZOOM on.
+    const CLUB_ZOOM = 10;
+    const clubPins: { place: Place; el: HTMLButtonElement; marker: any }[] = [];
+    let map: any = null, home: any = null;
     const count = (n: number) => `${n} ${n > 1 ? 'réalisations' : 'réalisation'}`;
 
-    function choose(city: string) {
+    // club: the club whose pin was pressed. The map is already on it, so it stays put and the club's card comes into view.
+    function choose(city: string, club?: Place) {
       const group = cities.get(city);
       if (!group) return;
       chosen = city;
+      cityZoom = club ? CLUB_ZOOM : null;
       pins.forEach((pin, key) => { pin.classList.toggle('is-active', key === city); pin.setAttribute('aria-pressed', String(key === city)); });
       cityName.textContent = `${city} · ${count(group.length)}`;
       clubs.replaceChildren(...group.map((p) => {
@@ -368,22 +396,24 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         if (r.top >= 0 && r.bottom <= innerHeight) return;
         cityBox.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       };
+      if (club) {
+        const card = clubs.children[group.indexOf(club)] as HTMLElement;
+        card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+        card.classList.add('is-flash');
+        live.textContent = `${club.venue}, ${city}.`;
+        return;
+      }
       if (!map) { toList(); return; }
       map.once('moveend', toList);
-      // Centred on the city's pin (it stands at its first installation), and wide enough for all of them: the box
-      // reaches as far on each side of the pin as the farthest installation does.
-      const pin = group[0];
-      const dx = Math.max(...group.map((p) => Math.abs(p.lng - pin.lng))), dy = Math.max(...group.map((p) => Math.abs(p.lat - pin.lat)));
-      if (group.length > 1) {
-        map.fitBounds([[pin.lng - dx, pin.lat - dy], [pin.lng + dx, pin.lat + dy]],
-          { padding: 80, maxZoom: 11, duration: reduce ? 0 : 900 });
-      } else {
-        map.easeTo({ center: [group[0].lng, group[0].lat], zoom: 9, duration: reduce ? 0 : 900 });
-      }
+      // Wide enough for every club of the city, centred on them. The margin leaves room for their names.
+      const lngs = group.map((p) => p.lng), lats = group.map((p) => p.lat);
+      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
+        { padding: mapBox.clientWidth < 480 ? 56 : 88, maxZoom: 13, duration: reduce ? 0 : 900 });
     }
 
     // Back to the whole country: no city chosen, the map zoomed out.
     let chosen: string | null = null;
+    let cityZoom: number | null = null; // the zoom the chosen city is shown at, once the map has arrived there
     function showAll() {
       chosen = null;
       pins.forEach((pin) => { pin.classList.remove('is-active'); pin.setAttribute('aria-pressed', 'false'); });
@@ -394,12 +424,15 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     }
     // The list closes, so the page gets shorter: without this, a phone scrolled down to the list lands on the footer.
     // Back up to the map instead (on PC, where the list is beside the map, it is already in view and nothing moves).
-    reset.addEventListener('click', () => {
+    resets.forEach((reset) => reset.addEventListener('click', () => {
+      // The city pins are back only once the map has zoomed out: the keyboard focus goes to the first one then.
+      const focusPin = () => pins.values().next().value?.focus({ preventScroll: true });
+      if (map) map.once('moveend', focusPin);
       showAll();
-      pins.values().next().value?.focus({ preventScroll: true });
+      if (!map) focusPin();
       const r = mapBox.getBoundingClientRect();
       if (r.top < 0 || r.bottom > innerHeight) mapBox.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-    });
+    }));
 
     async function load() {
       const [mod, { default: workerUrl }] = await Promise.all([
@@ -410,7 +443,6 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       ]);
       const ml: any = (mod as any).default ?? mod;
       ml.setWorkerUrl(workerUrl);
-      maplibre = ml;
       const style = await makeStyle(location.origin, tokens(root), [...cities.keys()]);
       // The visitor may have left the page while the map's code loaded.
       if (signal.aborted) return;
@@ -418,7 +450,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       const bounds: [[number, number], [number, number]] = [[-17.3, 20.7], [-0.9, 36.0]];
       map = new ml.Map({
         container, style: style as any, bounds, fitBoundsOptions: { padding: 24 },
-        maxBounds: [[-21, 18.5], [3, 38.5]], minZoom: 3.5, maxZoom: 11,
+        maxBounds: [[-21, 18.5], [3, 38.5]], minZoom: 3.5, maxZoom: 15,
         attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, touchPitch: false,
         locale: {
           'NavigationControl.ZoomIn': 'Zoomer', 'NavigationControl.ZoomOut': 'Dézoomer',
@@ -457,33 +489,82 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         el.addEventListener('click', (e) => { e.stopPropagation(); if (chosen === city) showAll(); else choose(city); });
         new ml.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map);
         pins.set(city, el);
+        for (const place of group) {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'realisations-pin realisations-pin--club is-off';
+          el.setAttribute('aria-label', `${place.venue}, ${city} : voir sa fiche`);
+          const name = document.createElement('span'); name.className = 'realisations-pin__name'; name.setAttribute('aria-hidden', 'true'); name.textContent = place.venue;
+          name.style.visibility = 'hidden'; // until placeNames finds it a side
+          el.append(name);
+          el.addEventListener('click', (e) => { e.stopPropagation(); choose(city, place); });
+          clubPins.push({ place, el, marker: new ml.Marker({ element: el }).setLngLat([place.lng, place.lat]).addTo(map) });
+        }
       }
+      // City pins or club pins, by zoom. Clubs a street apart would sit on one another: they are pushed apart, just
+      // enough to see and press each one, and slide to their exact spot as zooming in makes room.
+      const SPACE = 24;
+      const showPins = () => {
+        const near = map.getZoom() >= CLUB_ZOOM;
+        mapBox.classList.toggle('is-zoomed', map.getZoom() > map.cameraForBounds(home, { padding: 24 }).zoom + 0.5);
+        const focused = document.activeElement;
+        pins.forEach((pin) => pin.classList.toggle('is-off', near));
+        clubPins.forEach((c) => c.el.classList.toggle('is-off', !near));
+        if (!near) return;
+        // The city pin that was pressed is gone: its focus passes to the city's first club.
+        for (const [city, pin] of pins) if (pin === focused) clubPins.find((c) => c.place.city === city)?.el.focus({ preventScroll: true });
+        const at = clubPins.map((c) => { const { x, y } = map.project([c.place.lng, c.place.lat]); return { x, y, x0: x, y0: y }; });
+        for (let round = 0, moved = true; moved && round < 60; round++) {
+          moved = false;
+          for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) {
+            const dx = at[j].x - at[i].x, dy = at[j].y - at[i].y, d = Math.hypot(dx, dy);
+            if (d >= SPACE - 0.5) continue;
+            const push = (SPACE - d) / 2, ux = d ? dx / d : 1, uy = d ? dy / d : 0;
+            at[i].x -= ux * push; at[i].y -= uy * push; at[j].x += ux * push; at[j].y += uy * push;
+            moved = true;
+          }
+        }
+        clubPins.forEach((c, i) => c.marker.setOffset([at[i].x - at[i].x0, at[i].y - at[i].y0]));
+      };
+      map.on('zoom', showPins);
       // City names: each on the first side of its pin (right, left, above, below, then the corners) where it covers no other pin or
       // name (with a little air between them) and stays inside the map. A name with no free side is hidden until zooming makes room;
       // cities with the most real clubs are placed first, so they keep theirs. Again after every move, as zooming brings pins closer or apart.
       const placeNames = () => {
-        const taken: DOMRect[] = [...pins.values()].map((pin) => { const r = pin.getBoundingClientRect(); return new DOMRect(r.x + 14, r.y + 14, r.width - 28, r.height - 28); });
+        const near = map.getZoom() >= CLUB_ZOOM;
+        const shown = near ? clubPins.map((c) => c.el) : [...pins.values()];
+        // The ball of each pin, 16px wide, in the middle of its button.
+        const taken: DOMRect[] = shown.map((pin) => { const r = pin.getBoundingClientRect(); return new DOMRect(r.x + r.width / 2 - 8, r.y + r.height / 2 - 8, 16, 16); });
+        if (mapBox.classList.contains('is-zoomed')) taken.push(mapReset.getBoundingClientRect());
         const box = mapBox.getBoundingClientRect();
         const outside = (a: DOMRect) => a.left < box.left + 4 || a.right > box.right - 4 || a.top < box.top + 4 || a.bottom > box.bottom - 4;
         const gap = 4;
-        const hits = (a: DOMRect) => outside(a) || taken.some((b) => a.left < b.right + gap && a.right > b.left - gap && a.top < b.bottom + gap && a.bottom > b.top - gap);
+        const hits = (a: DOMRect, own: DOMRect) => outside(a) || taken.some((b) => b !== own && a.left < b.right + gap && a.right > b.left - gap && a.top < b.bottom + gap && a.bottom > b.top - gap);
         // Real clubs (with photos) count far more than the examples.
         const weight = (city: string) => (cities.get(city) ?? []).reduce((w, p) => w + (p.photos.length ? 100 : 1), 0);
-        const order = [...pins.entries()].sort((a, b) => weight(b[0]) - weight(a[0])).map(([, pin]) => pin);
+        const order = near ? shown : [...pins.entries()].sort((a, b) => weight(b[0]) - weight(a[0])).map(([, pin]) => pin);
         for (const pin of order) {
           const name = pin.querySelector<HTMLElement>('.realisations-pin__name');
           if (!name) continue;
+          const own = taken[shown.indexOf(pin)]; // its own ball: the name sits right against it
           let placed = false;
           for (const side of ['right', 'left', 'top', 'bottom', 'bottom-right', 'top-right', 'bottom-left', 'top-left']) {
             name.dataset.side = side;
             const r = name.getBoundingClientRect();
-            if (!hits(r)) { taken.push(r); placed = true; break; }
+            if (!hits(r, own)) { taken.push(r); placed = true; break; }
           }
           name.style.visibility = placed ? '' : 'hidden';
           if (!placed) name.dataset.side = 'right';
         }
       };
-      map.on('moveend', placeNames);
+      map.on('moveend', () => {
+        showPins(); placeNames();
+        // Zooming out of a chosen city by hand (the minus button, two fingers, the wheel) goes all the way back at once.
+        if (!chosen) return;
+        const zoom = map.getZoom();
+        if (cityZoom === null) { if (zoom >= CLUB_ZOOM) cityZoom = zoom; }
+        else if (zoom < Math.max(CLUB_ZOOM, cityZoom - 0.8)) showAll();
+      });
       map.on('resize', placeNames);
       // Again once the site's font has loaded: names measured in the fallback font are wider, and could hide one for nothing.
       map.once('load', () => { mapBox.classList.add('is-live'); placeNames(); document.fonts?.ready.then(placeNames); });
