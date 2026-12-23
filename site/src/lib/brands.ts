@@ -11,9 +11,9 @@ import { getCollection } from 'astro:content';
 import { published } from './site';
 
 const LOGO_HEIGHT = 240;
-const rasters = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brands/*.png', { eager: true });
-const vectors = import.meta.glob<string>('/src/assets/brands/*.svg', { query: '?raw', import: 'default', eager: true });
-const vectorUrls = import.meta.glob<string>('/src/assets/brands/*.svg', { query: '?url', import: 'default', eager: true });
+const rasters = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brands/**/*.png', { eager: true });
+const vectors = import.meta.glob<string>('/src/assets/brands/**/*.svg', { query: '?raw', import: 'default', eager: true });
+const vectorUrls = import.meta.glob<string>('/src/assets/brands/**/*.svg', { query: '?url', import: 'default', eager: true });
 
 export interface BrandMark {
   id: string;

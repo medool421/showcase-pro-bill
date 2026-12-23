@@ -10,8 +10,9 @@
     "dev": "astro dev",
     "dev:cloudflare": "npm run build && npm run db:local && wrangler dev --port 8788",
     "db:local": "wrangler d1 migrations apply probillard-leads --local",
-    "prebuild": "node scripts/build-map-tiles.mjs",
+    "prebuild": "node scripts/build-map-tiles.mjs && node scripts/pull-content.mjs",
     "build": "astro build",
+    "content:pull": "node scripts/pull-content.mjs",
     "preview": "astro preview",
     "check": "astro check"
   },
@@ -24,7 +25,8 @@
     "maplibre-gl": "^6.22.0",
     "pmtiles": "^4.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

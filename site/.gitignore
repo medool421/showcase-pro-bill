@@ -8,3 +8,7 @@ dist/
 .wrangler/
 public/maps/tiles/
 map/.tiles-built
+# Written from Sanity before each build
+src/content-cms/
+src/assets/photos/cms/
+src/assets/brands/cms/

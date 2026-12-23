@@ -1,0 +1,27 @@
+{
+  "name": "pro-billard-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "content:export": "node scripts/export-content.mjs",
+    "test:roundtrip": "node scripts/test-roundtrip.mjs"
+  },
+  "dependencies": {
+    "@sanity/locale-fr-fr": "^1.2.39",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "groq-js": "^2.0.4",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2"
+  }
+}

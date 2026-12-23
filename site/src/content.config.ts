@@ -1,9 +1,14 @@
-// Content collections. The shapes match the Sanity schema planned for later, so swapping the loaders for a
-// Sanity loader keeps every page unchanged. Entries marked `sample: true` are placeholders: they show only in
-// demo mode (see src/lib/site.ts) and must be replaced by the real catalogue and confirmed references.
+// Content collections. Tables, brands, balls, cloths and installations are edited in Sanity (../studio) once sanity.json
+// has a project ID: scripts/pull-content.mjs then writes them to src/content-cms before each build, and they are read
+// there. Without one, they are read in src/content. The FAQ and the Solutions pages always live in src/content.
+// The shapes match ../studio/schemas: change both together. Entries marked `sample: true` are placeholders: they show
+// only in demo mode (see src/lib/site.ts) and must be replaced by the real catalogue and confirmed references.
+import { existsSync } from 'node:fs';
 import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+
+const DIR = existsSync('src/content-cms/products') ? 'src/content-cms' : 'src/content';
 
 const image = z.object({
   src: z.string(),
@@ -41,7 +46,7 @@ const compare = z.object({
 
 /** One professional table. The catalogue groups products by type, size and brand: "Pool 7FT Rasson". */
 const products = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/products' }),
+  loader: glob({ pattern: '*.json', base: `./${DIR}/products` }),
   schema: z.object({
     /** The model name without the brand: "Apollo". */
     name: z.string(),
@@ -87,7 +92,7 @@ const products = defineCollection({
 
 /** Installations, published only once the client has agreed to be named. */
 const references = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/references' }),
+  loader: glob({ pattern: '*.json', base: `./${DIR}/references` }),
   schema: z.object({
     venue: z.string(),
     clientType,
@@ -133,7 +138,7 @@ const solutions = defineCollection({
  * kind from the brand's image.
  */
 const brands = defineCollection({
-  loader: file('src/content/brands.json'),
+  loader: file(`${DIR}/brands.json`),
   schema: z.object({
     name: z.string(),
     country: z.string().optional(),
@@ -142,7 +147,7 @@ const brands = defineCollection({
     /** Pro Billard is the brand's exclusive dealer in Morocco: a badge says so on its pages and cards. */
     exclusive: z.boolean().default(false),
     logo: z.object({
-      src: z.string().regex(/^brands\/[\w-]+\.(png|svg)$/, 'Un fichier PNG ou SVG dans src/assets/brands/'),
+      src: z.string().regex(/^brands\/(cms\/)?[\w-]+\.(png|svg)$/, 'Un fichier PNG ou SVG dans src/assets/brands/'),
       alt: z.string(),
       colour: z.boolean().default(false),
     }).optional(),
@@ -171,7 +176,7 @@ const faq = defineCollection({
  * leave it out until the brand's colour card gives it, and the swatch shows the name alone.
  */
 const cloths = defineCollection({
-  loader: file('src/content/cloths.json'),
+  loader: file(`${DIR}/cloths.json`),
   schema: z.object({
     brand: reference('brands'),
     /** One or two sentences on the brand's cloths, only once the company has supplied them. */
@@ -194,7 +199,7 @@ const cloths = defineCollection({
  * a "photos/billes/..." file (cutout: true when its background is transparent).
  */
 const balls = defineCollection({
-  loader: file('src/content/balls.json'),
+  loader: file(`${DIR}/balls.json`),
   schema: z.object({
     brand: reference('brands'),
     name: z.string(),

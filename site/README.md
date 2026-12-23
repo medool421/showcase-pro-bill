@@ -56,6 +56,18 @@ Two kinds of settings, both in the Cloudflare dashboard, never in the repository
 
 To try it locally: copy `.dev.vars.example` to `.dev.vars`, set `PUBLIC_QUOTE_ENDPOINT=/api/devis` in `.env`, then run `npm run dev:cloudflare` (the built site with its Worker and a local database, at http://localhost:8788; the list is at /admin). With `QUOTE_DRY_RUN=true` the emails print in the terminal.
 
+## Content (Sanity)
+
+Tables, brands, balls, cloths and installations are edited in the studio (`../studio`, its own `npm install`). The quote requests never go there: the dataset is public, they stay in `/admin`.
+
+- **At each build**, `scripts/pull-content.mjs` reads the published content and writes it as the same JSON as `src/content/`, into `src/content-cms/` (pictures into `src/assets/*/cms/`; none of it is committed). `src/content.config.ts` reads that folder when it exists, so no page knows about Sanity. If Sanity is down, empty or has an invalid address, the build stops and the site online stays as it was.
+- **Locally**: `npm run content:pull` brings the current content in for `npm run dev`.
+- **Going back**: empty `projectId` in `sanity.json`, and the site is built from `src/content/` again (as it was on the day of the move).
+- **Changing a field**: `../studio/schemas`, `scripts/lib/cms.mjs` and `src/content.config.ts` go together.
+- **Moving in** (once): `npm run content:export` in the studio, then `npx sanity dataset import content.ndjson production`. `npm run test:roundtrip` checks the whole way there and back without an account.
+- **Publishing rebuilds the site** through a Cloudflare deploy hook (the Worker's Settings > Builds > Deploy Hooks) called by a Sanity webhook. The hook's URL is a secret: never in the repository.
+- **Cloth colour preview** (`clothTint`): drawn for one exact photo. When a table's main photo changes, the site leaves the preview out until a new one is made.
+
 ## Where things are
 
 | Path | What |
@@ -65,8 +77,9 @@ To try it locally: copy `.dev.vars.example` to `.dev.vars`, set `PUBLIC_QUOTE_EN
 | `src/components/` | The design-system components as Astro components (same markup and classes), and `QuoteForm.tsx`. |
 | `brand/` | The company's logo and favicon as supplied: `logo-dark.svg` (white lettering, dark theme), `logo-light.svg` (black lettering, light theme), `favicon.svg`. They are several MB each, so the site serves small PNGs made from them (`public/logo-dark.png`, `logo-light.png`, `favicon-64.png`, `apple-touch-icon.png`): after replacing one, run `npm run build:logo`. |
 | `src/data/company.json` | Phone, WhatsApp, e-mail, address, hours. Empty fields are not shown anywhere: fill them once the company confirms them. |
-| `src/content/` | Products, brands, references, client types (Solutions) and FAQ as JSON. The shapes in `src/content.config.ts` match the Sanity schema, so the pages will not change when the content moves to the CMS. |
-| `cms/schemas/product.js` | The Sanity schema for a table, field for field the same as the `products` collection. Ready for when the CMS is set up. |
+| `src/content/` | Products, brands, balls, cloths, references, client types (Solutions) and FAQ as JSON. Once Sanity is in use, only Solutions and the FAQ are still read here: see "Content (Sanity)". |
+| `sanity.json` | The Sanity project's ID and dataset (neither is a secret), shared by the site and the studio. Empty ID: Sanity is not in use. |
+| `../studio/` | The Sanity studio: the editing screens for tables, brands, balls, cloths and installations. |
 | `src/lib/catalogue.ts` | Catalogue queries: groups (type, size, brand), the spec rows every product page lists, and when Réalisations appears. |
 | `src/lib/room.ts` | The room planner on Solutions: playing surface plus one cue length on every side, shared between neighbouring tables. |
 | `src/components/ToProvide.astro` | The "À fournir" marker: lists facts the company still has to supply on a page. Demo mode only. |
