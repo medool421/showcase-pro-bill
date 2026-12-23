@@ -8,6 +8,8 @@
   "name": "showcase-pro-bill",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  // The site answers on probillard.ma and www only (set in the dashboard), not on its workers.dev address.
+  "workers_dev": false,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
