@@ -9,11 +9,13 @@ const W = 595.28, H = 841.89;
 const LEFT = 45, RIGHT = W - 45, WIDTH = RIGHT - LEFT;
 /** Nothing but the footer goes below this. */
 const BOTTOM = H - 78;
-const GOLD = rgb(0.72, 0.6, 0.33), GREY = rgb(0.42, 0.42, 0.42), RULE = rgb(0.85, 0.86, 0.85), PANEL = rgb(0.953, 0.961, 0.949), BLACK = rgb(0.07, 0.07, 0.07), WHITE = rgb(1, 1, 1);
 /** Right edges of the number columns, and where the label column ends. */
 const COL = { qty: 375, unit: 459, total: RIGHT - 10, labelEnd: 340 };
 
 const toColor = (hex: string): RGB => rgb(...(([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number]));
+// The light theme's brass, brass-text, line and surface (src/styles/tokens.css). Titles and bars take the company's own colour.
+const GOLD = toColor('#c9a35b'), GOLD_TEXT = toColor('#7d5d20'), RULE = toColor('#ded6c9'), PANEL = toColor('#f8f5ef');
+const GREY = rgb(0.42, 0.42, 0.42), BLACK = rgb(0.07, 0.07, 0.07), WHITE = rgb(1, 1, 1);
 /** 45 833.33: the space must be one the font has. */
 const amount = (c: number) => formatAmount(c, ' ');
 
@@ -107,7 +109,7 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
   const boxH = 32 + names.length * 17 + about.length * 12 + 6;
   rect(boxX, y, boxW, boxH, PANEL, RULE);
   rect(boxX, y + 10, 3, boxH - 20, main);
-  text('DEVIS POUR', W / 2, y + 12, { font: bold, size: 7.5, color: GOLD, align: 'center' });
+  text('DEVIS POUR', W / 2, y + 12, { font: bold, size: 7.5, color: GOLD_TEXT, align: 'center' });
   names.forEach((l, i) => text(l, W / 2, y + 29 + i * 17, { font: bold, size: 14, color: main, align: 'center' }));
   about.forEach((l, i) => text(l.t, W / 2, y + 32 + names.length * 17 + i * 12, { font: l.f, size: 8.5, align: 'center' }));
   y += boxH + 22;

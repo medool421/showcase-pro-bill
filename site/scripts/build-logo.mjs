@@ -3,6 +3,7 @@
 // Run it after replacing any of them: npm run build:logo
 //   brand/logo-dark.svg  (white lettering, for the dark Salle theme) -> public/logo-dark.png
 //   brand/logo-light.svg (black lettering, for the light Jour theme) -> public/logo-light.png
+//   brand/logo-light.svg                                        -> public/logo-devis.jpg, on white, for the devis
 //   brand/favicon.svg    (the 8-ball and star)                      -> public/favicon-64.png, public/apple-touch-icon.png
 import sharp from 'sharp';
 
@@ -14,6 +15,11 @@ for (const theme of ['dark', 'light']) {
     .png({ compressionLevel: 9, palette: true, quality: 90 }).toFile(`public/logo-${theme}.png`);
   console.log(`logo-${theme}.png ${out.width} × ${out.height}, ${out.size} bytes`);
 }
+
+// Printed about 6 cm wide on the devis, with a little white around it. A JPEG, like the logos added in /admin/reglages.
+const printed = await sharp(await render('brand/logo-light.svg', 72)).resize({ width: 900 }).flatten({ background: '#fff' })
+  .extend({ top: 20, bottom: 20, left: 20, right: 20, background: '#fff' }).jpeg({ quality: 90, chromaSubsampling: '4:4:4' }).toFile('public/logo-devis.jpg');
+console.log(`logo-devis.jpg ${printed.width} × ${printed.height}, ${printed.size} bytes`);
 
 const mark = await render('brand/favicon.svg', 288);
 const clear = { r: 0, g: 0, b: 0, alpha: 0 };

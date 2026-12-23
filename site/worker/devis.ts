@@ -168,8 +168,8 @@ function buildEmail({ values: v, modele, page }: QuoteRequest, at: Date, site: s
     ...(open ? [`Ouvrir la demande : ${open}`] : ['Cette demande n’a pas pu être enregistrée dans la liste : gardez cet e-mail.']),
   ].join('\n');
 
-  const button = (href: string, text: string, colour: string) =>
-    `<a href="${esc(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;background:${colour};color:#fff;text-decoration:none;border-radius:4px">${esc(text)}</a>`;
+  const button = (href: string, text: string, colour: string, ink = '#fff') =>
+    `<a href="${esc(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;background:${colour};color:${ink};text-decoration:none;border-radius:4px">${esc(text)}</a>`;
   const cell = 'padding:6px 16px 6px 0;vertical-align:top;';
   const html = `<!doctype html><html lang="fr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
 <p>Nouvelle demande de devis reçue le ${esc(when)}.</p>
@@ -177,7 +177,7 @@ function buildEmail({ values: v, modele, page }: QuoteRequest, at: Date, site: s
 ${rows.map(([l, , h]) => `<tr><th align="left" style="${cell}color:#666;font-weight:normal">${esc(l)}</th><td style="${cell}">${h}</td></tr>`).join('\n')}
 </table>
 ${v.message ? `<p style="margin-top:20px;color:#666">${esc(QUOTE_LABELS.message)}</p><p style="white-space:pre-wrap;margin-top:0">${esc(v.message)}</p>` : ''}
-<p style="margin-top:24px">${button(call, `Appeler ${v.nom}`, '#1a1a1a')}${whatsapp && button(whatsapp, 'WhatsApp', '#1f5240')}${open && button(open, 'Ouvrir la demande', '#7d5d20')}</p>
+<p style="margin-top:24px">${button(call, `Appeler ${v.nom}`, '#17130e')}${whatsapp && button(whatsapp, 'WhatsApp', '#c9a35b', '#16120b')}${open && button(open, 'Ouvrir la demande', '#7d5d20')}</p>
 ${open ? '' : '<p style="color:#a3301d">Cette demande n’a pas pu être enregistrée dans la liste : gardez cet e-mail.</p>'}
 </body></html>`;
 

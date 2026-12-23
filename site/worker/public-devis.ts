@@ -3,6 +3,7 @@
 // WhatsApp and others read them to show the link.
 
 import { formatAmount } from '../src/lib/money';
+import { DEFAULT_LOGO } from '../src/lib/devis-doc';
 import { telHref } from '../src/lib/phone';
 import { isOwner, type AccessEnv } from './access';
 import { companyOf, devisByToken, docOf, getImage, getPdf, isExpired, markSeen } from './devis-db';
@@ -14,13 +15,13 @@ export interface PublicDevisEnv extends AccessEnv {
   DB?: Database;
 }
 
-const CSS = `*{box-sizing:border-box}body{margin:0;background:#f4f5f3;color:#1a1a1a;font:17px/26px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-main{max-width:520px;margin:0 auto;padding:24px 16px 64px}.card{padding:28px 24px;background:#fff;border-radius:8px}
+const CSS = `*{box-sizing:border-box}body{margin:0;background:#f8f5ef;color:#17130e;font:17px/26px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 16px 64px}.card{padding:28px 24px;border-top:4px solid #c9a35b;background:#fff;border-radius:8px}
 .logo{display:block;max-width:200px;max-height:120px;margin:0 0 24px}h1{margin:0;font-size:26px;line-height:32px}p{margin:8px 0;overflow-wrap:anywhere}
-.total{margin:24px 0 0;font-size:30px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}.muted{color:#5c5f5b}
+.total{margin:24px 0 0;font-size:30px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}.muted{color:#5d5448}
 .notice{margin:20px 0 0;padding:14px 16px;border-left:4px solid #b3261e;background:#fbeceb}
-.btn{display:block;margin:24px 0 0;padding:14px 20px;border-radius:6px;background:#16231b;color:#fff;font-weight:600;text-align:center;text-decoration:none}
-.btn+.btn{margin-top:10px;background:#fff;color:#16231b;box-shadow:inset 0 0 0 1px #8b908a}a:focus-visible{outline:3px solid #b8963e;outline-offset:2px}footer{margin-top:20px;font-size:15px;line-height:22px;text-align:center}`;
+.btn{display:block;margin:24px 0 0;padding:14px 20px;border-radius:6px;background:#17130e;color:#fff;font-weight:600;text-align:center;text-decoration:none}
+.btn+.btn{margin-top:10px;background:#fff;color:#17130e;box-shadow:inset 0 0 0 1px #8a7f6f}a:focus-visible{outline:3px solid #7d5d20;outline-offset:2px}footer{margin-top:20px;font-size:15px;line-height:22px;text-align:center}`;
 
 /** Tells the site the page was really looked at: a preview made by an app never stays visible for two seconds. */
 const VIEW_JS = `(()=>{let t;const go=()=>{clearTimeout(t);if(!document.hidden)t=setTimeout(()=>{document.removeEventListener('visibilitychange',go);fetch(location.pathname.replace(/\\/$/,'')+'/vu',{method:'POST'}).catch(()=>{})},2000)};document.addEventListener('visibilitychange',go);go()})()`;
@@ -68,7 +69,7 @@ export async function handlePublicDevis(request: Request, env: PublicDevisEnv): 
     }
     const title = 'Devis - ' + company.name;
     const contact = html`${company.phone && html`<a class="btn" href="${telHref(company.phone)}">Appeler ${company.name}</a>`}`;
-    const logo = company.logo_id && html`<img class="logo" src="/d/${token}/logo" alt="${company.name}">`;
+    const logo = html`<img class="logo" src="${company.logo_id ? `/d/${token}/logo` : DEFAULT_LOGO}" alt="${company.logo_id ? company.name : 'Pro Billard'}">`;
     const foot = html`<footer class="muted">${[company.name, company.address, company.phone].filter(Boolean).join(' · ')}</footer>`;
 
     if (d.state === 'remplace') {

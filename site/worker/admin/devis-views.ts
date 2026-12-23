@@ -3,7 +3,7 @@
 
 import { hasWhatsapp, whatsappHref } from '../../src/lib/phone';
 import { formatAmount, formatPercent, MAX_LINES, plainAmount } from '../../src/lib/money';
-import type { DevisDoc } from '../../src/lib/devis-doc';
+import { DEFAULT_COLOR, type DevisDoc } from '../../src/lib/devis-doc';
 import { isExpired, linesOf, numberOf, type Company, type Devis, type DevisEvent, type DevisRow, type PriceItem } from '../devis-db';
 import { html, type Html } from '../html';
 import { ago, formId, layout, when } from './views';
@@ -263,7 +263,7 @@ ${errors.added && html`<p class="error">${errors.added}</p>`}</li></ul>
 
 export type CompanyTyped = Record<'name' | 'address' | 'city' | 'phone' | 'email' | 'rc' | 'patente' | 'tax_id' | 'cnss' | 'ice' | 'bank' | 'rib' | 'color' | 'validity_days' | 'terms' | 'first_number', string>;
 export const EMPTY_COMPANY: CompanyTyped = {
-  name: '', address: '', city: 'Casablanca', phone: '', email: '', rc: '', patente: '', tax_id: '', cnss: '', ice: '', bank: '', rib: '', color: '#0f4d2a',
+  name: '', address: '', city: 'Casablanca', phone: '', email: '', rc: '', patente: '', tax_id: '', cnss: '', ice: '', bank: '', rib: '', color: DEFAULT_COLOR,
   validity_days: '10', terms: '30 % à la commande, solde à la livraison.', first_number: '1',
 };
 
@@ -271,7 +271,7 @@ export function companyPage(c: Company | null, v: CompanyTyped, errors: Partial<
   const f = (k: keyof CompanyTyped, name: string, max: number, attrs: Html | '' = '', hint = '') => field(errors, k, name, v[k], max, attrs, hint);
   const image = (kind: 'logo' | 'cachet', name: string, id: number | null, hint: string) => html`<div class="image" data-image="${kind}">
 <h3>${name}</h3>
-${id ? html`<img src="/admin/images/${id}" alt="${name} actuel">` : html`<p class="muted small">Aucune image.</p>`}
+${id ? html`<img src="/admin/images/${id}" alt="${name} actuel">` : html`<p class="muted small">${kind === 'logo' ? 'Aucune image : les devis portent le logo Pro Billard.' : 'Aucune image.'}</p>`}
 <p class="muted small">${hint}</p>
 <div class="row"><label class="btn btn--small">Choisir une image<input class="sr" type="file" accept="image/png,image/jpeg,image/webp"></label>
 ${id && html`<form method="post" action="/admin/reglages/societes/${c!.id}/image" autocomplete="off">${formId()}<input type="hidden" name="kind" value="${kind}"><button class="btn btn--small">Retirer</button></form>`}</div>

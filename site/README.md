@@ -62,6 +62,7 @@ A devis starts from a request, is checked, then validated: validation gives it t
 - **Money** is in whole centimes, in `src/lib/money.ts`, used by both the Worker and the page. The Worker always recalculates the totals.
 - **Numbers** start again at 1 each year, one series per company. "Premier numéro" applies only to the year it was set in.
 - **The PDF** is drawn by the owner's browser (`client/devis-pdf.ts`), because the free plan allows 10 ms of computing per request, then stored in the database and never redrawn. Its fonts have no Arabic letters, so the forms ask for Latin ones. `scripts/build-admin.mjs` bundles `client/` into `public/admin-assets/` (not committed) before `npm run dev` and `npm run build`; those files are public, so nothing private goes in them.
+- **The look** is Pro Billard's (near-black, brass, `public/logo-devis.jpg`) until a company has a colour and a logo of its own in `/admin/reglages`. The defaults are in `src/lib/devis-doc.ts`.
 - **The client's page** is `/d/<token>`, outside Access: whoever has the link can read that devis. Its preview shows only the company's name. "Vu" is recorded after two seconds on screen, unless the browser is signed in to `/admin`.
 - **E-mails** go out through Brevo from `QUOTE_FROM`, with the issuing company's name and its address for replies.
 

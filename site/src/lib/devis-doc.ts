@@ -8,6 +8,10 @@ export interface CompanyDetails {
   rc: string; patente: string; tax_id: string; cnss: string; ice: string; bank: string; rib: string; color: string;
 }
 
+/** What a devis looks like until its company has a colour and a logo of its own in /admin/reglages: Pro Billard's. */
+export const DEFAULT_COLOR = '#17130e';
+export const DEFAULT_LOGO = '/logo-devis.jpg'; // made by scripts/build-logo.mjs
+
 export interface DevisDoc {
   /** "12/26" or "12/26 v2". Empty for a draft, which is then marked BROUILLON. */
   number: string;
@@ -15,7 +19,7 @@ export interface DevisDoc {
   date: string;
   validUntil: string;
   company: CompanyDetails;
-  /** Addresses of the images, empty when there is none. */
+  /** Addresses of the images. The cachet's is empty when there is none. */
   logo: string;
   cachet: string;
   client: { name: string; ice: string; address: string; phone: string };

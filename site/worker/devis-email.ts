@@ -17,8 +17,8 @@ export function buildDevisEmail({ doc, to, link, pdf }: { doc: DevisDoc; to: str
     replyTo: c.email ? { email: c.email, name: c.name } : undefined,
     subject: `Votre devis n° ${doc.number} - ${c.name}`,
     text: ['Bonjour,', '', intro, '', 'Le voir en ligne : ' + link, '', reach, '', 'Cordialement,', c.name].join('\n'),
-    html: html`<!doctype html><html lang="fr"><body style="margin:0;padding:24px;background:#f4f5f3;font:16px/24px Arial,Helvetica,sans-serif;color:#1a1a1a">
-<div style="max-width:560px;margin:0 auto;padding:28px;background:#ffffff;border-top:4px solid ${c.color}">
+    html: html`<!doctype html><html lang="fr"><body style="margin:0;padding:24px;background:#f8f5ef;font:16px/24px Arial,Helvetica,sans-serif;color:#17130e">
+<div style="max-width:560px;margin:0 auto;padding:28px;background:#ffffff;border-top:4px solid #c9a35b">
 <p style="margin:0 0 16px">Bonjour,</p>
 <p style="margin:0 0 20px">${intro}</p>
 <p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;padding:12px 20px;background:${c.color};color:#ffffff;text-decoration:none;font-weight:bold">Voir le devis</a></p>
