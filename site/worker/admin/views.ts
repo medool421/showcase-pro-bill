@@ -3,6 +3,8 @@
 import { hasWhatsapp, telHref, whatsappHref } from '../../src/lib/phone';
 import { CLIENT_TYPES, PROJECTS, QUOTE_LABELS, QUOTE_MAX } from '../../src/lib/quote';
 import { html, type Html } from '../html';
+import type { DevisRow, leadDevisHistory } from '../devis-db';
+import { devisItem, describeDevis } from './devis-views';
 import { SOURCES, STATUSES, type Lead, type LeadEvent, type NewLead, type Status } from '../leads';
 
 const label = (pairs: readonly (readonly [string, string])[], k: string) => pairs.find(([v]) => v === k)?.[1] ?? k;
@@ -13,18 +15,19 @@ export const NOTES_TEMPLATE = ['Nombre de tables', 'Modèle(s)', 'Couleur du tap
 const TZ = 'Africa/Casablanca';
 const DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ });
 const FULL_DATE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeStyle: 'short', timeZone: TZ });
-const when = (iso: string) => html`<time datetime="${iso}" title="${FULL_DATE.format(new Date(iso))}">${DATE.format(new Date(iso))}</time>`;
+export const when = (iso: string) => html`<time datetime="${iso}" title="${FULL_DATE.format(new Date(iso))}">${DATE.format(new Date(iso))}</time>`;
 /** "il y a 3 h", up to a week; the date after that. */
-function ago(iso: string): Html {
+export function ago(iso: string): Html {
   const min = Math.floor((Date.now() - Date.parse(iso)) / 60_000);
   const text = min < 1 ? 'à l’instant' : min < 60 ? `il y a ${min} min` : min < 1440 ? `il y a ${Math.floor(min / 60)} h` : min < 10_080 ? `il y a ${Math.floor(min / 1440)} j` : '';
   return text ? html`<time datetime="${iso}" title="${FULL_DATE.format(new Date(iso))}">${text}</time>` : when(iso);
 }
 
-const formId = () => html`<input type="hidden" name="form_id" value="${crypto.randomUUID()}">`;
+export const formId = () => html`<input type="hidden" name="form_id" value="${crypto.randomUUID()}">`;
 const titleOf = (l: Lead) => l.societe || l.nom;
 
-function layout(title: string, body: Html, { nav = true, script = false } = {}): Html {
+/** `script`: the address of the page's script. */
+export function layout(title: string, body: Html, { nav = true, script = '' } = {}): Html {
   return html`<!doctype html>
 <html lang="fr" data-theme="light">
 <head>
@@ -35,12 +38,14 @@ function layout(title: string, body: Html, { nav = true, script = false } = {}):
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400..600&display=swap">
 <link rel="stylesheet" href="/admin/admin.css">
-${script && html`<script src="/admin/notes.js" defer></script>`}
+${script && html`<script src="${script}" type="module"></script>`}
 </head>
 <body>
 <header class="top">
-<a class="top__name" href="/admin">Demandes</a>
-${nav && html`<a class="btn btn--small" href="/admin/nouvelle">Nouvelle demande</a>`}
+${nav
+    ? html`<nav class="top__nav" aria-label="Administration"><a class="top__name" href="/admin">Demandes</a> <a href="/admin/devis">Devis</a> <a href="/admin/reglages">Réglages</a></nav>
+<a class="btn btn--small" href="/admin/nouvelle" aria-label="Nouvelle demande">Nouvelle</a>`
+    : html`<a class="top__name" href="/admin">Demandes</a>`}
 </header>
 <main>
 ${body}
@@ -93,7 +98,13 @@ const emailMissing = (l: Lead) => l.source === 'site' && !l.email_sent && Date.n
 // --- One request ---------------------------------------------------------------------------------------------------
 
 /** `rejected`: notes that were not saved because newer ones exist. */
-export function leadPage({ lead: l, history, others, rejected }: { lead: Lead; history: LeadEvent[]; others: Lead[]; rejected?: string }): Html {
+export function leadPage({ lead: l, history, others, devis, devisHistory, rejected }: {
+  lead: Lead; history: LeadEvent[]; others: Lead[]; devis: DevisRow[]; devisHistory: Awaited<ReturnType<typeof leadDevisHistory>>; rejected?: string;
+}): Html {
+  const lines = [
+    ...tidy(history).map((e) => ({ at: e.at, text: describe(e) })),
+    ...devisHistory.map((e) => ({ at: e.at, text: describeDevis(e) })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
   const own = `/admin/demandes/${l.id}`;
   const lastCall = history.find((e) => e.kind === 'appel' || e.kind === 'statut');
   const noAnswer = l.status === 'pas_de_reponse' || lastCall?.kind === 'appel';
@@ -123,6 +134,12 @@ ${mobile && !noAnswer && html`<a class="btn btn--whatsapp" href="${whatsappHref(
 ${formId()}
 ${statuses.map(([k, name]) => html`<button class="btn" name="statut" value="${k}"${k === l.status && html` aria-current="true"`}>${name}</button>`)}
 </form>
+</section>
+
+<section>
+<h2>Devis</h2>
+${devis.length > 0 && html`<ul class="leads">${devis.map((d) => devisItem(d))}</ul>`}
+<form method="post" action="${own}/devis" autocomplete="off">${formId()}<div class="row"><button class="btn${!devis.length && ' btn--primary'}">${devis.length ? 'Créer un autre devis' : 'Créer un devis'}</button></div></form>
 </section>
 
 <section id="notes">
@@ -167,10 +184,10 @@ ${others.length > 0 && html`<section>
 
 <section>
 <h2>Historique</h2>
-<ul class="plain history">${tidy(history).map((e) => html`<li><span class="muted">${when(e.at)}</span> ${describe(e)}</li>`)}</ul>
+<ul class="plain history">${lines.map((e) => html`<li><span class="muted">${when(e.at)}</span> ${e.text}</li>`)}</ul>
 </section>
 
-<p class="danger"><a href="${own}/supprimer">Supprimer cette demande</a></p>`, { script: true });
+<p class="danger"><a href="${own}/supprimer">Supprimer cette demande</a></p>`, { script: '/admin/notes.js' });
 }
 
 /** Several saves of the notes in a row count as one line: the latest. */
@@ -186,7 +203,7 @@ function describe(e: LeadEvent): string {
 export function deletePage(l: Lead): Html {
   return layout('Supprimer', html`<h1>Supprimer cette demande ?</h1>
 <p>${[l.societe, l.nom, l.phone].filter(Boolean).join(' · ')}</p>
-<p>La demande, ses notes et son historique disparaissent de la liste. L’e-mail reçu reste dans votre boîte.</p>
+<p>La demande, ses notes, son historique et ses brouillons de devis disparaissent. Ses devis validés restent dans la liste des devis, et l’e-mail reçu dans votre boîte.</p>
 <div class="actions">
 <form method="post" action="/admin/demandes/${l.id}/supprimer" autocomplete="off">${formId()}<button class="btn btn--danger">Supprimer</button></form>
 <a class="btn" href="/admin/demandes/${l.id}">Annuler</a>

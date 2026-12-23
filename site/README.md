@@ -22,7 +22,7 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 
 ## Hosting (Cloudflare)
 
-The site is a Cloudflare Worker named `showcase-pro-bill`, built from GitHub on every push to `main`: root directory `site`, build command `npm run build`, deploy command `npx wrangler deploy`. `wrangler.jsonc` tells Cloudflare to serve the static pages in `dist/` and to send `/api/*` and `/admin` to `worker/index.ts`. Two limits to watch on the free plan: no single file over 25 MiB, and at most 20,000 files.
+The site is a Cloudflare Worker named `showcase-pro-bill`, built from GitHub on every push to `main`: root directory `site`, build command `npm run build`, deploy command `npx wrangler deploy`. `wrangler.jsonc` tells Cloudflare to serve the static pages in `dist/` and to send `/api/*`, `/admin` and `/d/*` to `worker/index.ts`. Two limits to watch on the free plan: no single file over 25 MiB, and at most 20,000 files.
 
 The Réalisations map comes from `map/maroc.pmtiles` (Morocco, from OpenStreetMap via Protomaps). Cloudflare's static files ignore HTTP Range requests, which the map library needs to read a .pmtiles archive, so `scripts/build-map-tiles.mjs` unpacks it into one file per tile in `public/maps/tiles/` (about 13,000 files, not committed). It runs by itself before `npm run dev` and `npm run build`, and only redoes the work when the archive changes. After replacing the archive, keep the zooms and bounds in `src/components/RealisationsMap.astro` in step with what the script prints.
 
@@ -50,9 +50,20 @@ Two kinds of settings, both in the Cloudflare dashboard, never in the repository
 `/admin` lists the requests by status, with call and WhatsApp buttons, call notes and a history. It is plain HTML made by `worker/admin/`; the data is in the D1 database `probillard-leads`, read and written only by `worker/leads.ts`.
 
 - **Sign-in**: Cloudflare Access protects `probillard.ma/admin`, and `worker/access.ts` checks its signed token again on every request, because the site also answers on addresses Access does not cover. Those addresses redirect to probillard.ma.
-- **Database**: created by hand in the dashboard (Storage & databases > D1), by pasting `migrations/0001_leads.sql` in its Console; its ID is in `wrangler.jsonc`. Cloudflare's build token cannot change databases, so a later change is a new file in `migrations/`, pasted the same way **before** the push that needs it. Bindings come from `wrangler.jsonc`: one added only in the dashboard is removed by the next deploy.
+- **Database**: created by hand in the dashboard (Storage & databases > D1), by pasting the files in `migrations/` in its Console, in order; its ID is in `wrangler.jsonc`. Cloudflare's build token cannot change databases, so a later change is a new file in `migrations/`, pasted the same way **before** the push that needs it. Bindings come from `wrangler.jsonc`: one added only in the dashboard is removed by the next deploy.
 - **Restoring**: D1 can go back to any minute of the last 7 days (Time Travel).
 - **Too many requests**: `ratelimits` in `wrangler.jsonc` allows about 5 requests a minute per visitor. Cloudflare counts per location, so the limit is approximate.
+
+### The devis (/admin/devis)
+
+A devis starts from a request, is checked, then validated: validation gives it the next number and locks it. Changing it afterwards makes a new version (`12/26 v2`), and the client's link to the old one says so once the new one is validated.
+
+- **Private details stay in the database.** This repository is public: company details, RIB, logo, cachet, prices and clients are typed in `/admin/reglages` and never committed.
+- **Money** is in whole centimes, in `src/lib/money.ts`, used by both the Worker and the page. The Worker always recalculates the totals.
+- **Numbers** start again at 1 each year, one series per company. "Premier numéro" applies only to the year it was set in.
+- **The PDF** is drawn by the owner's browser (`client/devis-pdf.ts`), because the free plan allows 10 ms of computing per request, then stored in the database and never redrawn. Its fonts have no Arabic letters, so the forms ask for Latin ones. `scripts/build-admin.mjs` bundles `client/` into `public/admin-assets/` (not committed) before `npm run dev` and `npm run build`; those files are public, so nothing private goes in them.
+- **The client's page** is `/d/<token>`, outside Access: whoever has the link can read that devis. Its preview shows only the company's name. "Vu" is recorded after two seconds on screen, unless the browser is signed in to `/admin`.
+- **E-mails** go out through Brevo from `QUOTE_FROM`, with the issuing company's name and its address for replies.
 
 To try it locally: copy `.dev.vars.example` to `.dev.vars`, set `PUBLIC_QUOTE_ENDPOINT=/api/devis` in `.env`, then run `npm run dev:cloudflare` (the built site with its Worker and a local database, at http://localhost:8788; the list is at /admin). With `QUOTE_DRY_RUN=true` the emails print in the terminal.
 
@@ -82,6 +93,7 @@ Tables, brands, balls, cloths and installations are edited in the studio (`../st
 | `../studio/` | The Sanity studio: the editing screens for tables, brands, balls, cloths and installations. |
 | `src/lib/catalogue.ts` | Catalogue queries: groups (type, size, brand), the spec rows every product page lists, and when Réalisations appears. |
 | `src/lib/room.ts` | The room planner on Solutions: playing surface plus one cue length on every side, shared between neighbouring tables. |
+| `client/` | Scripts for the private pages: live totals, PDF, sharing, image upload. |
 | `src/components/ToProvide.astro` | The "À fournir" marker: lists facts the company still has to supply on a page. Demo mode only. |
 
 ## Pages

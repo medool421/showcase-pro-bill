@@ -1,4 +1,4 @@
-// The Cloudflare Worker that serves the site: the static pages built into dist/, and worker/index.ts for /api/* and /admin.
+// The Cloudflare Worker that serves the site: the static pages built into dist/, and worker/index.ts for /api/*, /admin and /d/*.
 // Cloudflare builds it from GitHub (root directory: site, build: npm run build, deploy: npx wrangler deploy).
 // Secrets and settings (BREVO_API_KEY, QUOTE_TO, ACCESS_AUD...) are set in the dashboard, never here: keep_vars stops
 // a deploy from erasing them. See the README, "Demandes de devis".
@@ -14,9 +14,9 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/d/*"]
   },
-  // The quote requests (migrations/). The ID is shown on the database's page in the dashboard; it is not a secret.
+  // The quote requests and the devis (migrations/). The ID is shown on the database's page in the dashboard; it is not a secret.
   "d1_databases": [
     { "binding": "DB", "database_name": "probillard-leads", "database_id": "03979c1f-9798-47fc-b8da-58157dcc57ed", "migrations_dir": "migrations" }
   ],

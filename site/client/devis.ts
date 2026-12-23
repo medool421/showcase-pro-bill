@@ -1,0 +1,236 @@
+// The script of the admin's devis and settings pages (worker/admin/devis-views.ts), bundled into
+// public/admin-assets/devis.js by scripts/build-admin.mjs. That file is public: it holds no price and no company detail.
+
+import { computeTotals, formatAmount, parseAmount, parsePercent, plainAmount, toHt, totalsProblem, type PriceMode, type Remise } from '../src/lib/money';
+import type { DevisDoc } from '../src/lib/devis-doc';
+
+// A page brought back by the Back button holds a form number already used: load it again.
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+
+const $ = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => root.querySelector<T>(selector);
+const $$ = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => [...root.querySelectorAll<T>(selector)];
+const nbsp = (centimes: number) => formatAmount(centimes, '\u00a0') + '\u00a0DH';
+
+/** Sends a small form. Throws when it was not accepted, also when the sign-in has expired (Access answers with a redirect). */
+async function post(path: string, values: Record<string, string>, keepalive = false): Promise<void> {
+  const res = await fetch(path, { method: 'POST', body: new URLSearchParams({ form_id: crypto.randomUUID(), ...values }), redirect: 'manual', keepalive });
+  if (res.status !== 204) throw new Error('refused: ' + res.status);
+}
+
+const toBase64 = (data: Blob) => new Promise<string>((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(data);
+});
+
+// --- A draft: lines and live totals ----------------------------------------------------------------------------------
+
+function draft(form: HTMLFormElement) {
+  const box = $('[data-lines]', form)!, totals = $('[data-totals]', form)!, template = $<HTMLTemplateElement>('[data-line-template]', form)!;
+  const adder = $('[data-adder]', form)!, select = $<HTMLSelectElement>('select', adder)!;
+  const rows = () => $$('[data-line]', box);
+  const input = (row: ParentNode, name: string) => $<HTMLInputElement>(`[name="${name}"]`, row)!;
+  const mode = () => (new FormData(form).get('price_mode') as PriceMode);
+  let made = 0;
+
+  function show() {
+    const m = mode();
+    for (const el of $$('[data-mode-name]', form)) el.textContent = m.toUpperCase();
+    for (const el of $$('[data-remove]', box)) el.hidden = false;
+    adder.hidden = rows().length >= Number(box.dataset.max);
+    const lines = rows().map((r) => ({ label: input(r, 'line_label').value.trim(), qty: Number(input(r, 'line_qty').value), price: parseAmount(input(r, 'line_price').value) }))
+      .filter((l): l is { label: string; qty: number; price: number } => l.price !== null && Number.isInteger(l.qty) && l.qty > 0);
+    const typed = input(form, 'remise').value.trim();
+    const type = $<HTMLSelectElement>('[name="remise_type"]', form)!.value as Remise['type'];
+    const value = !typed ? 0 : type === 'pct' ? parsePercent(typed) : parseAmount(typed);
+    const t = computeTotals(lines, m, { type, value: value ?? 0 });
+    totals.hidden = !lines.length;
+    totals.replaceChildren(...([
+      value ? ['Remise', -(m === 'ttc' ? lines.reduce((n, l) => n + l.qty * l.price, 0) - t.ttc : t.remiseHt), m === 'ttc' ? ' TTC' : ' HT'] : null,
+      ['Total HT', t.ht], ['TVA 20 %', t.tva], ['Total TTC', t.ttc],
+    ].filter(Boolean) as [string, number, string?][]).map(([name, n, after = ''], i, all) => {
+      const div = document.createElement('div');
+      if (i === all.length - 1) div.className = 'strong';
+      for (const s of [name, nbsp(n) + after]) div.append(Object.assign(document.createElement('span'), { textContent: s }));
+      return div;
+    }));
+    const problem = value === null ? 'La remise n’est pas un montant valide.' : lines.length ? totalsProblem(t) : '';
+    if (problem) totals.append(Object.assign(document.createElement('p'), { className: 'error', textContent: problem }));
+  }
+
+  function add(label: string, price: string): HTMLElement {
+    const row = (template.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+    const id = 'n' + made++;
+    for (const el of $$('[id]', row)) el.id = el.id.replace(/x$/, id);
+    for (const el of $$<HTMLLabelElement>('label', row)) el.htmlFor = el.htmlFor.replace(/x$/, id);
+    input(row, 'line_label').value = label;
+    input(row, 'line_price').value = price;
+    box.append(row);
+    return row;
+  }
+
+  form.addEventListener('input', show);
+  form.addEventListener('change', show);
+  box.addEventListener('click', (e) => {
+    const row = (e.target as Element).closest('[data-remove]')?.closest('[data-line]');
+    if (!row) return;
+    row.remove();
+    if (!rows().length) add('', '');
+    show();
+    select.focus();
+  });
+  select.addEventListener('change', () => {
+    const option = select.selectedOptions[0];
+    if (!option?.value) return;
+    const free = option.value === 'libre' && option.dataset.price === undefined;
+    const ttc = option.dataset.price ? Number(option.dataset.price) : null;
+    const price = ttc === null ? '' : plainAmount(mode() === 'ht' ? toHt(ttc) : ttc);
+    // The empty line a new devis starts with is used first.
+    const empty = rows().find((r) => !input(r, 'line_label').value.trim() && !input(r, 'line_price').value.trim());
+    empty?.remove();
+    const row = add(free ? '' : option.value, price);
+    select.value = '';
+    show();
+    input(row, free ? 'line_label' : price ? 'line_qty' : 'line_price').focus();
+  });
+  // Enter moves on instead of sending a half-filled devis.
+  form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault(); });
+  show();
+}
+
+// --- The PDF -----------------------------------------------------------------------------------------------------------
+
+async function makePdf(id: string): Promise<Blob> {
+  const get = async (path: string) => {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(path + ': ' + res.status);
+    return res;
+  };
+  const [{ drawDevis }, doc] = await Promise.all([import('./devis-pdf'), get(`/admin/devis/${id}/donnees`).then((r) => r.json() as Promise<DevisDoc>)]);
+  const [logo, cachet] = await Promise.all([doc.logo, doc.cachet].map(async (path) => (path ? new Uint8Array(await (await get(path)).arrayBuffer()) : null)));
+  return new Blob([(await drawDevis(doc, { logo, cachet })) as BlobPart], { type: 'application/pdf' });
+}
+
+async function draftPdf(root: HTMLElement) {
+  const link = $<HTMLAnchorElement>('[data-open-pdf]', root)!, status = $('[data-pdf-status]', root)!;
+  try {
+    link.href = URL.createObjectURL(await makePdf(root.dataset.devis!));
+    link.hidden = false;
+    status.textContent = '';
+  } catch (e) {
+    console.error(e);
+    status.textContent = 'L’aperçu n’a pas pu être préparé. Rechargez la page.';
+  }
+}
+
+async function devis(root: HTMLElement) {
+  const id = root.dataset.devis!, status = $('[data-pdf-status]', root)!, share = $<HTMLButtonElement>('[data-share]', root);
+  let file: File | undefined;
+
+  const ready = async () => {
+    for (const el of $$('[data-needs-pdf]', root)) el.hidden = false;
+    status.hidden = true;
+    if (!share) return;
+    // The file is fetched before the tap: Safari only opens the share menu straight after one.
+    const res = await fetch(`/admin/devis/${id}/pdf`);
+    if (!res.ok) return;
+    file = new File([await res.blob()], root.dataset.file!, { type: 'application/pdf' });
+    if (!navigator.canShare?.({ files: [file] })) share.textContent = 'Télécharger le PDF';
+    share.hidden = false;
+  };
+  const make = async () => {
+    status.hidden = false;
+    status.textContent = 'Création du PDF…';
+    try {
+      await post(`/admin/devis/${id}/pdf`, { pdf: await toBase64(await makePdf(id)) });
+      await ready();
+    } catch (e) {
+      console.error(e);
+      status.textContent = 'Le PDF n’a pas pu être créé. Le devis, lui, est bien enregistré. ';
+      const again = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--small', textContent: 'Créer le PDF' });
+      again.addEventListener('click', make);
+      status.append(again);
+    }
+  };
+
+  /** Notes the sending, then shows it once the person is back on the page. */
+  const sent = (kind: string) => {
+    const done = post(`/admin/devis/${id}/envoi`, { kind }, true).then(() => true, () => false);
+    const refresh = async () => { if (!document.hidden && (await done)) location.reload(); };
+    document.addEventListener('visibilitychange', refresh);
+    return refresh;
+  };
+  for (const el of $$('[data-sent]', root)) el.addEventListener('click', () => { sent(el.dataset.sent!); });
+  share?.addEventListener('click', async () => {
+    if (!file) return;
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: file.name });
+        await sent('partage')();
+      } catch (e) {
+        // Closed without choosing anyone: nothing was sent.
+        if ((e as Error).name !== 'AbortError') status.textContent = 'Le partage a échoué. Ouvrez le PDF, puis partagez-le.', status.hidden = false;
+      }
+      return;
+    }
+    // A download is not a sending: the devis keeps its status.
+    const url = URL.createObjectURL(file);
+    Object.assign(document.createElement('a'), { href: url, download: file.name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  });
+
+  if ('hasPdf' in root.dataset) await ready();
+  else await make();
+}
+
+// --- Logo and cachet --------------------------------------------------------------------------------------------------
+
+const MAX_BYTES = 190 * 1024;
+
+/** Any picture as a small JPEG on white: 600 px wide at most is sharp at the size it is printed. */
+async function shrink(file: File): Promise<Blob> {
+  const picture = await createImageBitmap(file);
+  for (const [side, quality] of [[600, 0.9], [600, 0.8], [600, 0.65], [400, 0.65]]) {
+    const k = Math.min(1, side / Math.max(picture.width, picture.height));
+    const canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(picture.width * k)), height: Math.max(1, Math.round(picture.height * k)) });
+    const g = canvas.getContext('2d')!;
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (blob && blob.size <= MAX_BYTES) return blob;
+  }
+  throw new Error('too big');
+}
+
+function images(section: HTMLElement) {
+  for (const box of $$('[data-image]', section)) {
+    const input = $<HTMLInputElement>('input[type="file"]', box)!, error = $('[data-image-error]', box)!;
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      error.hidden = true;
+      input.disabled = true;
+      let step = 'Cette image n’a pas pu être lue. Choisissez un fichier PNG ou JPG.';
+      try {
+        const data = await toBase64(await shrink(file));
+        step = 'L’image n’a pas pu être enregistrée. Rechargez la page, puis réessayez.';
+        await post(`/admin/reglages/societes/${section.dataset.company}/image`, { kind: box.dataset.image!, data });
+        location.reload();
+      } catch (e) {
+        console.error(e);
+        error.textContent = step;
+        error.hidden = false;
+        input.disabled = false;
+        input.value = '';
+      }
+    });
+  }
+}
+
+const form = $<HTMLFormElement>('form[data-draft]'), root = $('[data-devis]'), company = $('[data-company]');
+if (form) draft(form);
+if (root) void ('draftPdf' in root.dataset ? draftPdf(root) : devis(root));
+if (company) images(company);

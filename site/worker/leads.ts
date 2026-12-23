@@ -5,7 +5,7 @@
 import { normalizePhone } from '../src/lib/phone';
 
 /** The part of Cloudflare's D1 API used here. */
-interface Statement {
+export interface Statement {
   bind(...values: (string | number | null)[]): Statement;
   first<T>(): Promise<T | null>;
   all<T>(): Promise<{ results: T[] }>;
@@ -39,12 +39,12 @@ export interface Lead extends Omit<NewLead, 'projets'> {
 export interface LeadEvent { id: number; at: string; kind: 'cree' | 'appel' | 'statut' | 'notes'; detail: string }
 
 /** Lower case without accents, so "cafe" finds "Café". */
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-const isDuplicate = (e: unknown) => /UNIQUE constraint failed: (leads|lead_events)\.form_id/.test(String(e));
+const isDuplicate = (e: unknown) => /UNIQUE constraint failed: \w+\.form_id/.test(String(e));
 
 /** Runs a batch. False when the form was already received: nothing is written then. Any other error is thrown. */
-async function once(db: Database, statements: Statement[]): Promise<{ meta: { changes: number } }[] | false> {
+export async function once(db: Database, statements: Statement[]): Promise<{ meta: { changes: number } }[] | false> {
   try {
     return await db.batch(statements);
   } catch (e) {
@@ -110,8 +110,8 @@ export async function listLeads(db: Database, by: { status: Status } | { search:
   return { leads: results.slice(0, PAGE_SIZE), more: results.length > PAGE_SIZE };
 }
 
-/** The digits to look for in phone_norm, also from the start of a number ("06 12"). Empty when the search is not a number. */
-function phoneSearch(q: string): string {
+/** The digits to look for in a normalised number, also from the start of a number ("06 12"). Empty when the search is not a number. */
+export function phoneSearch(q: string): string {
   if (!/^[\d\s+().-]+$/.test(q)) return '';
   const digits = q.replace(/\D/g, '');
   if (digits.length < 3) return '';
@@ -163,7 +163,10 @@ export async function saveNotes(db: Database, formId: string, id: number, notes:
   return !!(await db.prepare('SELECT 1 AS x FROM lead_events WHERE form_id = ?').bind(formId).first());
 }
 
-/** Deletes a request; its history goes with it (ON DELETE CASCADE). */
+/** Deletes a request, its history (ON DELETE CASCADE) and its devis drafts. Its numbered devis stay, so no number goes missing. */
 export async function deleteLead(db: Database, id: number): Promise<void> {
-  await db.prepare('DELETE FROM leads WHERE id = ?').bind(id).run();
+  await db.batch([
+    db.prepare("DELETE FROM devis WHERE lead_id = ? AND state = 'brouillon'").bind(id),
+    db.prepare('DELETE FROM leads WHERE id = ?').bind(id),
+  ]);
 }

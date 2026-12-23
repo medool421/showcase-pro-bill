@@ -19,6 +19,8 @@ export interface Email {
   /** The sender's name, when it is not the usual one. */
   fromName?: string;
   tag: string;
+  /** `content` is base64. */
+  attachment?: { name: string; content: string };
 }
 
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
@@ -26,7 +28,7 @@ const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 /** True once Brevo has accepted the email. Never throws: a failure is logged. */
 export async function sendEmail(env: BrevoEnv, email: Email): Promise<boolean> {
   if (env.QUOTE_DRY_RUN === 'true') {
-    console.log(`${email.tag} (dry run, not sent):\n` + JSON.stringify(email, null, 2));
+    console.log(`${email.tag} (dry run, not sent):\n` + JSON.stringify({ ...email, attachment: email.attachment && { ...email.attachment, content: `(${email.attachment.content.length} characters)` } }, null, 2));
     return true;
   }
   if (!env.BREVO_API_KEY || !env.QUOTE_FROM || !email.to.length) {
@@ -45,8 +47,9 @@ export async function sendEmail(env: BrevoEnv, email: Email): Promise<boolean> {
         htmlContent: email.html,
         textContent: email.text,
         tags: [email.tag],
+        ...(email.attachment && { attachment: [email.attachment] }),
       }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(email.attachment ? 25_000 : 10_000),
     });
     if (res.ok) return true;
     console.error(`${email.tag}: Brevo answered ${res.status}: ${(await res.text()).slice(0, 500)}`);

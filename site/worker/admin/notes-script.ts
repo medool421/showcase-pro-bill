@@ -1,4 +1,4 @@
-// Served as /admin/notes.js, the admin's only script. It keeps notes being typed as a draft on the device until the
+// Served as /admin/notes.js, the script of a request's page. It keeps notes being typed as a draft on the device until the
 // saved notes match them, so an expired sign-in or a lost connection never erases them. A draft started from older
 // notes is offered, never applied by itself.
 export const NOTES_JS = String.raw`(() => {

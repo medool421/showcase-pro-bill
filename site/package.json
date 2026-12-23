@@ -6,11 +6,11 @@
   "scripts": {
     "sync:ds": "node scripts/sync-design-system.mjs",
     "build:logo": "node scripts/build-logo.mjs",
-    "predev": "node scripts/build-map-tiles.mjs",
+    "predev": "node scripts/build-map-tiles.mjs && node scripts/build-admin.mjs",
     "dev": "astro dev",
     "dev:cloudflare": "npm run build && npm run db:local && wrangler dev --port 8788",
     "db:local": "wrangler d1 migrations apply probillard-leads --local",
-    "prebuild": "node scripts/build-map-tiles.mjs && node scripts/pull-content.mjs",
+    "prebuild": "node scripts/build-map-tiles.mjs && node scripts/build-admin.mjs && node scripts/pull-content.mjs",
     "build": "astro build",
     "content:pull": "node scripts/pull-content.mjs",
     "preview": "astro preview",
@@ -23,6 +23,7 @@
     "astro": "7.4.13",
     "jose": "^6.3.1",
     "maplibre-gl": "^6.22.0",
+    "pdf-lib": "^1.17.1",
     "pmtiles": "^4.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -31,6 +32,7 @@
   "devDependencies": {
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "esbuild": "^0.28.2",
     "typescript": "7.0.2",
     "wrangler": "^4.176.0"
   }

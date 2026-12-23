@@ -26,9 +26,20 @@ const keySets = new Map<string, JWTVerifyGetKey>();
 /** Whether the request carries a valid Access sign-in. Without the two settings, nobody gets in. */
 export async function isSignedIn(request: Request, env: AccessEnv, keys?: JWTVerifyGetKey): Promise<boolean> {
   if (env.ADMIN_LOCAL === 'true' && isLocal(new URL(request.url))) return true;
+  return isValid(request.headers.get('Cf-Access-Jwt-Assertion'), env, keys);
+}
+
+/**
+ * Whether this browser is signed in to the admin, on a page Access does not protect (a client's devis). Access keeps
+ * its token in a cookie there. Only used to leave the company's own visits out of "Vu".
+ */
+export async function isOwner(request: Request, env: AccessEnv, keys?: JWTVerifyGetKey): Promise<boolean> {
+  return isValid(/(?:^|;\s*)CF_Authorization=([^;]+)/.exec(request.headers.get('Cookie') ?? '')?.[1], env, keys);
+}
+
+async function isValid(token: string | null | undefined, env: AccessEnv, keys?: JWTVerifyGetKey): Promise<boolean> {
   const issuer = teamOrigin(env);
   const audience = (env.ACCESS_AUD ?? '').trim();
-  const token = request.headers.get('Cf-Access-Jwt-Assertion');
   if (!issuer || !audience || !token) return false;
   if (!keys) {
     keys = keySets.get(issuer) ?? createRemoteJWKSet(new URL(issuer + '/cdn-cgi/access/certs'));
