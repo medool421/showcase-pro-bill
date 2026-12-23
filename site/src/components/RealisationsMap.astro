@@ -199,8 +199,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   .realisations-pin--club .realisations-pin__name[data-side="left"] { inset-inline-start: auto; inset-inline-end: calc(100% - 1px); }
   .realisations-pin--club .realisations-pin__name[data-side="top"] { inset-block-end: calc(100% - 1px); }
   .realisations-pin--club .realisations-pin__name[data-side="bottom"] { inset-block-start: calc(100% - 1px); }
-  .realisations-pin--club:not(.is-off):is(:hover, :focus-visible) { z-index: 2; }
-  .realisations-pin--club:not(.is-off):is(:hover, :focus-visible) .realisations-pin__name { visibility: visible !important; padding: 4px 6px; margin: -4px -6px; border-radius: var(--radius-sm); background: var(--surface); color: var(--brass-text); }
+  /* The pin pointed at, city or club: a brass ball and its name on a brass label, over everything else, even a name
+     that had no room. A city's name can be pointed at and pressed like its ball. */
+  .realisations-pin:not(.is-off):is(:hover, :focus-visible) { z-index: 2; }
+  .realisations-pin:not(.is-off):is(:hover, :focus-visible)::before { background: var(--brass); }
+  .realisations-pin:not(.is-off):is(:hover, :focus-visible) .realisations-pin__name { visibility: visible !important; padding: 6px 10px; margin: -6px -4px; border-radius: var(--radius-sm);
+    background: var(--brass); color: var(--surface); font-size: 14px; font-weight: 600; text-shadow: none; }
+  .realisations-pin:not(.realisations-pin--club, .is-off) .realisations-pin__name { pointer-events: auto; }
   .realisations__club.is-flash { animation: realisations-flash 1.6s ease-out; }
   @keyframes realisations-flash { 0%, 40% { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); } }
   .realisations-pin.is-active::before { transform: scale(1.6); outline: 1px solid var(--ink); outline-offset: 1px; }
@@ -388,9 +393,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       hint.hidden = true;
       cityBox.hidden = false;
       live.textContent = `${city} : ${count(group.length)}.`;
-      // Zoom on the city (around its installations when there are several, else on its pin), then glide down to
-      // its list once the zoom has finished.
-      // (On PC the list is beside the map: no need to move when it is already in view.)
+      // Zoom on the city. With one club, glide down to its card once the zoom has finished (on PC the card is beside
+      // the map: no need to move when it is already in view). With several, stay on the map: the visitor picks a club
+      // there, which brings its card into view.
       const toList = () => {
         const r = cityBox.getBoundingClientRect();
         if (r.top >= 0 && r.bottom <= innerHeight) return;
@@ -404,11 +409,17 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         return;
       }
       if (!map) { toList(); return; }
-      map.once('moveend', toList);
+      if (group.length > 1) mapInView(); else map.once('moveend', toList);
       // Wide enough for every club of the city, centred on them. The margin leaves room for their names.
       const lngs = group.map((p) => p.lng), lats = group.map((p) => p.lat);
       map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
         { padding: mapBox.clientWidth < 480 ? 56 : 88, maxZoom: 13, duration: reduce ? 0 : 900 });
+    }
+
+    // The whole map on screen (it may be cut off at the top or bottom of a phone).
+    function mapInView() {
+      const r = mapBox.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) mapBox.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     }
 
     // Back to the whole country: no city chosen, the map zoomed out.
@@ -430,8 +441,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       if (map) map.once('moveend', focusPin);
       showAll();
       if (!map) focusPin();
-      const r = mapBox.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > innerHeight) mapBox.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      mapInView();
     }));
 
     async function load() {
