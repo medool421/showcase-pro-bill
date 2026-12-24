@@ -47,7 +47,7 @@ Two kinds of settings, both in the Cloudflare dashboard, never in the repository
 
 ### The private list (/admin)
 
-`/admin` lists the requests by status, with call and WhatsApp buttons, call notes and a history. It is plain HTML made by `worker/admin/`; the data is in the D1 database `probillard-leads`, read and written only by `worker/leads.ts`.
+`/admin` lists the requests by status, with call and WhatsApp buttons, call notes and a history. It is plain HTML made by `worker/admin/`; the data is in the D1 database `probillard-leads`, read and written only by `worker/leads.ts`. Every page shares one frame (`layout` in `views.ts`): the menu is on the left on computers and at the bottom of the screen on phones; the styles are in `admin.css`.
 
 - **Sign-in**: Cloudflare Access protects `probillard.ma/admin`, and `worker/access.ts` checks its signed token again on every request, because the site also answers on addresses Access does not cover. Those addresses redirect to probillard.ma.
 - **Database**: created by hand in the dashboard (Storage & databases > D1), by pasting the files in `migrations/` in its Console, in order; its ID is in `wrangler.jsonc`. Cloudflare's build token cannot change databases, so a later change is a new file in `migrations/`, pasted the same way **before** the push that needs it. Bindings come from `wrangler.jsonc`: one added only in the dashboard is removed by the next deploy.

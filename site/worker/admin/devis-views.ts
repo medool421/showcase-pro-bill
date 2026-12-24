@@ -24,24 +24,29 @@ function stateOf(d: DevisRow): string {
   return d.first_seen_at ? 'Vu par le client' : d.sent_at ? 'Envoyé' : 'Validé, pas encore envoyé';
 }
 
+const toneOf = (d: DevisRow) => (d.state === 'valide' ? (d.first_seen_at ? ' badge--good' : d.sent_at ? ' badge--going' : ' badge--todo') : '');
+
 export function devisItem(d: DevisRow, withClient = false): Html {
-  return html`<li class="lead"><a class="lead__open" href="/admin/devis/${d.id}">
+  return html`<li class="lead"><a class="lead__open lead__open--devis" href="/admin/devis/${d.id}">
 <span class="lead__name">${nameOf(d)}${withClient && d.client_name && ' · ' + d.client_name}</span>
-<span class="lead__meta">${dh(d.total_ttc)} TTC · ${stateOf(d)} · ${ago(d.issued_at ?? d.created_at)}</span>
+<span class="lead__amount">${dh(d.total_ttc)}</span>
+<span class="lead__meta">${ago(d.issued_at ?? d.created_at)}</span>
+<span class="lead__state badge${toneOf(d)}">${stateOf(d)}</span>
 </a></li>`;
 }
 
 export function devisListPage(p: { devis: DevisRow[]; more: boolean; page: number; search: string }): Html {
   const here = (n: number) => '/admin/devis?' + new URLSearchParams({ ...(p.search && { q: p.search }), page: String(n) });
   return layout('Devis', html`
+<div class="head"><h1>Devis</h1>
 <form class="search" action="/admin/devis" role="search">
 <label class="sr" for="q">Rechercher un devis</label>
 <input id="q" name="q" type="search" value="${p.search}" placeholder="Numéro (12/26) ou client" maxlength="100">
 <button class="btn">Rechercher</button>
-</form>
-<h1 class="after">${p.search ? html`Résultats pour « ${p.search} »` : 'Devis'}</h1>
-${p.devis.length ? html`<ul class="leads">${p.devis.map((d) => devisItem(d, true))}</ul>` : html`<p class="muted">${p.search ? 'Aucun devis ne correspond.' : 'Aucun devis. Ouvrez une demande, puis « Créer un devis ».'}</p>`}
-${(p.page > 1 || p.more) && html`<nav class="pages" aria-label="Pages">${p.page > 1 && html`<a href="${here(p.page - 1)}">Plus récents</a>`}${p.more && html`<a href="${here(p.page + 1)}">Plus anciens</a>`}</nav>`}`);
+</form></div>
+${p.search && html`<p>Résultats pour « ${p.search} »</p>`}
+${p.devis.length ? html`<ul class="leads leads--page">${p.devis.map((d) => devisItem(d, true))}</ul>` : html`<p class="panel muted">${p.search ? 'Aucun devis ne correspond.' : 'Aucun devis. Ouvrez une demande, puis « Créer un devis ».'}</p>`}
+${(p.page > 1 || p.more) && html`<nav class="pages" aria-label="Pages">${p.page > 1 && html`<a href="${here(p.page - 1)}">Plus récents</a>`}${p.more && html`<a href="${here(p.page + 1)}">Plus anciens</a>`}</nav>`}`, { section: 'devis' });
 }
 
 // --- A draft -------------------------------------------------------------------------------------------------------
@@ -133,12 +138,12 @@ ${d.remise_value > 0 && html`<p class="notice notice--warn">Ce devis avait une r
 ${Object.keys(errors).length > 0 && html`<p class="notice notice--warn" role="alert">Le devis n’est pas encore enregistré : corrigez les champs indiqués.</p>`}
 <form class="new draft" method="post" action="${own}" autocomplete="off" novalidate data-draft>
 ${formId()}
-<div class="draft__main">
+<div class="stack">
 ${companies.length > 1 && !d.previous_id
     ? html`<div class="field"><label for="f-company_id">Société</label><select id="f-company_id" name="company_id">${companies.map((c) => html`<option value="${c.id}"${c.id === company.id && html` selected`}>${c.name}</option>`)}</select></div>`
     : html`<input type="hidden" name="company_id" value="${company.id}"><p class="muted">Au nom de ${company.name}</p>`}
 
-<fieldset><legend class="h2">Client</legend>
+<fieldset class="panel"><legend class="h2">Client</legend>
 <div class="fields draft__client">
 ${field(errors, 'client_name', 'Nom ou société', v.client_name, 120)}
 ${field(errors, 'client_ice', 'ICE (facultatif)', v.client_ice, 20, html`inputmode="numeric"`)}
@@ -147,7 +152,7 @@ ${field(errors, 'client_phone', 'Téléphone', v.client_phone, 30, html`type="te
 ${field(errors, 'client_email', 'E-mail', v.client_email, 160, html`type="email"`)}
 </div></fieldset>
 
-<fieldset><legend class="h2">Lignes</legend>
+<fieldset class="panel"><legend class="h2">Lignes</legend>
 <div class="modes" role="group" aria-label="Prix saisis">
 <label class="choice"><input type="radio" name="price_mode" value="ttc"${v.price_mode !== 'ht' && html` checked`}> Prix TTC</label>
 <label class="choice"><input type="radio" name="price_mode" value="ht"${v.price_mode === 'ht' && html` checked`}> Prix HT</label>
@@ -158,7 +163,7 @@ ${field(errors, 'client_email', 'E-mail', v.client_email, 160, html`type="email"
 <div class="adder" data-adder hidden><button class="btn" type="button" data-add>Ajouter une ligne</button></div>
 </fieldset>
 
-<fieldset><legend class="h2">Livraison et installation</legend>
+<fieldset class="panel"><legend class="h2">Livraison et installation</legend>
 <p class="muted small">Laissez un prix vide pour ne pas l’ajouter au devis. Tapez 0 si c’est offert. La ville apparaît avec la livraison.</p>
 <div class="services">${SERVICES.map(([k, label]) => html`<div><label for="f-${k}">${label}, prix <span data-mode-name>TTC</span></label>
 <input id="f-${k}" name="${k}" value="${v[k]}" inputmode="decimal" maxlength="16" data-service="${label}"${errors[k] && html` aria-invalid="true" aria-describedby="e-${k}"`}>
@@ -166,7 +171,7 @@ ${errors[k] && html`<p class="error" id="e-${k}">${errors[k]}</p>`}</div>${k ===
 </fieldset>
 
 </div>
-<div class="draft__side">
+<div class="draft__side"><div class="panel stack">
 <div class="totals" data-totals aria-live="polite" hidden></div>
 
 ${field(errors, 'validity_days', 'Validité, en jours', v.validity_days, 3, html`inputmode="numeric"`)}
@@ -177,9 +182,9 @@ ${v.terms}</textarea>${errors.terms && html`<p class="error">${errors.terms}</p>
 <button class="btn btn--primary" name="suite" value="verifier">Vérifier</button>
 <button class="btn" name="suite" value="">Enregistrer</button>
 </div>
-</div>
+</div></div>
 </form>
-<p class="danger"><a href="${own}/supprimer">Supprimer ce brouillon</a></p>`, { script: SCRIPT });
+<p class="danger"><a href="${own}/supprimer">Supprimer ce brouillon</a></p>`, { script: SCRIPT, section: 'devis' });
 }
 
 /** The devis's content, as on the PDF. */
@@ -200,8 +205,11 @@ export function checkPage(d: Devis, doc: DevisDoc, problems: { text: string; hre
 <p class="crumb"><a href="${own}">Modifier le brouillon</a></p>
 <h1>Vérifier le devis</h1>
 <p>Pour <strong>${doc.client.name || '(sans nom)'}</strong>, au nom de <strong>${doc.company.name}</strong>. Valable jusqu’au ${doc.validUntil}.</p>
+<div class="stack stack--page split split--right">
+<section class="panel"><h2>Contenu</h2>
 ${summary(doc)}
-${doc.terms && html`<p class="pre">${doc.terms}</p>`}
+${doc.terms && html`<p class="pre">${doc.terms}</p>`}</section>
+<section class="panel"><h2>Validation</h2>
 <div data-devis="${d.id}" data-draft-pdf>
 <p class="row"><a class="btn" data-open-pdf target="_blank" hidden>Voir l’aperçu PDF</a><span class="muted small" data-pdf-status role="status">Préparation de l’aperçu…</span></p>
 </div>
@@ -211,7 +219,8 @@ ${problems.length
 <div class="actions">
 <form method="post" action="${own}/valider" autocomplete="off">${formId()}<input type="hidden" name="seen" value="${d.updated_at}"><button class="btn btn--primary">Valider le devis</button></form>
 <a class="btn" href="${own}">Modifier</a>
-</div>`}`, { script: SCRIPT });
+</div>`}</section>
+</div>`, { script: SCRIPT, section: 'devis' });
 }
 
 // --- A validated devis ---------------------------------------------------------------------------------------------
@@ -230,6 +239,9 @@ ${!live && html`<p class="notice notice--warn">Ce devis a été remplacé. ${p.n
 ${live && p.next && html`<p class="notice">Une nouvelle version est en préparation. Celle-ci reste valable en attendant. <a href="/admin/devis/${p.next.id}">Continuer la nouvelle version</a></p>`}
 ${live && isExpired(d) && html`<p class="notice notice--warn">Ce devis n’est plus valable depuis le ${doc.validUntil}. Faites une nouvelle version pour prolonger l’offre.</p>`}
 
+<div class="stack stack--page split split--right">
+<div class="stack">
+<section class="panel"><h2>Envoyer au client</h2>
 <div data-devis="${d.id}" data-file="Devis-${doc.number.replace(/\W+/g, '-')}.pdf"${p.hasPdf && html` data-has-pdf`}>
 <p class="notice" data-pdf-status role="status"${p.hasPdf && html` hidden`}>Création du PDF…</p>
 <div class="actions">
@@ -239,10 +251,13 @@ ${live && html`${mobile && html`<a class="btn btn--whatsapp" data-needs-pdf data
 <a class="btn" data-needs-pdf href="${own}/pdf" target="_blank"${!p.hasPdf && html` hidden`}>Voir le PDF</a>
 </div>
 ${live && !mobile && html`<p class="muted small">Pas de bouton WhatsApp : le numéro du client n’est pas un mobile.</p>`}
-</div>
+</div></section>
 
-<section><h2>Contenu</h2>
-${summary(doc)}
+<section class="panel"><h2>Contenu</h2>
+${summary(doc)}</section>
+</div>
+<div class="stack">
+<section class="panel"><h2>Détails</h2>
 <dl>
 <div><dt>Date</dt><dd>${doc.date}, valable jusqu’au ${doc.validUntil}</dd></div>
 ${doc.terms && html`<div><dt>Paiement</dt><dd class="pre">${doc.terms}</dd></div>`}
@@ -250,46 +265,49 @@ ${[['ICE du client', d.client_ice], ['Adresse', d.client_address], ['Téléphone
 ${live && html`<div><dt>Lien du client</dt><dd><a href="${p.link}" target="_blank" rel="noopener">${p.link}</a></dd></div>`}
 </dl></section>
 
-${live && !p.next && html`<section><h2>Changer ce devis</h2>
+${live && !p.next && html`<section class="panel"><h2>Changer ce devis</h2>
 <p>Un devis validé ne change plus. La nouvelle version garde son numéro, et le client continue de voir celle-ci jusqu’à la validation de l’autre.</p>
 <form method="post" action="${own}/modifier" autocomplete="off">${formId()}<button class="btn">Faire une nouvelle version</button></form></section>`}
 
-<section><h2>Historique</h2>
-<ul class="plain history">${p.history.map((e) => html`<li><span class="muted">${when(e.at)}</span> ${EVENTS[e.kind][0].toUpperCase() + EVENTS[e.kind].slice(1)}${e.detail && ' à ' + e.detail}</li>`)}</ul></section>`, { script: SCRIPT });
+<section class="panel"><h2>Historique</h2>
+<ul class="plain history">${p.history.map((e) => html`<li><span class="muted">${when(e.at)}</span> ${EVENTS[e.kind][0].toUpperCase() + EVENTS[e.kind].slice(1)}${e.detail && ' à ' + e.detail}</li>`)}</ul></section>
+</div>
+</div>`, { script: SCRIPT, section: 'devis' });
 }
 
 export function emailPage(d: Devis, doc: DevisDoc, to: string, error = ''): Html {
   const own = '/admin/devis/' + d.id;
-  return layout('Envoyer par e-mail', html`
+  return layout('Envoyer par e-mail', html`<div class="narrow">
 <p class="crumb"><a href="${own}">${nameOf(d)}</a></p>
 <h1>Envoyer par e-mail</h1>
 <p>Le client reçoit le PDF en pièce jointe et le lien du devis. Sa réponse arrive à ${doc.company.email || 'l’adresse d’envoi'}.</p>
-<form class="new" method="post" action="${own}/email" autocomplete="off" novalidate>
+<form class="new panel" method="post" action="${own}/email" autocomplete="off" novalidate>
 ${formId()}
 ${field({ to: error }, 'to', 'Adresse du client', to, 160, html`type="email"`)}
 <div class="actions"><button class="btn btn--primary">Envoyer</button><a class="btn" href="${own}">Annuler</a></div>
-</form>`, { script: SCRIPT });
+</form></div>`, { script: SCRIPT, section: 'devis' });
 }
 
 export function deleteDraftPage(d: Devis): Html {
-  return layout('Supprimer', html`<h1>Supprimer ce brouillon ?</h1>
+  return layout('Supprimer', html`<div class="panel narrow"><h1>Supprimer ce brouillon ?</h1>
 <p>${[d.client_name, dh(d.total_ttc) + ' TTC'].filter(Boolean).join(' · ')}</p>
 <p>${d.previous_id ? 'Le devis déjà validé n’est pas touché : le client peut toujours l’ouvrir.' : 'Aucun numéro n’est perdu : un brouillon n’en a pas.'}</p>
 <div class="actions">
 <form method="post" action="/admin/devis/${d.id}/supprimer" autocomplete="off">${formId()}<button class="btn btn--danger">Supprimer</button></form>
 <a class="btn" href="/admin/devis/${d.id}">Annuler</a>
-</div>`);
+</div></div>`, { section: 'devis' });
 }
 
 // --- Settings ------------------------------------------------------------------------------------------------------
 
 export function settingsPage(companies: Company[], prices: { id: number; name: string; price: string; active: boolean }[], errors: Record<string, string>, added: { name: string; price: string }): Html {
   return layout('Réglages', html`<h1>Réglages</h1>
-<section><h2>Sociétés</h2>
+<div class="stack stack--page split">
+<section class="panel"><h2>Sociétés</h2>
 ${companies.length ? html`<ul class="plain">${companies.map((c) => html`<li><a href="/admin/reglages/societes/${c.id}">${c.name}</a></li>`)}</ul>` : html`<p class="muted">Ajoutez la société au nom de laquelle vous faites vos devis.</p>`}
 <div class="row"><a class="btn${!companies.length && ' btn--primary'}" href="/admin/reglages/societes/nouvelle">Ajouter une société</a></div>
 </section>
-<section id="prix"><h2>Liste de prix</h2>
+<section class="panel" id="prix"><h2>Liste de prix</h2>
 <p class="muted">Prix unitaires TTC. Laissez vide pour saisir le prix sur chaque devis. Changer un prix ici ne change aucun devis déjà fait.</p>
 ${Object.keys(errors).length > 0 && html`<p class="notice notice--warn" role="alert">La liste n’est pas enregistrée : corrigez les champs indiqués.</p>`}
 <form method="post" action="/admin/reglages/prix" autocomplete="off" novalidate>
@@ -305,7 +323,8 @@ ${errors['p' + p.id] && html`<p class="error">${errors['p' + p.id]}</p>`}
 <input name="new_price" value="${added.price}" inputmode="decimal" maxlength="16" placeholder="Prix TTC" aria-label="Prix TTC du nouvel article"${errors.added && html` aria-invalid="true"`}>
 ${errors.added && html`<p class="error">${errors.added}</p>`}</li></ul>
 <div class="row"><button class="btn btn--primary">Enregistrer la liste</button></div>
-</form></section>`);
+</form></section>
+</div>`, { section: 'reglages' });
 }
 
 export type CompanyTyped = Record<'name' | 'address' | 'city' | 'phone' | 'email' | 'rc' | 'patente' | 'tax_id' | 'cnss' | 'ice' | 'bank' | 'rib' | 'color' | 'validity_days' | 'terms' | 'first_number', string>;
@@ -316,30 +335,30 @@ export const EMPTY_COMPANY: CompanyTyped = {
 
 export function companyPage(c: Company | null, v: CompanyTyped, errors: Partial<CompanyTyped>, lastNumber: string): Html {
   const f = (k: keyof CompanyTyped, name: string, max: number, attrs: Html | '' = '', hint = '') => field(errors, k, name, v[k], max, attrs, hint);
-  const image = (kind: 'logo' | 'cachet', name: string, id: number | null, hint: string) => html`<div class="image" data-image="${kind}">
-<h3>${name}</h3>
+  const image = (kind: 'logo' | 'cachet', name: string, id: number | null, hint: string) => html`<div class="panel image" data-image="${kind}">
+<h2>${name}</h2>
 ${id ? html`<img src="/admin/images/${id}" alt="${name} actuel">` : html`<p class="muted small">${kind === 'logo' ? 'Aucune image : les devis portent le logo Pro Billard.' : 'Aucune image.'}</p>`}
 <p class="muted small">${hint}</p>
 <div class="row"><label class="btn btn--small">Choisir une image<input class="sr" type="file" accept="image/png,image/jpeg,image/webp"></label>
 ${id && html`<form method="post" action="/admin/reglages/societes/${c!.id}/image" autocomplete="off">${formId()}<input type="hidden" name="kind" value="${kind}"><button class="btn btn--small">Retirer</button></form>`}</div>
 <p class="error" data-image-error role="alert" hidden></p>
 </div>`;
-  return layout(c?.name ?? 'Nouvelle société', html`
+  return layout(c?.name ?? 'Nouvelle société', html`<div class="narrow">
 <p class="crumb"><a href="/admin/reglages">Réglages</a></p>
 <h1>${c?.name ?? 'Nouvelle société'}</h1>
 <p class="muted">Ces informations sont imprimées sur les devis. Elles restent dans la base de données privée. Les changer ne touche pas aux devis déjà validés.</p>
 ${Object.keys(errors).length > 0 && html`<p class="notice notice--warn" role="alert">Rien n’est encore enregistré : corrigez les champs indiqués.</p>`}
 <form class="new" method="post" action="/admin/reglages/societes/${c?.id ?? 'nouvelle'}" autocomplete="off" novalidate>
 ${formId()}
-<fieldset><legend class="h2">Coordonnées</legend><div class="fields">
+<fieldset class="panel"><legend class="h2">Coordonnées</legend><div class="fields fields--two">
 ${f('name', 'Nom', 80)}${f('address', 'Adresse', 160)}${f('city', 'Ville, pour la date', 60, '', 'Imprimée ainsi : « Casablanca, le 28/11/2026 ».')}
 ${f('phone', 'Téléphone', 60)}${f('email', 'E-mail', 160, html`type="email"`, 'Les réponses des clients y arrivent.')}
 </div></fieldset>
-<fieldset><legend class="h2">Informations légales et banque</legend><div class="fields">
+<fieldset class="panel"><legend class="h2">Informations légales et banque</legend><div class="fields fields--two">
 ${f('ice', 'ICE', 20, html`inputmode="numeric"`)}${f('rc', 'RC', 30)}${f('tax_id', 'IF', 30)}${f('patente', 'Patente', 30)}${f('cnss', 'CNSS', 30)}
 ${f('bank', 'Banque et agence', 80)}${f('rib', 'RIB', 40, html`inputmode="numeric"`)}
 </div></fieldset>
-<fieldset><legend class="h2">Devis</legend><div class="fields">
+<fieldset class="panel"><legend class="h2">Devis</legend><div class="fields">
 ${f('validity_days', 'Validité par défaut, en jours', 3, html`inputmode="numeric"`)}
 <div class="field"><label for="f-terms">Conditions de paiement par défaut</label><textarea id="f-terms" name="terms" rows="2" maxlength="300"${errors.terms && html` aria-invalid="true"`}>
 ${v.terms}</textarea>${errors.terms && html`<p class="error">${errors.terms}</p>`}</div>
@@ -349,11 +368,11 @@ ${f('color', 'Couleur', 7, html`type="color"`)}
 <div class="row"><button class="btn btn--primary">Enregistrer</button></div>
 </form>
 ${c
-    ? html`<section data-company="${c.id}"><h2>Logo et cachet</h2>
+    ? html`<section class="stack stack--page" data-company="${c.id}">
 ${image('logo', 'Logo', c.logo_id, 'De préférence sur fond blanc.')}
 ${image('cachet', 'Cachet', c.cachet_id, 'Le cachet, avec la signature si vous la voulez sur les devis, sur fond blanc et bien cadré.')}
 </section>`
-    : html`<p class="muted">Vous ajouterez le logo et le cachet juste après avoir enregistré.</p>`}`, { script: SCRIPT });
+    : html`<p class="muted">Vous ajouterez le logo et le cachet juste après avoir enregistré.</p>`}</div>`, { script: SCRIPT, section: 'reglages' });
 }
 
 export const companyTyped = (c: Company): CompanyTyped => ({ ...EMPTY_COMPANY, ...Object.fromEntries((Object.keys(EMPTY_COMPANY) as (keyof CompanyTyped)[]).map((k) => [k, String(c[k])])) });

@@ -26,13 +26,21 @@ export function ago(iso: string): Html {
 export const formId = () => html`<input type="hidden" name="form_id" value="${crypto.randomUUID()}">`;
 const titleOf = (l: Lead) => l.societe || l.nom;
 
-/** `script`: the address of the page's script. */
-export function layout(title: string, body: Html, { nav = true, script = '' } = {}): Html {
+/** The menu. Icons are drawn here: the page may load no other image than the site's. */
+const MENU = [
+  ['demandes', '/admin', 'Demandes', html`<path d="M4 13V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M4 13h4l1.5 3h5L16 13h4"/>`],
+  ['devis', '/admin/devis', 'Devis', html`<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/>`],
+  ['reglages', '/admin/reglages', 'Réglages', html`<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`],
+] as const;
+export type Section = (typeof MENU)[number][0];
+
+/** `script`: the address of the page's script. `section`: the menu's entry the page belongs to. */
+export function layout(title: string, body: Html, { nav = true, script = '', section = '' as Section | '' } = {}): Html {
   return html`<!doctype html>
 <html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>${title} · Pro Billard</title>
 <link rel="icon" href="/favicon.png">
@@ -41,11 +49,10 @@ export function layout(title: string, body: Html, { nav = true, script = '' } = 
 ${script && html`<script src="${script}" type="module"></script>`}
 </head>
 <body>
-<header class="top">
-${nav
-    ? html`<nav class="top__nav" aria-label="Administration"><a class="top__name" href="/admin">Demandes</a> <a href="/admin/devis">Devis</a> <a href="/admin/reglages">Réglages</a></nav>
-<a class="btn btn--small" href="/admin/nouvelle" aria-label="Nouvelle demande">Nouvelle</a>`
-    : html`<a class="top__name" href="/admin">Demandes</a>`}
+<header class="bar" data-theme="dark">
+<a class="bar__brand" href="/admin"><img src="/mark-dark.png" alt="">Pro Billard</a>
+${nav && html`<a class="btn btn--small btn--primary" href="/admin/nouvelle" aria-label="Nouvelle demande">Nouvelle<span class="bar__more"> demande</span></a>
+<nav class="menu" aria-label="Administration">${MENU.map(([k, href, name, icon]) => html`<a href="${href}"${k === section && html` aria-current="true"`}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${name}</a>`)}</nav>`}
 </header>
 <main>
 ${body}
@@ -55,7 +62,7 @@ ${body}
 }
 
 export function messagePage(title: string, text: string, back = true): Html {
-  return layout(title, html`<h1>${title}</h1><p>${text}</p>${back && html`<p><a href="/admin">Retour aux demandes</a></p>`}`, { nav: back });
+  return layout(title, html`<div class="panel narrow"><h1>${title}</h1><p>${text}</p>${back && html`<p><a href="/admin">Retour aux demandes</a></p>`}</div>`, { nav: back });
 }
 
 // --- The list ------------------------------------------------------------------------------------------------------
@@ -64,20 +71,24 @@ export function listPage(p: { counts: Record<Status, number>; leads: Lead[]; mor
   const here = (n: number) => '/admin?' + new URLSearchParams({ ...(p.search ? { q: p.search } : { statut: p.status }), page: String(n) });
   const name = label(STATUSES, p.status);
   return layout(p.search ? 'Recherche' : name, html`
+<div class="head"><h1>Demandes</h1>
 <form class="search" action="/admin" role="search">
 <label class="sr" for="q">Rechercher une demande</label>
 <input id="q" name="q" type="search" value="${p.search}" placeholder="Nom, société, ville ou numéro" maxlength="100">
 <button class="btn">Rechercher</button>
-</form>
+</form></div>
 <nav class="tabs" aria-label="Statuts">
-${STATUSES.map(([k, l]) => html`<a href="/admin?statut=${k}"${!p.search && k === p.status && html` aria-current="page"`}>${l} <b>${p.counts[k]}</b></a>`)}
+${STATUSES.map(([k, l]) => html`<a href="/admin?statut=${k}"${!p.search && k === p.status && html` aria-current="page"`}><b>${p.counts[k]}</b> ${l}</a>`)}
 </nav>
-<h1>${p.search ? html`Résultats pour « ${p.search} »` : name}</h1>
+<h2>${p.search ? html`Résultats pour « ${p.search} »` : name}</h2>
 ${p.leads.length
-    ? html`<ul class="leads">${p.leads.map((l) => row(l, !!p.search))}</ul>`
-    : html`<p class="muted">${p.search ? 'Aucune demande ne correspond.' : 'Aucune demande dans ce statut.'}</p>`}
-${(p.page > 1 || p.more) && html`<nav class="pages" aria-label="Pages">${p.page > 1 && html`<a href="${here(p.page - 1)}">Plus récentes</a>`}${p.more && html`<a href="${here(p.page + 1)}">Plus anciennes</a>`}</nav>`}`);
+    ? html`<ul class="leads leads--page">${p.leads.map((l) => row(l, !!p.search))}</ul>`
+    : html`<p class="panel muted">${p.search ? 'Aucune demande ne correspond.' : 'Aucune demande dans ce statut.'}</p>`}
+${(p.page > 1 || p.more) && html`<nav class="pages" aria-label="Pages">${p.page > 1 && html`<a href="${here(p.page - 1)}">Plus récentes</a>`}${p.more && html`<a href="${here(p.page + 1)}">Plus anciennes</a>`}</nav>`}`, { section: 'demandes' });
 }
+
+const TONES: Partial<Record<Status, string>> = { a_appeler: ' badge--todo', en_cours: ' badge--going', devis_envoye: ' badge--going', accepte: ' badge--good' };
+const statusBadge = (s: Status) => html`<span class="badge${TONES[s]}">${label(STATUSES, s)}</span>`;
 
 function row(l: Lead, withStatus: boolean): Html {
   const about = [l.societe && l.nom, l.ville, l.modele || projects(l)].filter(Boolean).join(' · ');
@@ -85,7 +96,7 @@ function row(l: Lead, withStatus: boolean): Html {
 <a class="lead__open" href="/admin/demandes/${l.id}">
 <span class="lead__name">${titleOf(l)}</span>
 ${about && html`<span class="lead__about">${about}</span>`}
-<span class="lead__meta">${ago(l.created_at)}${withStatus && html` · ${label(STATUSES, l.status)}`}${emailMissing(l) && html` · <span class="warn">e-mail non envoyé</span>`}</span>
+<span class="lead__meta">${withStatus && html`${statusBadge(l.status)} `}${ago(l.created_at)}${emailMissing(l) && html` · <span class="warn">e-mail non envoyé</span>`}</span>
 </a>
 <a class="btn btn--call" href="${telHref(l.phone)}" aria-label="Appeler ${titleOf(l)}">Appeler</a>
 </li>`;
@@ -115,20 +126,22 @@ export function leadPage({ lead: l, history, others, devis, devisHistory, reject
 
   return layout(titleOf(l), html`
 <p class="crumb"><a href="/admin?statut=${l.status}">${label(STATUSES, l.status)}</a></p>
-<h1>${titleOf(l)}</h1>
-<p class="muted">${[l.societe && l.nom, l.ville].filter(Boolean).join(' · ')}</p>
+<div class="head"><div><h1>${titleOf(l)}</h1>
+<p class="muted">${[l.societe && l.nom, l.ville].filter(Boolean).join(' · ')}</p></div>
+<div class="actions">
+<a class="btn btn--call" href="${telHref(l.phone)}">Appeler</a>
+${mobile && !noAnswer && html`<a class="btn btn--whatsapp" href="${whatsappHref(l.phone)}" target="_blank" rel="noopener">WhatsApp</a>`}
+<form method="post" action="${own}/appel" autocomplete="off">${formId()}<button class="btn">Pas de réponse</button></form>
+</div></div>
 ${emailMissing(l) && html`<p class="notice notice--warn">L’e-mail de cette demande n’a pas pu être envoyé. Elle n’est que dans cette liste.</p>`}
 ${noAnswer && html`<section class="notice">
 <p>${mobile ? 'Pas de réponse au téléphone. Envoyez un message, il est déjà rédigé :' : 'Pas de réponse au téléphone. Ce numéro n’est pas un mobile : pas de WhatsApp.'}</p>
 ${mobile && html`<a class="btn btn--whatsapp" href="${whatsappHref(l.phone, greeting)}" target="_blank" rel="noopener">Ouvrir WhatsApp</a>`}
 </section>`}
-<div class="actions">
-<a class="btn btn--call" href="${telHref(l.phone)}">Appeler</a>
-${mobile && !noAnswer && html`<a class="btn btn--whatsapp" href="${whatsappHref(l.phone)}" target="_blank" rel="noopener">WhatsApp</a>`}
-<form method="post" action="${own}/appel" autocomplete="off">${formId()}<button class="btn">Pas de réponse</button></form>
-</div>
 
-<section>
+<div class="stack stack--page split">
+<div class="stack">
+<section class="panel">
 <h2>Statut</h2>
 <form class="statuses" method="post" action="${own}/statut" autocomplete="off">
 ${formId()}
@@ -136,13 +149,36 @@ ${statuses.map(([k, name]) => html`<button class="btn" name="statut" value="${k}
 </form>
 </section>
 
-<section>
+<section class="panel">
+<h2>Demande</h2>
+<dl>
+${row(QUOTE_LABELS.telephone, html`<a href="${telHref(l.phone)}">${l.phone}</a>`)}
+${row(QUOTE_LABELS.email, l.email && html`<a href="mailto:${l.email}">${l.email}</a>`)}
+${row(QUOTE_LABELS.nom, l.nom)}
+${row(QUOTE_LABELS.societe, l.societe)}
+${row(QUOTE_LABELS.type, label(CLIENT_TYPES, l.type))}
+${row(QUOTE_LABELS.ville, l.ville)}
+${row('Type de table', projects(l))}
+${row('Modèle', l.modele)}
+${row('Message', l.message && html`<span class="pre">${l.message}</span>`)}
+${row('Reçue', html`${when(l.created_at)} (${label(SOURCES, l.source)})`)}
+${row('Page', l.page && html`<a href="${l.page}">${l.page}</a>`)}
+</dl>
+</section>
+
+${others.length > 0 && html`<section class="panel">
+<h2>Autres demandes de ce numéro</h2>
+<ul class="plain">${others.map((o) => html`<li><a href="/admin/demandes/${o.id}">${titleOf(o)}</a> <span class="muted">${when(o.created_at)} · ${label(STATUSES, o.status)}</span></li>`)}</ul>
+</section>`}
+</div>
+<div class="stack">
+<section class="panel">
 <h2>Devis</h2>
 ${devis.length > 0 && html`<ul class="leads">${devis.map((d) => devisItem(d))}</ul>`}
 <form method="post" action="${own}/devis" autocomplete="off">${formId()}<div class="row"><button class="btn${!devis.length && ' btn--primary'}">${devis.length ? 'Créer un autre devis' : 'Créer un devis'}</button></div></form>
 </section>
 
-<section id="notes">
+<section class="panel" id="notes">
 <h2>Notes d’appel</h2>
 ${rejected !== undefined && html`<div class="notice notice--warn" role="alert">
 <p><strong>Vos notes ne sont pas enregistrées.</strong> D’autres notes, plus récentes, ont été enregistrées entre-temps :</p>
@@ -160,34 +196,14 @@ ${rejected ?? (l.notes || NOTES_TEMPLATE)}</textarea>
 </form>
 </section>
 
-<section>
-<h2>Demande</h2>
-<dl>
-${row(QUOTE_LABELS.telephone, html`<a href="${telHref(l.phone)}">${l.phone}</a>`)}
-${row(QUOTE_LABELS.email, l.email && html`<a href="mailto:${l.email}">${l.email}</a>`)}
-${row(QUOTE_LABELS.nom, l.nom)}
-${row(QUOTE_LABELS.societe, l.societe)}
-${row(QUOTE_LABELS.type, label(CLIENT_TYPES, l.type))}
-${row(QUOTE_LABELS.ville, l.ville)}
-${row('Type de table', projects(l))}
-${row('Modèle', l.modele)}
-${row('Message', l.message && html`<span class="pre">${l.message}</span>`)}
-${row('Reçue', html`${when(l.created_at)} (${label(SOURCES, l.source)})`)}
-${row('Page', l.page && html`<a href="${l.page}">${l.page}</a>`)}
-</dl>
-</section>
-
-${others.length > 0 && html`<section>
-<h2>Autres demandes de ce numéro</h2>
-<ul class="plain">${others.map((o) => html`<li><a href="/admin/demandes/${o.id}">${titleOf(o)}</a> <span class="muted">${when(o.created_at)} · ${label(STATUSES, o.status)}</span></li>`)}</ul>
-</section>`}
-
-<section>
+<section class="panel">
 <h2>Historique</h2>
 <ul class="plain history">${lines.map((e) => html`<li><span class="muted">${when(e.at)}</span> ${e.text}</li>`)}</ul>
 </section>
+</div>
+</div>
 
-<p class="danger"><a href="${own}/supprimer">Supprimer cette demande</a></p>`, { script: '/admin/notes.js' });
+<p class="danger"><a href="${own}/supprimer">Supprimer cette demande</a></p>`, { script: '/admin/notes.js', section: 'demandes' });
 }
 
 /** Several saves of the notes in a row count as one line: the latest. */
@@ -201,13 +217,13 @@ function describe(e: LeadEvent): string {
 }
 
 export function deletePage(l: Lead): Html {
-  return layout('Supprimer', html`<h1>Supprimer cette demande ?</h1>
+  return layout('Supprimer', html`<div class="panel narrow"><h1>Supprimer cette demande ?</h1>
 <p>${[l.societe, l.nom, l.phone].filter(Boolean).join(' · ')}</p>
 <p>La demande, ses notes, son historique et ses brouillons de devis disparaissent. Ses devis validés restent dans la liste des devis, et l’e-mail reçu dans votre boîte.</p>
 <div class="actions">
 <form method="post" action="/admin/demandes/${l.id}/supprimer" autocomplete="off">${formId()}<button class="btn btn--danger">Supprimer</button></form>
 <a class="btn" href="/admin/demandes/${l.id}">Annuler</a>
-</div>`);
+</div></div>`, { section: 'demandes' });
 }
 
 // --- A request typed by hand -----------------------------------------------------------------------------------------
@@ -223,14 +239,15 @@ export function newLeadPage(v: ManualLead, errors: ManualErrors): Html {
 ${errors[k] && html`<p class="error" id="e-${k}">${errors[k]}</p>`}
 </div>`;
   const wrong = Object.keys(errors).length > 0;
-  return layout('Nouvelle demande', html`<h1>Nouvelle demande</h1>
+  return layout('Nouvelle demande', html`<div class="narrow"><h1>Nouvelle demande</h1>
 <p class="muted">Pour un client qui a appelé ou écrit sans passer par le site.</p>
 ${wrong && html`<p class="notice notice--warn" role="alert">La demande n’est pas encore enregistrée : corrigez les champs indiqués.</p>`}
-<form class="new" method="post" action="/admin/nouvelle" autocomplete="off" novalidate>
+<form class="new panel" method="post" action="/admin/nouvelle" autocomplete="off" novalidate>
 ${formId()}
 <fieldset><legend>Reçue par</legend>
 ${SOURCES.filter(([k]) => k !== 'site').map(([k, name]) => html`<label class="choice"><input type="radio" name="source" value="${k}"${k === v.source && html` checked`}> ${name}</label>`)}
 </fieldset>
+<div class="fields fields--two">
 ${input('phone', 'Téléphone', QUOTE_MAX.telephone, html`type="tel"`)}
 ${input('nom', 'Nom', QUOTE_MAX.nom)}
 ${input('societe', 'Société ou établissement', QUOTE_MAX.societe)}
@@ -238,6 +255,7 @@ ${input('societe', 'Société ou établissement', QUOTE_MAX.societe)}
 <select id="f-type" name="type"><option value="">Non précisé</option>${CLIENT_TYPES.map(([k, name]) => html`<option value="${k}"${k === v.type && html` selected`}>${name}</option>`)}</select></div>
 ${input('ville', 'Ville', QUOTE_MAX.ville)}
 ${input('email', 'E-mail', QUOTE_MAX.email, html`type="email"`)}
+</div>
 <fieldset><legend>Type de table</legend>
 ${PROJECTS.map(([k, name]) => html`<label class="choice"><input type="checkbox" name="projets" value="${k}"${v.projets.includes(k) && html` checked`}> ${name}</label>`)}
 </fieldset>
@@ -245,5 +263,5 @@ ${PROJECTS.map(([k, name]) => html`<label class="choice"><input type="checkbox" 
 <textarea id="f-message" name="message" rows="4" maxlength="${QUOTE_MAX.message}"${errors.message && html` aria-invalid="true"`}>
 ${v.message}</textarea>${errors.message && html`<p class="error">${errors.message}</p>`}</div>
 <div class="row"><button class="btn btn--primary">Enregistrer la demande</button> <a href="/admin">Annuler</a></div>
-</form>`);
+</form></div>`, { section: 'demandes' });
 }
