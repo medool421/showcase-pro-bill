@@ -13,11 +13,19 @@ export const CUES = {
 } as const;
 export const MAX_TABLES = 6;
 
+/** The photo that draws each format, seen from above (src/assets/photos/plan/), in the file's own pixels: its size, and
+ *  the playing surface inside it (the cushions' edges), which is laid exactly on the plan's playing surface. */
+export const TABLE_PHOTOS = {
+  '7': { src: 'photos/plan/table-7ft.webp', w: 934, h: 523, bed: { x: 55.5, y: 58, w: 823, h: 408 } },
+  snooker: { src: 'photos/plan/table-12ft.webp', w: 921, h: 510, bed: { x: 49, y: 50, w: 823.5, h: 408 } },
+} as const;
+
 export type FormatId = keyof typeof FORMATS;
 export type CueId = keyof typeof CUES;
 export interface PlanInput { format: FormatId; count: number; cue: CueId }
 interface Rect { x: number; y: number; w: number; h: number }
 export interface Plan {
+  format: FormatId;
   /** Room size, the longer side first. */
   length: number; width: number; area: number;
   /** Drawing size: the room is always drawn landscape. */
@@ -44,6 +52,7 @@ export function computePlan(input: PlanInput): Plan {
     return horizontal ? { x: a, y: b, w: f.l, h: f.w, horizontal } : { x: b, y: a, w: f.w, h: f.l, horizontal };
   });
   return {
+    format: input.format in FORMATS ? input.format : '7',
     length: Math.max(along, across), width: Math.min(along, across), area: (along * across) / 10000,
     X: horizontal ? along : across, Y: horizontal ? across : along, cue: c, tables,
   };
@@ -58,7 +67,6 @@ export const squareMetres = (m2: number) => `${Math.round(m2)} m²`;
 /** Margin around the room in the drawing, in cm; dimension lines sit in it. */
 export const PAD = 70;
 const DIM = 35; // distance from the room edge to a dimension line
-const RAIL = 15;
 const tick = 9;
 
 export function planLabel(input: PlanInput, p: Plan) {
@@ -78,37 +86,27 @@ export function labelPositions(p: Plan) {
 
 const r = (n: number) => Math.round(n * 10) / 10;
 
-function table(t: Plan['tables'][number]) {
+/** One table: its cloth as a plain rectangle (seen while the photo loads), then the photo over it. */
+function table(t: Plan['tables'][number], format: FormatId, href: string) {
   const { x, y, w, h } = t;
-  const out: string[] = [];
-  out.push(`<rect class="plan__rail" x="${r(x - RAIL)}" y="${r(y - RAIL)}" width="${r(w + 2 * RAIL)}" height="${r(h + 2 * RAIL)}" rx="6"/>`);
-  out.push(`<rect class="plan__bed" x="${x}" y="${y}" width="${w}" height="${h}"/>`);
-  const long = t.horizontal ? w : h;
-  const mids = t.horizontal ? [[x + w / 2, y], [x + w / 2, y + h]] : [[x, y + h / 2], [x + w, y + h / 2]];
-  for (const [px, py] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h], ...mids]) out.push(`<circle class="plan__pocket" cx="${r(px)}" cy="${r(py)}" r="6"/>`);
-  // Diamond sights on the rails, an eighth of the length apart (a quarter of the width on the short rails).
-  const s = 3, off = RAIL / 2;
-  const diamond = (cx: number, cy: number) => `<path class="plan__sight" d="M${r(cx)} ${r(cy - s)}l${s} ${s}-${s} ${s}-${s}-${s}z"/>`;
-  for (const k of [1, 2, 3, 5, 6, 7]) {
-    const d = (long * k) / 8;
-    if (t.horizontal) out.push(diamond(x + d, y - off), diamond(x + d, y + h + off));
-    else out.push(diamond(x - off, y + d), diamond(x + w + off, y + d));
-  }
-  const short = t.horizontal ? h : w;
-  for (const k of [1, 2, 3]) {
-    const d = (short * k) / 4;
-    if (t.horizontal) out.push(diamond(x - off, y + d), diamond(x + w + off, y + d));
-    else out.push(diamond(x + d, y - off), diamond(x + d, y + h + off));
-  }
-  return out.join('');
+  const { w: pw, h: ph, bed } = TABLE_PHOTOS[format];
+  const long = Math.max(w, h), short = Math.min(w, h);
+  const sx = long / bed.w, sy = short / bed.h;
+  // Drawn lying down from the corner of its playing surface, then turned a quarter when the table stands upright.
+  const place = t.horizontal ? `translate(${x} ${y})` : `translate(${x + w} ${y}) rotate(90)`;
+  return `<g transform="${place}"><rect class="plan__bed plan__bed--${format}" width="${long}" height="${short}"/>`
+    + `<image href="${href}" x="${r(-bed.x * sx)}" y="${r(-bed.y * sy)}" width="${r(pw * sx)}" height="${r(ph * sy)}" preserveAspectRatio="none"/></g>`;
 }
 
+/** The address of each format's photo in the built site. */
+export type PhotoUrls = Record<FormatId, string>;
+
 /** The plan as SVG markup (no outer <svg>): room, cue reach around each table, the tables, dimension lines. */
-export function planSvg(p: Plan) {
+export function planSvg(p: Plan, photos: PhotoUrls) {
   const parts: string[] = [];
   parts.push(`<rect class="plan__room" x="0" y="0" width="${p.X}" height="${p.Y}"/>`);
   for (const t of p.tables) parts.push(`<rect class="plan__reach" x="${t.x - p.cue}" y="${t.y - p.cue}" width="${t.w + 2 * p.cue}" height="${t.h + 2 * p.cue}"/>`);
-  for (const t of p.tables) parts.push(table(t));
+  for (const t of p.tables) parts.push(table(t, p.format, photos[p.format]));
   const yb = p.Y + DIM, xr = p.X + DIM;
   parts.push(`<path class="plan__dim" d="M0 ${yb}H${p.X}M0 ${yb - tick}v${2 * tick}M${p.X} ${yb - tick}v${2 * tick}M${xr} 0V${p.Y}M${xr - tick} 0h${2 * tick}M${xr - tick} ${p.Y}h${2 * tick}"/>`);
   return parts.join('');
