@@ -91,6 +91,7 @@ h3 { margin: 0 0 var(--space-2); font: 500 17px/26px var(--font-sans); }
 .line { display: grid; grid-template-columns: 90px 1fr auto; gap: var(--space-2) var(--space-3); align-items: end; padding: var(--space-4) 0; border-top: 1px solid var(--line); }
 .line__label, .line .error { grid-column: 1 / -1; }
 .line__remove { min-height: 48px; }
+.line__label select + input { margin-top: var(--space-2); }
 .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-4) var(--space-3); align-items: start; }
 .services__other { margin-top: var(--space-2); }
 .adder { padding-top: var(--space-4); border-top: 1px solid var(--line); }

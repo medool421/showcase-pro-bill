@@ -83,9 +83,25 @@ export const typedOf = (d: Devis): Typed => ({
   ...splitLines(d),
 });
 
-function lineFields(l: Typed['lines'][number], i: number | string, error = ''): Html {
+/** The price list in groups: the pool tables by size, the snooker tables, then the rest. Read from the names ("Table de pool Joy Q8, 9FT"). */
+function groupsOf(prices: PriceItem[]): [string, PriceItem[]][] {
+  const groups = new Map<string, { rank: number; items: PriceItem[] }>();
+  for (const p of prices) {
+    const feet = Number(/(\d+)\s*(?:FT|pieds)\b/i.exec(p.name)?.[1] ?? 0);
+    const [name, rank] = /snooker/i.test(p.name) ? ['Snooker', 1000] : feet ? [`Billard ${feet}FT`, feet] : ['Autres articles', 2000];
+    if (!groups.has(name)) groups.set(name, { rank, items: [] });
+    groups.get(name)!.items.push(p);
+  }
+  return [...groups].sort(([, a], [, b]) => a.rank - b.rank).map(([name, g]) => [name, g.items]);
+}
+
+/** The choices of a line. The list shows short names; the devis gets the whole one. */
+const lineOptions = (prices: PriceItem[]) => html`<option value="">Choisir une table…</option>${groupsOf(prices).map(([name, items]) => html`<optgroup label="${name}">${items.map((p) => html`<option value="${p.name}" data-price="${p.price}">${p.name.replace(/^Table de (?:pool|snooker|billard) /i, '')}${p.price !== null && ` (${dh(p.price).replace('.00', '')})`}</option>`)}</optgroup>`)}<option value="" data-free>Écrire moi-même…</option>`;
+
+/** client/devis.ts shows the list, and hides the text field unless the line is written by hand. */
+function lineFields(l: Typed['lines'][number], i: number | string, options: Html, error = ''): Html {
   return html`<div class="line" data-line>
-<div class="line__label"><label for="l-${i}">Désignation</label><input id="l-${i}" name="line_label" value="${l.label}" maxlength="200"></div>
+<div class="line__label"><label for="l-${i}">Désignation</label><select id="s-${i}" aria-label="Désignation" data-pick hidden>${options}</select><input id="l-${i}" name="line_label" value="${l.label}" maxlength="200"></div>
 <div><label for="q-${i}">Quantité</label><input id="q-${i}" name="line_qty" value="${l.qty}" inputmode="numeric" maxlength="3"></div>
 <div><label for="p-${i}">Prix unitaire <span data-mode-name>TTC</span></label><input id="p-${i}" name="line_price" value="${l.price}" inputmode="decimal" maxlength="16"${error && html` aria-invalid="true" aria-describedby="e-line${i}"`}></div>
 <button class="btn btn--small line__remove" type="button" data-remove hidden aria-label="Retirer cette ligne">Retirer</button>
@@ -104,6 +120,7 @@ export function draftPage(d: Devis, companies: Company[], prices: PriceItem[], v
   const own = '/admin/devis/' + d.id;
   const lines = v.lines.length ? v.lines : [{ label: '', qty: '1', price: '' }];
   const company = companies.find((c) => String(c.id) === v.company_id) ?? companies[0];
+  const options = lineOptions(prices);
   return layout('Brouillon de devis', html`
 <p class="crumb">${d.lead_id ? html`<a href="/admin/demandes/${d.lead_id}">Retour à la demande</a>` : html`<a href="/admin/devis">Devis</a>`}</p>
 <h1>${d.version > 1 ? `Nouvelle version (v${d.version})` : 'Nouveau devis'}</h1>
@@ -131,12 +148,9 @@ ${field(errors, 'client_email', 'E-mail', v.client_email, 160, html`type="email"
 <label class="choice"><input type="radio" name="price_mode" value="ht"${v.price_mode === 'ht' && html` checked`}> Prix HT</label>
 </div>
 <p class="muted small">Le devis montre toujours les prix HT, la TVA et le total TTC.</p>
-<div data-lines data-max="${MAX_LINES}">${lines.map((l, i) => lineFields(l, i, errors[`line${i}`]))}</div>
-<template data-line-template>${lineFields({ label: '', qty: '1', price: '' }, 'x')}</template>
-<div class="adder" data-adder hidden>
-<label class="sr" for="add-from">Ajouter depuis la liste</label>
-<select id="add-from"><option value="">Ajouter une ligne…</option><option value="libre">Ligne libre</option>${prices.map((p) => html`<option value="${p.name}" data-price="${p.price}">${p.name}${p.price !== null && ` (${dh(p.price)} TTC)`}</option>`)}</select>
-</div>
+<div data-lines data-max="${MAX_LINES}">${lines.map((l, i) => lineFields(l, i, options, errors[`line${i}`]))}</div>
+<template data-line-template>${lineFields({ label: '', qty: '1', price: '' }, 'x', options)}</template>
+<div class="adder" data-adder hidden><button class="btn" type="button" data-add>Ajouter une ligne</button></div>
 </fieldset>
 
 <fieldset><legend class="h2">Livraison et installation</legend>

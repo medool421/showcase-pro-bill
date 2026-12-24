@@ -28,7 +28,7 @@ const toBase64 = (data: Blob) => new Promise<string>((resolve, reject) => {
 
 function draft(form: HTMLFormElement) {
   const box = $('[data-lines]', form)!, totals = $('[data-totals]', form)!, template = $<HTMLTemplateElement>('[data-line-template]', form)!;
-  const adder = $('[data-adder]', form)!, select = $<HTMLSelectElement>('select', adder)!;
+  const adder = $('[data-adder]', form)!, addButton = $<HTMLButtonElement>('[data-add]', adder)!;
   const rows = () => $$('[data-line]', box);
   const input = (row: ParentNode, name: string) => $<HTMLInputElement>(`[name="${name}"]`, row)!;
   const mode = () => (new FormData(form).get('price_mode') as PriceMode);
@@ -64,7 +64,18 @@ function draft(form: HTMLFormElement) {
     input(row, 'line_label').value = label;
     input(row, 'line_price').value = price;
     box.append(row);
+    pickOf(row);
     return row;
+  }
+
+  /** Sets a line's list on what the line says. A text that is not in the list was written by hand: its field shows. */
+  function pickOf(row: HTMLElement, free = false) {
+    const pick = $<HTMLSelectElement>('[data-pick]', row)!, label = input(row, 'line_label'), text = label.value.trim();
+    const i = text && !free ? [...pick.options].findIndex((o) => o.value === text) : -1;
+    const own = free || (!!text && i < 0);
+    pick.hidden = false;
+    pick.selectedIndex = own ? [...pick.options].findIndex((o) => 'free' in o.dataset) : Math.max(0, i);
+    label.hidden = !own;
   }
 
   form.addEventListener('input', show);
@@ -75,21 +86,31 @@ function draft(form: HTMLFormElement) {
     row.remove();
     if (!rows().length) add('', '');
     show();
-    select.focus();
+    addButton.focus();
   });
-  select.addEventListener('change', () => {
-    const option = select.selectedOptions[0];
-    if (!option?.value) return;
-    const free = option.value === 'libre' && option.dataset.price === undefined;
-    const ttc = option.dataset.price ? Number(option.dataset.price) : null;
-    const price = ttc === null ? '' : plainAmount(mode() === 'ht' ? toHt(ttc) : ttc);
-    // The empty line a new devis starts with is used first.
-    const empty = rows().find((r) => !input(r, 'line_label').value.trim() && !input(r, 'line_price').value.trim());
-    empty?.remove();
-    const row = add(free ? '' : option.value, price);
-    select.value = '';
+  box.addEventListener('change', (e) => {
+    const pick = (e.target as Element).closest<HTMLSelectElement>('[data-pick]');
+    if (!pick) return;
+    const row = pick.closest<HTMLElement>('[data-line]')!, option = pick.selectedOptions[0], label = input(row, 'line_label'), price = input(row, 'line_price');
+    if ('free' in option.dataset) {
+      // The name chosen before stays, to be completed ("..., drap bleu").
+      pickOf(row, true);
+      label.focus();
+      return;
+    }
+    const before = label.value.trim(), ttc = option.dataset.price ? Number(option.dataset.price) : null;
+    label.value = option.value;
+    pickOf(row);
+    // The price of the table chosen before is not this one's.
+    if (ttc !== null) price.value = plainAmount(mode() === 'ht' ? toHt(ttc) : ttc);
+    else if (before) price.value = '';
     show();
-    input(row, free ? 'line_label' : price ? 'line_qty' : 'line_price').focus();
+    if (option.value) (price.value ? input(row, 'line_qty') : price).focus();
+  });
+  addButton.addEventListener('click', () => {
+    const row = add('', '');
+    show();
+    $<HTMLSelectElement>('[data-pick]', row)!.focus();
   });
   const city = $<HTMLSelectElement>('[data-city]', form)!, otherCity = $<HTMLInputElement>('[data-city-other]', form)!;
   city.addEventListener('change', () => {
@@ -98,6 +119,7 @@ function draft(form: HTMLFormElement) {
   });
   // Enter moves on instead of sending a half-filled devis.
   form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault(); });
+  for (const row of rows()) pickOf(row);
   show();
 }
 
