@@ -3,12 +3,12 @@
 
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
 import { formatAmount } from '../src/lib/money';
-import { printable, type DevisDoc } from '../src/lib/devis-doc';
+import { MARK_NAME, printable, type DevisDoc } from '../src/lib/devis-doc';
 
 const W = 595.28, H = 841.89;
 const LEFT = 45, RIGHT = W - 45, WIDTH = RIGHT - LEFT;
 /** Nothing but the footer goes below this. */
-const BOTTOM = H - 94;
+const BOTTOM = H - 98;
 /** Right edges of the number columns, and where the label column ends. */
 const COL = { qty: 375, unit: 459, total: RIGHT - 10, labelEnd: 340 };
 
@@ -194,9 +194,9 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
   const fit = (s: string, size: number) => { let k = size; while (k > 5 && regular.widthOfTextAtSize(printable(s), k) > WIDTH) k -= 0.25; return k; };
   pages.forEach((p, i) => {
     page = p;
-    rule(LEFT, RIGHT, H - (mark ? 80 : 60), GOLD);
-    if (mark) picture(mark, W / 2 - (mark.width * 28) / mark.height / 2, H - 74, W, 28);
-    else text(c.name, W / 2, H - 52, { font: bold, size: 8.5, color: main, align: 'center' });
+    rule(LEFT, RIGHT, H - (mark ? 88 : 60), GOLD);
+    if (mark) picture(mark, W / 2 - (mark.width * 28) / mark.height / 2, H - 83, W, 28);
+    text(mark ? MARK_NAME : c.name, W / 2, H - 52, { font: bold, size: 8.5, color: main, align: 'center' });
     text(contact, W / 2, H - 40, { font: regular, size: fit(contact, 7.5), color: GREY, align: 'center' });
     text(legal, W / 2, H - 29, { font: regular, size: fit(legal, 7.5), color: GREY, align: 'center' });
     if (pages.length > 1) text(`${i + 1} / ${pages.length}`, RIGHT, H - 18, { font: regular, size: 7.5, color: GREY, align: 'right' });
