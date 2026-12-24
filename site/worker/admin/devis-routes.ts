@@ -1,7 +1,7 @@
 // The admin's addresses for the devis and the settings: /admin/devis…, /admin/reglages…, /admin/images/… The sign-in, the
 // Origin check and the headers are handled before, in index.ts.
 
-import { deliveryTo, MAX_LINES, MAX_PRICE, MAX_QTY, parseAmount, parsePercent, plainAmount, SERVICES, totalsProblem, type LineInput } from '../../src/lib/money';
+import { deliveryTo, MAX_LINES, MAX_PRICE, MAX_QTY, parseAmount, plainAmount, SERVICES, totalsProblem, type LineInput } from '../../src/lib/money';
 import { printable, unprintable } from '../../src/lib/devis-doc';
 import { sendEmail, type BrevoEnv } from '../brevo';
 import {
@@ -177,7 +177,7 @@ function readDraft(field: (k: string) => string, form: URLSearchParams): Typed {
   const qty = all('line_qty'), price = all('line_price');
   return {
     company_id: field('company_id'), client_name: field('client_name'), client_ice: field('client_ice'), client_address: field('client_address'), client_phone: field('client_phone'), client_email: field('client_email'),
-    price_mode: field('price_mode') === 'ht' ? 'ht' : 'ttc', validity_days: field('validity_days'), terms: field('terms'), remise_type: field('remise_type') === 'pct' ? 'pct' : 'dh', remise: field('remise'),
+    price_mode: field('price_mode') === 'ht' ? 'ht' : 'ttc', validity_days: field('validity_days'), terms: field('terms'),
     livraison: field('livraison'), installation: field('installation'),
     livraison_ville: cityNamed(field(field('livraison_ville') === OTHER_CITY ? 'livraison_autre' : 'livraison_ville')),
     // A line left empty is not a line.
@@ -201,8 +201,6 @@ function checkDraft(v: Typed, companies: Company[]): { values: DevisForm | null;
   if (v.client_email && !EMAIL.test(v.client_email)) errors.client_email = 'Cette adresse e-mail n’est pas valide.';
   const days = /^\d{1,3}$/.test(v.validity_days) ? Number(v.validity_days) : 0;
   if (days < 1 || days > 365) errors.validity_days = 'Entre 1 et 365 jours.';
-  const remise = !v.remise ? 0 : v.remise_type === 'pct' ? parsePercent(v.remise) : parseAmount(v.remise);
-  if (remise === null || remise > MAX_PRICE) errors.remise = v.remise_type === 'pct' ? 'Un pourcentage entre 0 et 100. Exemple : 5 ou 7,5.' : 'Ce montant n’est pas valide. Exemple : 2 500.';
   const lines: LineInput[] = v.lines.map((l, i) => {
     const qty = /^\d{1,3}$/.test(l.qty) ? Number(l.qty) : 0;
     const price = parseAmount(l.price);
@@ -226,7 +224,7 @@ function checkDraft(v: Typed, companies: Company[]): { values: DevisForm | null;
     errors,
     values: {
       company_id: company.id, client_name: v.client_name, client_ice: v.client_ice.replace(/\D/g, ''), client_address: v.client_address, client_phone: v.client_phone, client_email: v.client_email,
-      price_mode: v.price_mode as DevisForm['price_mode'], validity_days: days, terms: v.terms, remise_type: v.remise_type as DevisForm['remise_type'], remise_value: remise!, lines,
+      price_mode: v.price_mode as DevisForm['price_mode'], validity_days: days, terms: v.terms, remise_type: 'dh', remise_value: 0, lines,
     },
   };
 }

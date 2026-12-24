@@ -1,7 +1,7 @@
 // The script of the admin's devis and settings pages (worker/admin/devis-views.ts), bundled into
 // public/admin-assets/devis.js by scripts/build-admin.mjs. That file is public: it holds no price and no company detail.
 
-import { computeTotals, formatAmount, parseAmount, parsePercent, plainAmount, toHt, totalsProblem, type PriceMode, type Remise } from '../src/lib/money';
+import { computeTotals, formatAmount, parseAmount, plainAmount, toHt, totalsProblem, type PriceMode } from '../src/lib/money';
 import type { DevisDoc } from '../src/lib/devis-doc';
 
 // A page brought back by the Back button holds a form number already used: load it again.
@@ -42,21 +42,17 @@ function draft(form: HTMLFormElement) {
     const lines = rows().map((r) => ({ label: input(r, 'line_label').value.trim(), qty: Number(input(r, 'line_qty').value), price: parseAmount(input(r, 'line_price').value) }))
       .concat($$<HTMLInputElement>('[data-service]', form).map((el) => ({ label: el.dataset.service!, qty: 1, price: parseAmount(el.value) })))
       .filter((l): l is { label: string; qty: number; price: number } => l.price !== null && Number.isInteger(l.qty) && l.qty > 0);
-    const typed = input(form, 'remise').value.trim();
-    const type = $<HTMLSelectElement>('[name="remise_type"]', form)!.value as Remise['type'];
-    const value = !typed ? 0 : type === 'pct' ? parsePercent(typed) : parseAmount(typed);
-    const t = computeTotals(lines, m, { type, value: value ?? 0 });
+    const t = computeTotals(lines, m, { type: 'dh', value: 0 });
     totals.hidden = !lines.length;
     totals.replaceChildren(...([
-      value ? ['Remise', -(m === 'ttc' ? lines.reduce((n, l) => n + l.qty * l.price, 0) - t.ttc : t.remiseHt), m === 'ttc' ? ' TTC' : ' HT'] : null,
       ['Total HT', t.ht], ['TVA 20 %', t.tva], ['Total TTC', t.ttc],
-    ].filter(Boolean) as [string, number, string?][]).map(([name, n, after = ''], i, all) => {
+    ] as [string, number][]).map(([name, n], i, all) => {
       const div = document.createElement('div');
       if (i === all.length - 1) div.className = 'strong';
-      for (const s of [name, nbsp(n) + after]) div.append(Object.assign(document.createElement('span'), { textContent: s }));
+      for (const s of [name, nbsp(n)]) div.append(Object.assign(document.createElement('span'), { textContent: s }));
       return div;
     }));
-    const problem = value === null ? 'La remise n’est pas un montant valide.' : lines.length ? totalsProblem(t) : '';
+    const problem = lines.length ? totalsProblem(t) : '';
     if (problem) totals.append(Object.assign(document.createElement('p'), { className: 'error', textContent: problem }));
   }
 

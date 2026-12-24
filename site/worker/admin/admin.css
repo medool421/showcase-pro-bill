@@ -88,7 +88,6 @@ h3 { margin: 0 0 var(--space-2); font: 500 17px/26px var(--font-sans); }
 .new legend.h2 { margin-bottom: var(--space-3); font: 600 22px/28px var(--font-serif); color: var(--ink); }
 .fields { display: grid; gap: var(--space-4); }
 .field .small { margin-bottom: 0; }
-.pair { display: grid; grid-template-columns: 1fr 90px; gap: var(--space-2); max-width: 340px; }
 .line { display: grid; grid-template-columns: 90px 1fr auto; gap: var(--space-2) var(--space-3); align-items: end; padding: var(--space-4) 0; border-top: 1px solid var(--line); }
 .line__label, .line .error { grid-column: 1 / -1; }
 .line__remove { min-height: 48px; }

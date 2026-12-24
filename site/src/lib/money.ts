@@ -6,7 +6,7 @@ export type RemiseType = 'dh' | 'pct';
 
 /** One line as typed: `price` is the unit price, TTC or HT depending on the devis. */
 export interface LineInput { label: string; qty: number; price: number }
-/** `value`: centimes for "dh", hundredths of a percent for "pct" (7,5 % is 750). */
+/** No longer offered on a new devis; the ones validated with a remise still show it. `value`: centimes for "dh", hundredths of a percent for "pct" (7,5 % is 750). */
 export interface Remise { type: RemiseType; value: number }
 
 /** `qty` is 0 only on the services' line made by printedLines. */
@@ -88,9 +88,8 @@ export function printedLines(all: DevisLine[]): DevisLine[] {
 /** What stops these totals from being sent, in French. Empty when they are fine. */
 export function totalsProblem(t: Totals): string {
   if (!t.lines.length) return 'Ajoutez au moins une ligne.';
-  if (t.ttc < 0 || t.ht < 0) return 'La remise est plus grande que le total.';
+  if (t.ttc < 0 || t.ht < 0) return 'Le total est négatif.';
   if (t.ttc === 0) return 'Le total est de 0 DH.';
-  if (t.tva < 0) return 'La remise est trop grande pour ce total.';
   return '';
 }
 
@@ -117,14 +116,6 @@ export function parseAmount(text: string): number | null {
   if (!m) return null;
   const n = Number(m[1].replace(/[.,]/g, '')) * 100 + Number((m[2] ?? '').padEnd(2, '0'));
   return Number.isSafeInteger(n) ? n : null;
-}
-
-/** A typed percentage in hundredths: "5", "7,5", "10 %". Null when it is not between 0 and 100. */
-export function parsePercent(text: string): number | null {
-  const m = /^(\d{1,3})(?:[.,](\d{1,2}))?%?$/.exec(text.replace(/\s/g, ''));
-  if (!m) return null;
-  const n = Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0'));
-  return n <= 10_000 ? n : null;
 }
 
 // --- In words --------------------------------------------------------------------------------------------------------

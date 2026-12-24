@@ -2,7 +2,7 @@
 // live totals and draws the PDF; it finds its elements by their data- attributes.
 
 import { hasWhatsapp, whatsappHref } from '../../src/lib/phone';
-import { formatAmount, formatPercent, MAX_LINES, plainAmount, SERVICES, splitServices, type ServiceKey } from '../../src/lib/money';
+import { formatAmount, MAX_LINES, plainAmount, SERVICES, splitServices, type ServiceKey } from '../../src/lib/money';
 import { DEFAULT_COLOR, type DevisDoc } from '../../src/lib/devis-doc';
 import { isExpired, linesOf, numberOf, type Company, type Devis, type DevisEvent, type DevisRow, type PriceItem } from '../devis-db';
 import { html, type Html } from '../html';
@@ -49,7 +49,7 @@ ${(p.page > 1 || p.more) && html`<nav class="pages" aria-label="Pages">${p.page 
 /** The draft's form as typed, so nothing is lost when something in it is wrong. */
 export interface Typed {
   company_id: string; client_name: string; client_ice: string; client_address: string; client_phone: string; client_email: string;
-  price_mode: string; validity_days: string; terms: string; remise_type: string; remise: string;
+  price_mode: string; validity_days: string; terms: string;
   /** Prices of the services. Empty: not on the devis. */
   livraison: string; installation: string;
   /** The delivery's city, shown on the devis. */
@@ -79,8 +79,7 @@ ${error && html`<p class="error" id="e-livraison_ville">${error}</p>`}</div>`;
 
 export const typedOf = (d: Devis): Typed => ({
   company_id: String(d.company_id), client_name: d.client_name, client_ice: d.client_ice, client_address: d.client_address, client_phone: d.client_phone, client_email: d.client_email,
-  price_mode: d.price_mode, validity_days: String(d.validity_days), terms: d.terms, remise_type: d.remise_type,
-  remise: d.remise_value ? (d.remise_type === 'pct' ? formatPercent(d.remise_value).replace(' %', '') : plainAmount(d.remise_value)) : '',
+  price_mode: d.price_mode, validity_days: String(d.validity_days), terms: d.terms,
   ...splitLines(d),
 });
 
@@ -109,6 +108,7 @@ export function draftPage(d: Devis, companies: Company[], prices: PriceItem[], v
 <p class="crumb">${d.lead_id ? html`<a href="/admin/demandes/${d.lead_id}">Retour à la demande</a>` : html`<a href="/admin/devis">Devis</a>`}</p>
 <h1>${d.version > 1 ? `Nouvelle version (v${d.version})` : 'Nouveau devis'}</h1>
 ${d.previous_id && html`<p class="muted">Le devis déjà envoyé reste valable tant que cette version n’est pas validée.</p>`}
+${d.remise_value > 0 && html`<p class="notice notice--warn">Ce devis avait une remise. Elle sera enlevée à l’enregistrement : vérifiez les prix.</p>`}
 ${Object.keys(errors).length > 0 && html`<p class="notice notice--warn" role="alert">Le devis n’est pas encore enregistré : corrigez les champs indiqués.</p>`}
 <form class="new" method="post" action="${own}" autocomplete="off" novalidate data-draft>
 ${formId()}
@@ -144,12 +144,6 @@ ${field(errors, 'client_email', 'E-mail', v.client_email, 160, html`type="email"
 <div class="services">${SERVICES.map(([k, label]) => html`<div><label for="f-${k}">${label}, prix <span data-mode-name>TTC</span></label>
 <input id="f-${k}" name="${k}" value="${v[k]}" inputmode="decimal" maxlength="16" data-service="${label}"${errors[k] && html` aria-invalid="true" aria-describedby="e-${k}"`}>
 ${errors[k] && html`<p class="error" id="e-${k}">${errors[k]}</p>`}</div>${k === 'livraison' && citySelect(v.livraison_ville, errors.livraison_ville)}`)}</div>
-</fieldset>
-
-<fieldset><legend>Remise (facultatif)</legend>
-<div class="pair"><input id="f-remise" name="remise" value="${v.remise}" inputmode="decimal" maxlength="16" aria-label="Remise"${errors.remise && html` aria-invalid="true" aria-describedby="e-remise"`}>
-<select name="remise_type" aria-label="Unité de la remise"><option value="dh">DH</option><option value="pct"${v.remise_type === 'pct' && html` selected`}>%</option></select></div>
-${errors.remise && html`<p class="error" id="e-remise">${errors.remise}</p>`}
 </fieldset>
 
 <div class="totals" data-totals aria-live="polite" hidden></div>
