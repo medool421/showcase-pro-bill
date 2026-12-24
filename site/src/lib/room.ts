@@ -14,10 +14,11 @@ export const CUES = {
 export const MAX_TABLES = 6;
 
 /** The photo that draws each format, seen from above (src/assets/photos/plan/), in the file's own pixels: its size, and
- *  the playing surface inside it (the cushions' edges), which is laid exactly on the plan's playing surface. */
+ *  the playing surface inside it (the cushions' edges), which is laid exactly on the plan's playing surface. The 12FT
+ *  photo's frame was narrowed to the catalogue's 384 × 205 cm. */
 export const TABLE_PHOTOS = {
   '7': { src: 'photos/plan/table-7ft.webp', w: 934, h: 523, bed: { x: 55.5, y: 58, w: 823, h: 408 } },
-  snooker: { src: 'photos/plan/table-12ft.webp', w: 921, h: 510, bed: { x: 49, y: 50, w: 823.5, h: 408 } },
+  snooker: { src: 'photos/plan/table-12ft.webp', w: 887, h: 471, bed: { x: 32, y: 31, w: 823.5, h: 408 } },
 } as const;
 
 export type FormatId = keyof typeof FORMATS;
