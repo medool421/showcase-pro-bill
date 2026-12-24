@@ -5,7 +5,7 @@
 
 import { normalizePhone } from '../src/lib/phone';
 import { computeTotals, formatPercent, amountInWords, printedLines, type LineInput, type PriceMode, type Remise, type RemiseType, type Totals } from '../src/lib/money';
-import { DEFAULT_LOGO, type CompanyDetails, type DevisDoc } from '../src/lib/devis-doc';
+import { DEFAULT_LOGO, markOf, type CompanyDetails, type DevisDoc } from '../src/lib/devis-doc';
 import { fold, once, phoneSearch, PAGE_SIZE, type Database, type Lead } from './leads';
 
 // --- Companies -----------------------------------------------------------------------------------------------------
@@ -126,7 +126,7 @@ export function docOf(d: Devis, c: CompanyCopy): DevisDoc {
   const image = (id: number | null) => (id ? '/admin/images/' + id : '');
   return {
     number: numberOf(d.state === 'brouillon' ? { ...d, number: null } : d), date: dayOf(at), validUntil: dayOf(lastDay(d, at)), company,
-    logo: image(logo_id) || DEFAULT_LOGO, cachet: image(cachet_id),
+    logo: image(logo_id) || DEFAULT_LOGO, cachet: image(cachet_id), mark: markOf(company.name),
     client: { name: d.client_name, ice: d.client_ice, address: d.client_address, phone: d.client_phone },
     totals: { ...totals, lines: printedLines(totals.lines) }, remiseLabel: d.remise_value ? 'REMISE' + (d.remise_type === 'pct' ? ' ' + formatPercent(d.remise_value) : '') : '',
     terms: d.terms, words: amountInWords(d.total_ttc) + ' TTC',

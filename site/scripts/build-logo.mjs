@@ -5,6 +5,7 @@
 //   brand/logo-light.svg (black lettering, for the light Jour theme) -> public/logo-light.png
 //   brand/logo-light.svg                                        -> public/logo-devis.jpg, on white, for the devis
 //   brand/favicon.svg    (the 8-ball and star)                      -> public/favicon-64.png, public/apple-touch-icon.png
+//   brand/favicon.svg                                           -> public/mark-devis.jpg, on white, for the devis's footer
 import sharp from 'sharp';
 
 const LOGO_HEIGHT = 160; // shown at 48px, so sharp on 3x screens
@@ -22,6 +23,8 @@ const printed = await sharp(await render('brand/logo-light.svg', 72)).resize({ w
 console.log(`logo-devis.jpg ${printed.width} × ${printed.height}, ${printed.size} bytes`);
 
 const mark = await render('brand/favicon.svg', 288);
+const small = await sharp(mark).resize({ width: 400 }).flatten({ background: '#fff' }).jpeg({ quality: 90, chromaSubsampling: '4:4:4' }).toFile('public/mark-devis.jpg');
+console.log(`mark-devis.jpg ${small.width} × ${small.height}, ${small.size} bytes`);
 const clear = { r: 0, g: 0, b: 0, alpha: 0 };
 await sharp(mark).resize(64, 64, { fit: 'contain', background: clear }).png({ compressionLevel: 9 }).toFile('public/favicon-64.png');
 // Home-screen icon: iOS fills transparency with black, so it sits on the Jour surface with a margin.

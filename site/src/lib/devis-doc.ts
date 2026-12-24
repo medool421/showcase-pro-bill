@@ -11,6 +11,8 @@ export interface CompanyDetails {
 /** What a devis looks like until its company has a colour and a logo of its own in /admin/reglages: Pro Billard's. */
 export const DEFAULT_COLOR = '#17130e';
 export const DEFAULT_LOGO = '/logo-devis.jpg'; // made by scripts/build-logo.mjs
+/** The 8-ball and star, which replaces Pro Billard's name in the footer. Another company keeps its name there. */
+export const markOf = (company: string) => (/pro\s*-?\s*billard/i.test(company) ? '/mark-devis.jpg' : '');
 
 export interface DevisDoc {
   /** "12/26" or "12/26 v2". Empty for a draft, which is then marked BROUILLON. */
@@ -22,6 +24,8 @@ export interface DevisDoc {
   /** Addresses of the images. The cachet's is empty when there is none. */
   logo: string;
   cachet: string;
+  /** The footer's small logo. Empty: the company's name is written instead. */
+  mark: string;
   client: { name: string; ice: string; address: string; phone: string };
   totals: Totals;
   /** "REMISE 5 %", empty without one. */

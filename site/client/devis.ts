@@ -114,8 +114,8 @@ async function makePdf(id: string): Promise<Blob> {
     return res;
   };
   const [{ drawDevis }, doc] = await Promise.all([import('./devis-pdf'), get(`/admin/devis/${id}/donnees`).then((r) => r.json() as Promise<DevisDoc>)]);
-  const [logo, cachet] = await Promise.all([doc.logo, doc.cachet].map(async (path) => (path ? new Uint8Array(await (await get(path)).arrayBuffer()) : null)));
-  return new Blob([(await drawDevis(doc, { logo, cachet })) as BlobPart], { type: 'application/pdf' });
+  const [logo, cachet, mark] = await Promise.all([doc.logo, doc.cachet, doc.mark].map(async (path) => (path ? new Uint8Array(await (await get(path)).arrayBuffer()) : null)));
+  return new Blob([(await drawDevis(doc, { logo, cachet, mark })) as BlobPart], { type: 'application/pdf' });
 }
 
 async function draftPdf(root: HTMLElement) {

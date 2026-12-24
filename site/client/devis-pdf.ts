@@ -8,7 +8,7 @@ import { printable, type DevisDoc } from '../src/lib/devis-doc';
 const W = 595.28, H = 841.89;
 const LEFT = 45, RIGHT = W - 45, WIDTH = RIGHT - LEFT;
 /** Nothing but the footer goes below this. */
-const BOTTOM = H - 78;
+const BOTTOM = H - 94;
 /** Right edges of the number columns, and where the label column ends. */
 const COL = { qty: 375, unit: 459, total: RIGHT - 10, labelEnd: 340 };
 
@@ -41,10 +41,10 @@ export function wrap(text: string, font: PDFFont, size: number, width: number): 
   return lines;
 }
 
-export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | null; cachet?: Uint8Array | null }): Promise<Uint8Array> {
+export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | null; cachet?: Uint8Array | null; mark?: Uint8Array | null }): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const [regular, bold, italic, boldItalic] = await Promise.all([StandardFonts.Helvetica, StandardFonts.HelveticaBold, StandardFonts.HelveticaOblique, StandardFonts.HelveticaBoldOblique].map((f) => pdf.embedFont(f)));
-  const [logo, cachet] = await Promise.all([images.logo, images.cachet].map((i) => (i ? pdf.embedJpg(i) : null)));
+  const [logo, cachet, mark] = await Promise.all([images.logo, images.cachet, images.mark].map((i) => (i ? pdf.embedJpg(i) : null)));
   const main = toColor(doc.company.color);
   const c = doc.company;
   const title = 'Devis' + (doc.number ? ' ' + doc.number : '');
@@ -181,12 +181,9 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
   words.forEach((l, i) => text(l, LEFT + 12, y + 24 + i * 14, { font: boldItalic, size: 11, color: main }));
   y += wordsH;
 
-  // --- Signatures
+  // --- Signature
   need(20 + 100);
   const signTop = y + 20;
-  text('BON POUR ACCORD', LEFT, signTop, { font: bold, size: 9, color: main });
-  text('Date, signature et cachet du client', LEFT, signTop + 14, { font: italic, size: 8, color: GREY });
-  page.drawRectangle({ x: LEFT, y: H - signTop - 96, width: 210, height: 68, borderColor: RULE, borderWidth: 0.75 });
   text('LA DIRECTION', RIGHT, signTop, { font: bold, size: 9, color: main, align: 'right' });
   rule(RIGHT - 110, RIGHT, signTop + 14, GOLD);
   if (cachet) picture(cachet, RIGHT, signTop + 20, 155, 78, true);
@@ -197,8 +194,9 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
   const fit = (s: string, size: number) => { let k = size; while (k > 5 && regular.widthOfTextAtSize(printable(s), k) > WIDTH) k -= 0.25; return k; };
   pages.forEach((p, i) => {
     page = p;
-    rule(LEFT, RIGHT, H - 60, GOLD);
-    text(c.name, W / 2, H - 52, { font: bold, size: 8.5, color: main, align: 'center' });
+    rule(LEFT, RIGHT, H - (mark ? 80 : 60), GOLD);
+    if (mark) picture(mark, W / 2 - (mark.width * 28) / mark.height / 2, H - 74, W, 28);
+    else text(c.name, W / 2, H - 52, { font: bold, size: 8.5, color: main, align: 'center' });
     text(contact, W / 2, H - 40, { font: regular, size: fit(contact, 7.5), color: GREY, align: 'center' });
     text(legal, W / 2, H - 29, { font: regular, size: fit(legal, 7.5), color: GREY, align: 'center' });
     if (pages.length > 1) text(`${i + 1} / ${pages.length}`, RIGHT, H - 18, { font: regular, size: 7.5, color: GREY, align: 'right' });
