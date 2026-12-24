@@ -10,6 +10,7 @@ import {
   type Company, type CompanyForm, type Devis, type DevisForm, type PriceItem,
 } from '../devis-db';
 import { buildDevisEmail } from '../devis-email';
+import { factureOfDevis } from '../factures-db';
 import type { Html } from '../html';
 import { getLead, type Database } from '../leads';
 import { cityNamed, OTHER_CITY } from './cities';
@@ -20,12 +21,14 @@ import { messagePage } from './views';
 const MAX_IMAGE = 200 * 1024;
 const MAX_PDF = 1200 * 1024;
 /** The only forms allowed to be bigger than the others: base64 is a third larger than the file. */
-export const bodyLimit = (path: string) => (/^\/admin\/devis\/\d+\/pdf$/.test(path) ? MAX_PDF * 1.5 : /^\/admin\/reglages\/societes\/\d+\/image$/.test(path) ? MAX_IMAGE * 1.5 : 0);
+export const bodyLimit = (path: string) => (/^\/admin\/(?:devis|factures)\/\d+\/pdf$/.test(path) ? MAX_PDF * 1.5 : /^\/admin\/reglages\/societes\/\d+\/image$/.test(path) ? MAX_IMAGE * 1.5 : 0);
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const isBase64 = (s: string) => s.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(s);
 const sizeOf = (base64: string) => (base64.length * 3) / 4;
-const bytes = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+/** "JVBERi0" is "%PDF-" in base64. */
+export const isPdf = (s: string) => isBase64(s) && s.startsWith('JVBERi0') && sizeOf(s) <= MAX_PDF;
+export const bytes = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
 
 export interface Context {
   db: Database;
@@ -99,8 +102,8 @@ export async function handleDevisAdmin(c: Context): Promise<Response | null> {
     }
     if (action === 'email' && d.state === 'valide' && (await hasPdf(db, d.id))) return page(200, emailPage(d, doc, d.client_email));
     if (action) return goTo(own);
-    const [history, pdf, next] = await Promise.all([devisHistory(db, d.id), hasPdf(db, d.id), nextVersion(db, d.id)]);
-    return page(200, devisPage({ d, doc, history, hasPdf: pdf, link, next }));
+    const [history, pdf, next, facture] = await Promise.all([devisHistory(db, d.id), hasPdf(db, d.id), nextVersion(db, d.id), factureOfDevis(db, d.id)]);
+    return page(200, devisPage({ d, doc, history, hasPdf: pdf, link, next, facture }));
   }
 
   if (isDraft) {
@@ -130,8 +133,7 @@ export async function handleDevisAdmin(c: Context): Promise<Response | null> {
 
   if (action === 'pdf') {
     const pdf = form.get('pdf') ?? '';
-    // "JVBERi0" is "%PDF-" in base64.
-    if (!isBase64(pdf) || !pdf.startsWith('JVBERi0') || sizeOf(pdf) > MAX_PDF) return new Response(null, { status: 422, headers });
+    if (!isPdf(pdf)) return new Response(null, { status: 422, headers });
     await savePdf(db, d.id, pdf);
     return new Response(null, { status: 204, headers });
   }
@@ -172,7 +174,7 @@ function problems(d: Devis, company: Company): { text: string; href: string }[] 
   ].filter((p) => !!p);
 }
 
-function readDraft(field: (k: string) => string, form: URLSearchParams): Typed {
+export function readDraft(field: (k: string) => string, form: URLSearchParams): Typed {
   const all = (k: string) => form.getAll(k).map((v) => printable(v).trim());
   const qty = all('line_qty'), price = all('line_price');
   return {
@@ -189,7 +191,7 @@ const ONLY_LATIN = (s: string) => (unprintable(s) ? `Le PDF ne peut pas imprimer
 /** An ICE has 15 digits, a RIB 24; both are often typed with spaces. */
 const digitsProblem = (s: string, n: number, name: string) => (s && s.replace(/\D/g, '').length !== n ? `${name} compte ${n} chiffres.` : /[^\d\s.-]/.test(s) ? 'Des chiffres seulement.' : '');
 
-function checkDraft(v: Typed, companies: Company[]): { values: DevisForm | null; errors: DraftErrors } {
+export function checkDraft(v: Typed, companies: Company[], minDays = 1): { values: DevisForm | null; errors: DraftErrors } {
   const errors: DraftErrors = {};
   const max = { client_name: 120, client_address: 160, client_phone: 30, client_email: 160, terms: 300 } as const;
   for (const k of Object.keys(max) as (keyof typeof max)[]) {
@@ -199,8 +201,8 @@ function checkDraft(v: Typed, companies: Company[]): { values: DevisForm | null;
   const ice = digitsProblem(v.client_ice, 15, 'Un ICE');
   if (ice) errors.client_ice = ice;
   if (v.client_email && !EMAIL.test(v.client_email)) errors.client_email = 'Cette adresse e-mail n’est pas valide.';
-  const days = /^\d{1,3}$/.test(v.validity_days) ? Number(v.validity_days) : 0;
-  if (days < 1 || days > 365) errors.validity_days = 'Entre 1 et 365 jours.';
+  const days = /^\d{1,3}$/.test(v.validity_days) ? Number(v.validity_days) : -1;
+  if (days < minDays || days > 365) errors.validity_days = `Entre ${minDays} et 365 jours.`;
   const lines: LineInput[] = v.lines.map((l, i) => {
     const qty = /^\d{1,3}$/.test(l.qty) ? Number(l.qty) : 0;
     const price = parseAmount(l.price);

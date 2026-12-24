@@ -2,17 +2,19 @@
 // live totals and draws the PDF; it finds its elements by their data- attributes.
 
 import { hasWhatsapp, whatsappHref } from '../../src/lib/phone';
-import { formatAmount, MAX_LINES, plainAmount, SERVICES, splitServices, type ServiceKey } from '../../src/lib/money';
+import { formatAmount, MAX_LINES, plainAmount, SERVICES, splitServices, type Remise, type ServiceKey } from '../../src/lib/money';
 import { DEFAULT_COLOR, type DevisDoc } from '../../src/lib/devis-doc';
 import { isExpired, linesOf, numberOf, type Company, type Devis, type DevisEvent, type DevisRow, type PriceItem } from '../devis-db';
 import { html, type Html } from '../html';
 import { CITIES, cityIn, OTHER_CITY } from './cities';
+import type { FactureRow } from '../factures-db';
+import { factureItem } from './factures-views';
 import { ago, formId, layout, when } from './views';
 
-const SCRIPT = '/admin-assets/devis.js';
+export const SCRIPT = '/admin-assets/devis.js';
 const NBSP = '\u00a0';
 /** "100 000.00 DH", never cut at the end of a line. */
-const dh = (centimes: number) => formatAmount(centimes, NBSP) + NBSP + 'DH';
+export const dh = (centimes: number) => formatAmount(centimes, NBSP) + NBSP + 'DH';
 const nameOf = (d: Pick<Devis, 'number' | 'year' | 'version' | 'state'>) => (d.number ? 'Devis ' + numberOf(d) : 'Brouillon de devis');
 
 const EVENTS: Record<DevisEvent['kind'], string> = { valide: 'validé', whatsapp: 'ouvert dans WhatsApp pour envoi', partage: 'PDF partagé', email: 'envoyé par e-mail', vu: 'ouvert par le client' };
@@ -118,28 +120,23 @@ ${error && html`<p class="error" id="e-line${i}">${error}</p>`}
 </div>`;
 }
 
-const field = (errors: Record<string, string | undefined>, k: string, name: string, value: string | number, max: number, attrs: Html | '' = '', hint = '') => html`<div class="field">
+export const field = (errors: Record<string, string | undefined>, k: string, name: string, value: string | number, max: number, attrs: Html | '' = '', hint = '') => html`<div class="field">
 <label for="f-${k}">${name}</label>
 <input id="f-${k}" name="${k}" value="${value}" maxlength="${max}" ${attrs}${errors[k] && html` aria-invalid="true" aria-describedby="e-${k}"`}>
 ${hint && html`<p class="muted small">${hint}</p>`}
 ${errors[k] && html`<p class="error" id="e-${k}">${errors[k]}</p>`}
 </div>`;
 
-export function draftPage(d: Devis, companies: Company[], prices: PriceItem[], v: Typed, errors: DraftErrors): Html {
-  const own = '/admin/devis/' + d.id;
+/** The form of a draft, devis or facture. `days`: the fields before the payment terms. `remise`: kept from an old devis, not changed here. */
+export function draftForm(f: { own: string; companies: Company[]; prices: PriceItem[]; v: Typed; errors: DraftErrors; fixedCompany: boolean; note: string; days: Html; remise?: Remise }): Html {
+  const { own, companies, v, errors } = f;
   const lines = v.lines.length ? v.lines : [{ label: '', qty: '1', price: '' }];
   const company = companies.find((c) => String(c.id) === v.company_id) ?? companies[0];
-  const options = lineOptions(prices);
-  return layout('Brouillon de devis', html`
-<p class="crumb">${d.lead_id ? html`<a href="/admin/demandes/${d.lead_id}">Retour à la demande</a>` : html`<a href="/admin/devis">Devis</a>`}</p>
-<h1>${d.version > 1 ? `Nouvelle version (v${d.version})` : 'Nouveau devis'}</h1>
-${d.previous_id && html`<p class="muted">Le devis déjà envoyé reste valable tant que cette version n’est pas validée.</p>`}
-${d.remise_value > 0 && html`<p class="notice notice--warn">Ce devis avait une remise. Elle sera enlevée à l’enregistrement : vérifiez les prix.</p>`}
-${Object.keys(errors).length > 0 && html`<p class="notice notice--warn" role="alert">Le devis n’est pas encore enregistré : corrigez les champs indiqués.</p>`}
-<form class="new draft" method="post" action="${own}" autocomplete="off" novalidate data-draft>
+  const options = lineOptions(f.prices);
+  return html`<form class="new draft" method="post" action="${own}" autocomplete="off" novalidate data-draft${!!f.remise?.value && html` data-remise-type="${f.remise.type}" data-remise="${f.remise.value}"`}>
 ${formId()}
 <div class="stack">
-${companies.length > 1 && !d.previous_id
+${companies.length > 1 && !f.fixedCompany
     ? html`<div class="field"><label for="f-company_id">Société</label><select id="f-company_id" name="company_id">${companies.map((c) => html`<option value="${c.id}"${c.id === company.id && html` selected`}>${c.name}</option>`)}</select></div>`
     : html`<input type="hidden" name="company_id" value="${company.id}"><p class="muted">Au nom de ${company.name}</p>`}
 
@@ -157,7 +154,7 @@ ${field(errors, 'client_email', 'E-mail', v.client_email, 160, html`type="email"
 <label class="choice"><input type="radio" name="price_mode" value="ttc"${v.price_mode !== 'ht' && html` checked`}> Prix TTC</label>
 <label class="choice"><input type="radio" name="price_mode" value="ht"${v.price_mode === 'ht' && html` checked`}> Prix HT</label>
 </div>
-<p class="muted small">Le devis montre toujours les prix HT, la TVA et le total TTC.</p>
+<p class="muted small">${f.note}</p>
 <div data-lines data-max="${MAX_LINES}">${lines.map((l, i) => lineFields(l, i, options, errors[`line${i}`]))}</div>
 <template data-line-template>${lineFields({ label: '', qty: '1', price: '' }, 'x', options)}</template>
 <div class="adder" data-adder hidden><button class="btn" type="button" data-add>Ajouter une ligne</button></div>
@@ -174,7 +171,7 @@ ${errors[k] && html`<p class="error" id="e-${k}">${errors[k]}</p>`}</div>${k ===
 <div class="draft__side"><div class="panel stack">
 <div class="totals" data-totals aria-live="polite" hidden></div>
 
-${field(errors, 'validity_days', 'Validité, en jours', v.validity_days, 3, html`inputmode="numeric"`)}
+${f.days}
 <div class="field"><label for="f-terms">Conditions de paiement</label><textarea id="f-terms" name="terms" rows="2" maxlength="300"${errors.terms && html` aria-invalid="true"`}>
 ${v.terms}</textarea>${errors.terms && html`<p class="error">${errors.terms}</p>`}</div>
 
@@ -183,12 +180,26 @@ ${v.terms}</textarea>${errors.terms && html`<p class="error">${errors.terms}</p>
 <button class="btn" name="suite" value="">Enregistrer</button>
 </div>
 </div></div>
-</form>
+</form>`;
+}
+
+export function draftPage(d: Devis, companies: Company[], prices: PriceItem[], v: Typed, errors: DraftErrors): Html {
+  const own = '/admin/devis/' + d.id;
+  return layout('Brouillon de devis', html`
+<p class="crumb">${d.lead_id ? html`<a href="/admin/demandes/${d.lead_id}">Retour à la demande</a>` : html`<a href="/admin/devis">Devis</a>`}</p>
+<h1>${d.version > 1 ? `Nouvelle version (v${d.version})` : 'Nouveau devis'}</h1>
+${d.previous_id && html`<p class="muted">Le devis déjà envoyé reste valable tant que cette version n’est pas validée.</p>`}
+${d.remise_value > 0 && html`<p class="notice notice--warn">Ce devis avait une remise. Elle sera enlevée à l’enregistrement : vérifiez les prix.</p>`}
+${Object.keys(errors).length > 0 && html`<p class="notice notice--warn" role="alert">Le devis n’est pas encore enregistré : corrigez les champs indiqués.</p>`}
+${draftForm({
+    own, companies, prices, v, errors, fixedCompany: !!d.previous_id, note: 'Le devis montre toujours les prix HT, la TVA et le total TTC.',
+    days: field(errors, 'validity_days', 'Validité, en jours', v.validity_days, 3, html`inputmode="numeric"`),
+  })}
 <p class="danger"><a href="${own}/supprimer">Supprimer ce brouillon</a></p>`, { script: SCRIPT, section: 'devis' });
 }
 
 /** The devis's content, as on the PDF. */
-function summary(doc: DevisDoc): Html {
+export function summary(doc: DevisDoc): Html {
   const t = doc.totals;
   const line = (name: string, value: number, strong = false) => html`<div${strong && html` class="strong"`}><span>${name}</span><span>${dh(value)}</span></div>`;
   return html`<ul class="plain">${t.lines.map((l) => html`<li class="item"><span>${l.label}<br><span class="muted small">${l.qty ? `${l.qty} × ${dh(l.unitHt)} HT` : 'Quantité : -'}</span></span><span>${dh(l.totalHt)}</span></li>`)}</ul>
@@ -225,7 +236,7 @@ ${problems.length
 
 // --- A validated devis ---------------------------------------------------------------------------------------------
 
-export function devisPage(p: { d: Devis; doc: DevisDoc; history: DevisEvent[]; hasPdf: boolean; link: string; next: DevisRow | null }): Html {
+export function devisPage(p: { d: Devis; doc: DevisDoc; history: DevisEvent[]; hasPdf: boolean; link: string; next: DevisRow | null; facture: FactureRow | null }): Html {
   const { d, doc } = p;
   const own = '/admin/devis/' + d.id;
   const live = d.state === 'valide';
@@ -264,6 +275,12 @@ ${doc.terms && html`<div><dt>Paiement</dt><dd class="pre">${doc.terms}</dd></div
 ${[['ICE du client', d.client_ice], ['Adresse', d.client_address], ['Téléphone', d.client_phone], ['E-mail', d.client_email]].map(([k, v]) => v && html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}
 ${live && html`<div><dt>Lien du client</dt><dd><a href="${p.link}" target="_blank" rel="noopener">${p.link}</a></dd></div>`}
 </dl></section>
+
+${(p.facture || live) && html`<section class="panel"><h2>Facture</h2>
+${p.facture
+    ? html`<ul class="leads">${factureItem(p.facture)}</ul>`
+    : html`<p>Reprend le client, les tables et les prix de ce devis. Vous la vérifiez avant de la valider.</p>
+<form method="post" action="${own}/facture" autocomplete="off">${formId()}<button class="btn btn--primary">Créer la facture</button></form>`}</section>`}
 
 ${live && !p.next && html`<section class="panel"><h2>Changer ce devis</h2>
 <p>Un devis validé ne change plus. La nouvelle version garde son numéro, et le client continue de voir celle-ci jusqu’à la validation de l’autre.</p>

@@ -1,4 +1,4 @@
-// The client's page for one devis, at /d/<token>: the total, the dates and the PDF. The token is the only key: it is
+// The client's page for one devis (or one facture), at /d/<token>: the total, the dates and the PDF. The token is the only key: it is
 // random, given at validation, and never listed anywhere. The title and the preview hold no name and no price, because
 // WhatsApp and others read them to show the link.
 
@@ -6,7 +6,8 @@ import { formatAmount } from '../src/lib/money';
 import { DEFAULT_LOGO } from '../src/lib/devis-doc';
 import { telHref } from '../src/lib/phone';
 import { isOwner, type AccessEnv } from './access';
-import { companyOf, devisByToken, docOf, getImage, getPdf, isExpired, markSeen } from './devis-db';
+import { companyOf, dayOf, devisByToken, docOf, getImage, getPdf, isExpired, markSeen } from './devis-db';
+import { factureByToken, factureCompany, factureNumber, facturePdf } from './factures-db';
 import { html, type Html } from './html';
 import type { Database } from './leads';
 import { canonicalOrigin } from './origin';
@@ -46,10 +47,33 @@ export async function handlePublicDevis(request: Request, env: PublicDevisEnv): 
 <body><main>${body}</main></body></html>`.value, { status, headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   const notFound = () => page(404, 'Devis introuvable', html`<div class="card"><h1>Devis introuvable</h1><p>Ce lien n’est pas complet ou n’existe plus. Ouvrez-le de nouveau depuis le message reçu, ou contactez-nous.</p></div>`);
 
+  /** The page of a facture: same address, no "Vu". */
+  const facturePage = async (token: string, what = ''): Promise<Response> => {
+    const db = env.DB!, f = await factureByToken(db, token);
+    if (!f || what === 'devis.pdf') return notFound();
+    const company = await factureCompany(db, f), number = factureNumber(f);
+    if (what === 'logo') {
+      const data = company.logo_id ? await getImage(db, company.logo_id) : null;
+      return data ? new Response(bytes(data), { headers: { ...headers, 'Content-Type': 'image/jpeg' } }) : notFound();
+    }
+    const gone = f.state === 'annulee';
+    const pdf = gone ? null : await facturePdf(db, f.id);
+    if (what) return pdf ? new Response(bytes(pdf), { headers: { ...headers, 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="Facture-${number.replace(/\W+/g, '-')}.pdf"` } }) : notFound();
+    return page(200, 'Facture - ' + company.name, html`<div class="card"><img class="logo" src="${company.logo_id ? `/d/${token}/logo` : DEFAULT_LOGO}" alt="${company.logo_id ? company.name : 'Pro Billard'}">
+${gone
+        ? html`<h1>Facture annulée</h1><p>La facture n° ${number} a été annulée. Contactez-nous si vous avez une question.</p>`
+        : html`<h1>Facture n° ${number}</h1>
+<p>${f.client_name}</p>
+<p class="total">${formatAmount(f.total_ttc, '\u00a0')} DH TTC</p>
+<p class="muted">Du ${dayOf(f.issued_at!)}</p>
+${pdf ? html`<a class="btn" href="/d/${token}/facture.pdf">Ouvrir la facture (PDF)</a>` : html`<p class="notice">Le PDF est en préparation. Rouvrez ce lien dans quelques minutes.</p>`}`}
+${company.phone && html`<a class="btn" href="${telHref(company.phone)}">Appeler ${company.name}</a>`}</div><footer class="muted">${[company.name, company.address, company.phone].filter(Boolean).join(' · ')}</footer>`);
+  };
+
   if (isGet && url.pathname === '/d/devis.css') return file(CSS, 'text/css');
   if (isGet && url.pathname === '/d/vu.js') return file(VIEW_JS, 'text/javascript');
 
-  const [, token, what] = /^\/d\/([\w-]{22})(?:\/(devis\.pdf|logo|vu))?\/?$/.exec(url.pathname) ?? [];
+  const [, token, what] = /^\/d\/([\w-]{22})(?:\/((?:devis|facture)\.pdf|logo|vu))?\/?$/.exec(url.pathname) ?? [];
   if (!token || !env.DB) return notFound();
   const db = env.DB;
   try {
@@ -59,7 +83,9 @@ export async function handlePublicDevis(request: Request, env: PublicDevisEnv): 
       return new Response(null, { status: 204, headers });
     }
     const d = await devisByToken(db, token);
-    if (!d || what === 'vu') return notFound();
+    if (what === 'vu') return notFound();
+    if (!d) return await facturePage(token, what);
+    if (what === 'facture.pdf') return notFound();
     const company = await companyOf(db, d);
     const doc = docOf(d, company);
 

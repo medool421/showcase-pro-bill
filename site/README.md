@@ -67,6 +67,15 @@ A devis starts from a request, is checked, then validated: validation gives it t
 - **The client's page** is `/d/<token>`, outside Access: whoever has the link can read that devis. Its preview shows only the company's name. "Vu" is recorded after two seconds on screen, unless the browser is signed in to `/admin`.
 - **E-mails** go out through Brevo from `QUOTE_FROM`, with the issuing company's name and its address for replies.
 
+### The factures (/admin/factures)
+
+A facture starts from a validated devis (one per devis) or from nothing, and shares the devis's form, amounts, PDF, client's link (`/d/<token>`) and e-mail. The data is in `worker/factures-db.ts`; its tables are in `migrations/0003_factures.sql`. Until that file has been pasted in the D1 console, Factures says so and the rest of `/admin` works.
+
+- **A validated facture never changes and is never deleted.** A mistake means cancelling it: it keeps its number, and a corrected draft can be made from it.
+- **Numbers** are a series of their own, one per company, from 1 each year. The first of the year is typed at validation, for a company that already has some elsewhere; the others follow without a gap.
+- **Validation** needs the company's address, ICE and IF.
+- **Payments** are recorded on the facture (several are possible, never more than its total). They give its status: à payer, payée en partie, payée, en retard. They are not on the PDF, which is stored at validation.
+
 To try it locally: copy `.dev.vars.example` to `.dev.vars`, set `PUBLIC_QUOTE_ENDPOINT=/api/devis` in `.env`, then run `npm run dev:cloudflare` (the built site with its Worker and a local database, at http://localhost:8788; the list is at /admin). With `QUOTE_DRY_RUN=true` the emails print in the terminal.
 
 ## Content (Sanity)

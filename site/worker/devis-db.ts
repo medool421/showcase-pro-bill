@@ -13,7 +13,7 @@ import { fold, once, phoneSearch, PAGE_SIZE, type Database, type Lead } from './
 export interface CompanyForm extends CompanyDetails { validity_days: number; terms: string; first_number: number }
 export interface Company extends CompanyForm { id: number; first_year: number; logo_id: number | null; cachet_id: number | null }
 /** What a validated devis keeps of its company. */
-interface CompanyCopy extends CompanyDetails { logo_id: number | null; cachet_id: number | null }
+export interface CompanyCopy extends CompanyDetails { logo_id: number | null; cachet_id: number | null }
 
 export const DETAILS = ['name', 'address', 'city', 'phone', 'email', 'rc', 'patente', 'tax_id', 'cnss', 'ice', 'bank', 'rib', 'color'] as const;
 const FORM = [...DETAILS, 'validity_days', 'terms', 'first_number'] as const;
@@ -97,7 +97,7 @@ const ROW = 'id, state, year, number, version, client_name, total_ttc, created_a
 const TZ = 'Africa/Casablanca';
 const DAY = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: TZ });
 export const dayOf = (iso: string) => DAY.format(new Date(iso));
-const yearOf = (iso: string) => Number(dayOf(iso).slice(-4));
+export const yearOf = (iso: string) => Number(dayOf(iso).slice(-4));
 /** The last day the devis holds, at any hour of that day. */
 const lastDay = (d: Pick<Devis, 'validity_days'>, from: string) => new Date(Date.parse(from) + d.validity_days * 86_400_000).toISOString();
 
@@ -106,7 +106,7 @@ export const numberOf = (d: Pick<Devis, 'number' | 'year' | 'version'>) => (d.nu
 export const linesOf = (d: Pick<Devis, 'lines'>) => JSON.parse(d.lines) as LineInput[];
 export const remiseOf = (d: Pick<Devis, 'remise_type' | 'remise_value'>): Remise => ({ type: d.remise_type, value: d.remise_value });
 /** A validated devis keeps the amounts it was sent with: when its saved HT is not today's, it was calculated the way used before. */
-export function totalsOf(d: Pick<Devis, 'lines' | 'price_mode' | 'remise_type' | 'remise_value' | 'state' | 'total_ht'>): Totals {
+export function totalsOf(d: Pick<Devis, 'lines' | 'price_mode' | 'remise_type' | 'remise_value' | 'total_ht'> & { state: string }): Totals {
   const t = computeTotals(linesOf(d), d.price_mode, remiseOf(d));
   return d.state === 'brouillon' || t.ht === d.total_ht ? t : computeTotals(linesOf(d), d.price_mode, remiseOf(d), true);
 }
@@ -121,7 +121,7 @@ export async function companyOf(db: Database, d: Pick<Devis, 'company' | 'compan
   const c = (await getCompany(db, d.company_id))!;
   return copyOf(c);
 }
-const copyOf = (c: Company) => ({ ...Object.fromEntries(DETAILS.map((k) => [k, c[k]])), logo_id: c.logo_id, cachet_id: c.cachet_id }) as CompanyCopy;
+export const copyOf = (c: Company) => ({ ...Object.fromEntries(DETAILS.map((k) => [k, c[k]])), logo_id: c.logo_id, cachet_id: c.cachet_id }) as CompanyCopy;
 
 export function docOf(d: Devis, c: CompanyCopy): DevisDoc {
   const totals = totalsOf(d);
@@ -129,6 +129,7 @@ export function docOf(d: Devis, c: CompanyCopy): DevisDoc {
   const { logo_id, cachet_id, ...company } = c;
   const image = (id: number | null) => (id ? '/admin/images/' + id : '');
   return {
+    kind: 'devis', due: '', reference: '', payment: '',
     number: numberOf(d.state === 'brouillon' ? { ...d, number: null } : d), date: dayOf(at), validUntil: dayOf(lastDay(d, at)), company,
     logo: image(logo_id) || DEFAULT_LOGO, cachet: image(cachet_id), mark: markOf(company.name),
     client: { name: d.client_name, ice: d.client_ice, address: d.client_address, phone: d.client_phone },
@@ -158,7 +159,7 @@ export async function createDraft(db: Database, formId: string, lead: Lead): Pro
   return (await db.prepare('SELECT id FROM devis WHERE form_id = ?').bind(formId).first<{ id: number }>())!.id;
 }
 
-const searchText = (name: string, phone: string, email: string) => fold([name, normalizePhone(phone), email].join(' '));
+export const searchText = (name: string, phone: string, email: string) => fold([name, normalizePhone(phone), email].join(' '));
 
 /** Saves a draft. False when it is not a draft any more: a validated devis never changes. */
 export async function saveDraft(db: Database, id: number, f: DevisForm): Promise<boolean> {
@@ -176,7 +177,7 @@ export async function deleteDraft(db: Database, id: number): Promise<void> {
   await db.prepare("DELETE FROM devis WHERE id = ? AND state = 'brouillon'").bind(id).run();
 }
 
-const newToken = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const newToken = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /**
  * Numbers a draft and locks it. `seen` is the updated_at of the draft that was on screen: a draft changed since is left
@@ -225,8 +226,8 @@ export async function newVersion(db: Database, formId: string, d: Devis): Promis
   return (await db.prepare("SELECT id FROM devis WHERE previous_id = ? AND state = 'brouillon'").bind(d.id).first<{ id: number }>())?.id ?? null;
 }
 
-/** One page of devis, newest first. A search is a number ("12/26") or a client. */
-export async function listDevis(db: Database, search: string, page: number): Promise<{ devis: DevisRow[]; more: boolean }> {
+/** The condition for a search among the devis or the factures: a number ("12/26") or a client. */
+export function searchWhere(search: string): { where: string; values: (string | number)[] } {
   let where = '1 = 1';
   const values: (string | number)[] = [];
   const num = /^\s*(?:n°\s*)?(\d{1,6})(?:\s*\/\s*(\d{2}|\d{4}))?\s*$/i.exec(search);
@@ -239,6 +240,12 @@ export async function listDevis(db: Database, search: string, page: number): Pro
     if (digits) { where += ' OR search LIKE ?'; values.push(like(digits)); }
     if (num) { where += ' OR (number = ?' + (num[2] ? ' AND year % 100 = ?' : '') + ')'; values.push(Number(num[1]), ...(num[2] ? [Number(num[2]) % 100] : [])); }
   }
+  return { where, values };
+}
+
+/** One page of devis, newest first. */
+export async function listDevis(db: Database, search: string, page: number): Promise<{ devis: DevisRow[]; more: boolean }> {
+  const { where, values } = searchWhere(search);
   const { results } = await db.prepare(`SELECT ${ROW} FROM devis WHERE ${where} ORDER BY id DESC LIMIT ? OFFSET ?`).bind(...values, PAGE_SIZE + 1, (page - 1) * PAGE_SIZE).all<DevisRow>();
   return { devis: results.slice(0, PAGE_SIZE), more: results.length > PAGE_SIZE };
 }

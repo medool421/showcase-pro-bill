@@ -22,7 +22,7 @@ pre { max-height: 40vh; overflow: auto; margin: var(--space-2) 0; padding: var(-
 .bar__brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font: 600 22px/26px var(--font-serif); text-decoration: none; }
 .bar__more { white-space: pre; }
 .bar__brand img { width: 32px; height: 32px; object-fit: contain; }
-.menu { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: var(--surface); }
+.menu { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: var(--surface); }
 .menu a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px; color: var(--ink-muted); font-size: 14px; line-height: 18px; text-decoration: none; }
 .menu svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .menu a:hover { color: var(--ink); }
@@ -79,6 +79,15 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .badge--todo { border-color: var(--brass); background: var(--brass); color: var(--on-brass); }
 .badge--going { border-color: var(--brass-text); color: var(--brass-text); }
 .badge--good { border-color: var(--baize); background: var(--baize); color: var(--on-baize); }
+
+.badge--late { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+/* --- Factures --- */
+.owed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-top: var(--space-6); }
+.owed strong { font: 600 30px/34px var(--font-serif); font-variant-numeric: lining-nums; }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.payment { align-items: center; }
+.plain + .totals { margin-top: var(--space-2); }
 
 /* --- Lists --- */
 .search { display: flex; gap: var(--space-2); margin-top: var(--space-4); }
@@ -142,6 +151,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 
 @media (min-width: 640px) {
   .fields--two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .fields--three { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   .fields--two > .wide { grid-column: 1 / -1; }
   .tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .prices li { grid-template-columns: minmax(0, 1fr) 150px 120px; align-items: center; }

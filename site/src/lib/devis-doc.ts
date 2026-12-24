@@ -1,4 +1,4 @@
-// What a devis's PDF shows. The Worker makes this from the database, the admin's page draws it (client/devis-pdf.ts).
+// What the PDF of a devis or a facture shows. The Worker makes this from the database, the admin's page draws it (client/devis-pdf.ts).
 
 import type { Totals } from './money';
 
@@ -17,10 +17,16 @@ export const markOf = (company: string) => (/pro\s*-?\s*billard/i.test(company) 
 export const MARK_NAME = 'Pro Billards SARL';
 
 export interface DevisDoc {
+  kind: 'devis' | 'facture';
+  /** A facture's: "24/12/2026" or "à réception", "Devis N° 12/26", "Virement". Empty on a devis. */
+  due: string;
+  reference: string;
+  payment: string;
   /** "12/26" or "12/26 v2". Empty for a draft, which is then marked BROUILLON. */
   number: string;
   /** 28/11/2026 */
   date: string;
+  /** Empty on a facture. */
   validUntil: string;
   company: CompanyDetails;
   /** Addresses of the images. The cachet's is empty when there is none. */

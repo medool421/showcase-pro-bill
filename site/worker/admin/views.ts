@@ -4,7 +4,9 @@ import { hasWhatsapp, telHref, whatsappHref } from '../../src/lib/phone';
 import { CLIENT_TYPES, PROJECTS, QUOTE_LABELS, QUOTE_MAX } from '../../src/lib/quote';
 import { html, type Html } from '../html';
 import type { DevisRow, leadDevisHistory } from '../devis-db';
+import type { FactureRow } from '../factures-db';
 import { devisItem, describeDevis } from './devis-views';
+import { factureItem } from './factures-views';
 import { SOURCES, STATUSES, type Lead, type LeadEvent, type NewLead, type Status } from '../leads';
 
 const label = (pairs: readonly (readonly [string, string])[], k: string) => pairs.find(([v]) => v === k)?.[1] ?? k;
@@ -30,6 +32,7 @@ const titleOf = (l: Lead) => l.societe || l.nom;
 const MENU = [
   ['demandes', '/admin', 'Demandes', html`<path d="M4 13V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M4 13h4l1.5 3h5L16 13h4"/>`],
   ['devis', '/admin/devis', 'Devis', html`<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/>`],
+  ['factures', '/admin/factures', 'Factures', html`<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>`],
   ['reglages', '/admin/reglages', 'Réglages', html`<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`],
 ] as const;
 export type Section = (typeof MENU)[number][0];
@@ -109,8 +112,8 @@ const emailMissing = (l: Lead) => l.source === 'site' && !l.email_sent && Date.n
 // --- One request ---------------------------------------------------------------------------------------------------
 
 /** `rejected`: notes that were not saved because newer ones exist. */
-export function leadPage({ lead: l, history, others, devis, devisHistory, rejected }: {
-  lead: Lead; history: LeadEvent[]; others: Lead[]; devis: DevisRow[]; devisHistory: Awaited<ReturnType<typeof leadDevisHistory>>; rejected?: string;
+export function leadPage({ lead: l, history, others, devis, devisHistory, factures, rejected }: {
+  lead: Lead; history: LeadEvent[]; others: Lead[]; devis: DevisRow[]; factures: FactureRow[]; devisHistory: Awaited<ReturnType<typeof leadDevisHistory>>; rejected?: string;
 }): Html {
   const lines = [
     ...tidy(history).map((e) => ({ at: e.at, text: describe(e) })),
@@ -177,6 +180,11 @@ ${others.length > 0 && html`<section class="panel">
 ${devis.length > 0 && html`<ul class="leads">${devis.map((d) => devisItem(d))}</ul>`}
 <form method="post" action="${own}/devis" autocomplete="off">${formId()}<div class="row"><button class="btn${!devis.length && ' btn--primary'}">${devis.length ? 'Créer un autre devis' : 'Créer un devis'}</button></div></form>
 </section>
+
+${factures.length > 0 && html`<section class="panel">
+<h2>Factures</h2>
+<ul class="leads">${factures.map((f) => factureItem(f))}</ul>
+</section>`}
 
 <section class="panel" id="notes">
 <h2>Notes d’appel</h2>

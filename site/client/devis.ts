@@ -1,7 +1,7 @@
 // The script of the admin's devis and settings pages (worker/admin/devis-views.ts), bundled into
 // public/admin-assets/devis.js by scripts/build-admin.mjs. That file is public: it holds no price and no company detail.
 
-import { computeTotals, formatAmount, parseAmount, plainAmount, toHt, totalsProblem, type PriceMode } from '../src/lib/money';
+import { computeTotals, formatAmount, parseAmount, plainAmount, toHt, totalsProblem, type PriceMode, type Remise } from '../src/lib/money';
 import type { DevisDoc } from '../src/lib/devis-doc';
 
 // A page brought back by the Back button holds a form number already used: load it again.
@@ -32,6 +32,8 @@ function draft(form: HTMLFormElement) {
   const rows = () => $$('[data-line]', box);
   const input = (row: ParentNode, name: string) => $<HTMLInputElement>(`[name="${name}"]`, row)!;
   const mode = () => (new FormData(form).get('price_mode') as PriceMode);
+  /** Only on a facture made from an old devis that had one. */
+  const remise: Remise = { type: form.dataset.remiseType === 'pct' ? 'pct' : 'dh', value: Number(form.dataset.remise ?? 0) };
   let made = 0;
 
   function show() {
@@ -42,10 +44,10 @@ function draft(form: HTMLFormElement) {
     const lines = rows().map((r) => ({ label: input(r, 'line_label').value.trim(), qty: Number(input(r, 'line_qty').value), price: parseAmount(input(r, 'line_price').value) }))
       .concat($$<HTMLInputElement>('[data-service]', form).map((el) => ({ label: el.dataset.service!, qty: 1, price: parseAmount(el.value) })))
       .filter((l): l is { label: string; qty: number; price: number } => l.price !== null && Number.isInteger(l.qty) && l.qty > 0);
-    const t = computeTotals(lines, m, { type: 'dh', value: 0 });
+    const t = computeTotals(lines, m, remise);
     totals.hidden = !lines.length;
     totals.replaceChildren(...([
-      ['Total HT', t.ht], ['TVA 20 %', t.tva], ['Total TTC', t.ttc],
+      ...(remise.value ? [['Remise HT', -t.remiseHt]] : []), ['Total HT', t.ht], ['TVA 20 %', t.tva], ['Total TTC', t.ttc],
     ] as [string, number][]).map(([name, n], i, all) => {
       const div = document.createElement('div');
       if (i === all.length - 1) div.className = 'strong';
@@ -125,21 +127,24 @@ function draft(form: HTMLFormElement) {
 
 // --- The PDF -----------------------------------------------------------------------------------------------------------
 
-async function makePdf(id: string): Promise<Blob> {
+/** `base`: the address of the devis or the facture in the admin. */
+async function makePdf(base: string): Promise<Blob> {
   const get = async (path: string) => {
     const res = await fetch(path);
     if (!res.ok) throw new Error(path + ': ' + res.status);
     return res;
   };
-  const [{ drawDevis }, doc] = await Promise.all([import('./devis-pdf'), get(`/admin/devis/${id}/donnees`).then((r) => r.json() as Promise<DevisDoc>)]);
+  const [{ drawDevis }, doc] = await Promise.all([import('./devis-pdf'), get(`${base}/donnees`).then((r) => r.json() as Promise<DevisDoc>)]);
   const [logo, cachet, mark] = await Promise.all([doc.logo, doc.cachet, doc.mark].map(async (path) => (path ? new Uint8Array(await (await get(path)).arrayBuffer()) : null)));
   return new Blob([(await drawDevis(doc, { logo, cachet, mark })) as BlobPart], { type: 'application/pdf' });
 }
 
+const baseOf = (root: HTMLElement) => root.dataset.base ?? '/admin/devis/' + root.dataset.devis;
+
 async function draftPdf(root: HTMLElement) {
   const link = $<HTMLAnchorElement>('[data-open-pdf]', root)!, status = $('[data-pdf-status]', root)!;
   try {
-    link.href = URL.createObjectURL(await makePdf(root.dataset.devis!));
+    link.href = URL.createObjectURL(await makePdf(baseOf(root)));
     link.hidden = false;
     status.textContent = '';
   } catch (e) {
@@ -149,7 +154,7 @@ async function draftPdf(root: HTMLElement) {
 }
 
 async function devis(root: HTMLElement) {
-  const id = root.dataset.devis!, status = $('[data-pdf-status]', root)!, share = $<HTMLButtonElement>('[data-share]', root);
+  const base = baseOf(root), status = $('[data-pdf-status]', root)!, share = $<HTMLButtonElement>('[data-share]', root);
   let file: File | undefined;
 
   const ready = async () => {
@@ -157,7 +162,7 @@ async function devis(root: HTMLElement) {
     status.hidden = true;
     if (!share) return;
     // The file is fetched before the tap: Safari only opens the share menu straight after one.
-    const res = await fetch(`/admin/devis/${id}/pdf`);
+    const res = await fetch(base + '/pdf');
     if (!res.ok) return;
     file = new File([await res.blob()], root.dataset.file!, { type: 'application/pdf' });
     if (!navigator.canShare?.({ files: [file] })) share.textContent = 'Télécharger le PDF';
@@ -167,11 +172,11 @@ async function devis(root: HTMLElement) {
     status.hidden = false;
     status.textContent = 'Création du PDF…';
     try {
-      await post(`/admin/devis/${id}/pdf`, { pdf: await toBase64(await makePdf(id)) });
+      await post(base + '/pdf', { pdf: await toBase64(await makePdf(base)) });
       await ready();
     } catch (e) {
       console.error(e);
-      status.textContent = 'Le PDF n’a pas pu être créé. Le devis, lui, est bien enregistré. ';
+      status.textContent = `Le PDF n’a pas pu être créé. ${root.dataset.what ?? 'Le devis, lui, est bien enregistré.'} `;
       const again = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--small', textContent: 'Créer le PDF' });
       again.addEventListener('click', make);
       status.append(again);
@@ -180,7 +185,7 @@ async function devis(root: HTMLElement) {
 
   /** Notes the sending, then shows it once the person is back on the page. */
   const sent = (kind: string) => {
-    const done = post(`/admin/devis/${id}/envoi`, { kind }, true).then(() => true, () => false);
+    const done = post(base + '/envoi', { kind }, true).then(() => true, () => false);
     const refresh = async () => { if (!document.hidden && (await done)) location.reload(); };
     document.addEventListener('visibilitychange', refresh);
     return refresh;

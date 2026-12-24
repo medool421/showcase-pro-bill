@@ -1,4 +1,4 @@
-// Draws a devis as an A4 PDF, in the layout of the company's factures. Runs in the browser: the free Cloudflare plan
+// Draws a devis or a facture as an A4 PDF, in the layout of the company's factures. Runs in the browser: the free Cloudflare plan
 // leaves the Worker too little computing time for it. Measures are in points, from the top left of the page.
 
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
@@ -47,7 +47,8 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
   const [logo, cachet, mark] = await Promise.all([images.logo, images.cachet, images.mark].map((i) => (i ? pdf.embedJpg(i) : null)));
   const main = toColor(doc.company.color);
   const c = doc.company;
-  const title = 'Devis' + (doc.number ? ' ' + doc.number : '');
+  const bill = doc.kind === 'facture';
+  const title = (bill ? 'Facture' : 'Devis') + (doc.number ? ' ' + doc.number : '');
   pdf.setTitle(printable(`${title} - ${c.name}`));
   pdf.setAuthor(printable(c.name));
   pdf.setLanguage('fr-FR');
@@ -93,12 +94,13 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
     lines.forEach((l, i) => text(l, LEFT, 56 + i * 24, { font: bold, size: 20, color: main }));
     logoBottom = 56 + lines.length * 24;
   }
-  text('DEVIS', RIGHT, 58, { font: bold, size: 24, color: main, align: 'right' });
+  text(bill ? 'FACTURE' : 'DEVIS', RIGHT, 58, { font: bold, size: 24, color: main, align: 'right' });
   rule(RIGHT - 60, RIGHT, 81, GOLD, 1.5);
   text(doc.number ? 'N°  ' + doc.number : 'BROUILLON', RIGHT, 92, { font: doc.number ? regular : bold, size: 10.5, align: 'right' });
   text(`${c.city ? c.city + ', le' : 'Le'} ${doc.date}`, RIGHT, 107, { font: italic, size: 9.5, color: GREY, align: 'right' });
-  text(`Valable jusqu’au ${doc.validUntil}`, RIGHT, 121, { font: italic, size: 9.5, color: GREY, align: 'right' });
-  y = Math.max(logoBottom, 136) + 14;
+  text(bill ? (/\d/.test(doc.due) ? 'À payer au plus tard le ' : 'Payable ') + doc.due : `Valable jusqu’au ${doc.validUntil}`, RIGHT, 121, { font: italic, size: 9.5, color: GREY, align: 'right' });
+  if (doc.reference) text(doc.reference, RIGHT, 135, { font: italic, size: 9.5, color: GREY, align: 'right' });
+  y = Math.max(logoBottom, doc.reference ? 146 : 136) + 14;
   rule(LEFT, RIGHT, y, GOLD);
   y += 22;
 
@@ -109,7 +111,7 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
   const boxH = 32 + names.length * 17 + about.length * 12 + 6;
   rect(boxX, y, boxW, boxH, PANEL, RULE);
   rect(boxX, y + 10, 3, boxH - 20, main);
-  text('DEVIS POUR', W / 2, y + 12, { font: bold, size: 7.5, color: GOLD_TEXT, align: 'center' });
+  text(bill ? 'FACTURÉ À' : 'DEVIS POUR', W / 2, y + 12, { font: bold, size: 7.5, color: GOLD_TEXT, align: 'center' });
   names.forEach((l, i) => text(l, W / 2, y + 29 + i * 17, { font: bold, size: 14, color: main, align: 'center' }));
   about.forEach((l, i) => text(l.t, W / 2, y + 32 + names.length * 17 + i * 12, { font: l.f, size: 8.5, align: 'center' }));
   y += boxH + 22;
@@ -146,6 +148,7 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
   ];
   const totalsX = 330;
   const left = [
+    doc.payment && { head: 'MODE DE RÈGLEMENT', lines: [doc.payment] },
     doc.terms && { head: 'CONDITIONS DE PAIEMENT', lines: wrap(doc.terms, regular, 9, totalsX - LEFT - 24) },
     (c.bank || c.rib) && { head: 'COORDONNÉES BANCAIRES', lines: wrap([c.bank, c.rib && 'RIB : ' + c.rib].filter(Boolean).join('\n'), regular, 9, totalsX - LEFT - 24) },
   ].filter((b) => !!b);
@@ -177,7 +180,7 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
   need(20 + wordsH);
   y += 20;
   rect(LEFT, y, WIDTH, wordsH, PANEL, RULE);
-  text('Arrêté le présent devis à la somme de :', LEFT + 12, y + 10, { font: regular, size: 8.5, color: GREY });
+  text(bill ? 'Arrêtée la présente facture à la somme de :' : 'Arrêté le présent devis à la somme de :', LEFT + 12, y + 10, { font: regular, size: 8.5, color: GREY });
   words.forEach((l, i) => text(l, LEFT + 12, y + 24 + i * 14, { font: boldItalic, size: 11, color: main }));
   y += wordsH;
 

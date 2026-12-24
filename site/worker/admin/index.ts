@@ -1,5 +1,5 @@
 // The company's private pages at /admin: the list of quote requests, one page per request, and a form to add one by
-// hand. The devis and the settings are in devis-routes.ts. Plain HTML forms: every accepted POST answers 303, so refreshing or going back never sends a form again, and
+// hand. The devis and the settings are in devis-routes.ts, the factures in factures-routes.ts. Plain HTML forms: every accepted POST answers 303, so refreshing or going back never sends a form again, and
 // each form carries a one-time number (form_id) that the database refuses the second time.
 
 import { isClientType, isProject, QUOTE_MAX } from '../../src/lib/quote';
@@ -13,6 +13,8 @@ import { canonicalOrigin } from '../origin';
 import type { BrevoEnv } from '../brevo';
 import { devisOfLead, leadDevisHistory } from '../devis-db';
 import { bodyLimit, handleDevisAdmin } from './devis-routes';
+import { facturesOfLead } from '../factures-db';
+import { handleFacturesAdmin } from './factures-routes';
 import css from './admin.css';
 import { NOTES_JS } from './notes-script';
 import tokens from '../../src/styles/tokens.css';
@@ -72,8 +74,9 @@ export async function handleAdmin(request: Request, env: AdminEnv): Promise<Resp
     const field = (k: string) => (form.get(k) ?? '').replace(/\r\n?/g, '\n').trim();
     const formId = /^[\w-]{16,64}$/.test(field('form_id')) ? field('form_id') : crypto.randomUUID();
 
-    const devis = await handleDevisAdmin({ db, env, path, url, origin, isGet, form, formId, headers, page, goTo, notFound });
-    if (devis) return devis;
+    const context = { db, env, path, url, origin, isGet, form, formId, headers, page, goTo, notFound };
+    const other = (await handleFacturesAdmin(context)) ?? (await handleDevisAdmin(context));
+    if (other) return other;
 
     if (path === '/admin') {
       if (!isGet) return goTo('/admin');
@@ -99,8 +102,8 @@ export async function handleAdmin(request: Request, env: AdminEnv): Promise<Resp
     if (!lead) return !isGet && action === 'supprimer' ? goTo('/admin') : notFound();
     const own = '/admin/demandes/' + lead.id;
     const show = async (status: number, l: Lead, rejected?: string) => {
-      const [history, others, devis, devisHistory] = await Promise.all([leadHistory(db, l.id), sameNumber(db, l), devisOfLead(db, l.id), leadDevisHistory(db, l.id)]);
-      return page(status, leadPage({ lead: l, history, others, devis, devisHistory, rejected }));
+      const [history, others, devis, devisHistory, factures] = await Promise.all([leadHistory(db, l.id), sameNumber(db, l), devisOfLead(db, l.id), leadDevisHistory(db, l.id), facturesOfLead(db, l.id)]);
+      return page(status, leadPage({ lead: l, history, others, devis, devisHistory, factures, rejected }));
     };
 
     if (isGet) {
