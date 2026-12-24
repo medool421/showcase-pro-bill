@@ -83,12 +83,16 @@ export const typedOf = (d: Devis): Typed => ({
   ...splitLines(d),
 });
 
-/** The price list in groups: the pool tables by size, the snooker tables, then the rest. Read from the names ("Table de pool Joy Q8, 9FT"). */
+/** The makes of snooker tables, in the order of the list. */
+const SNOOKER_BRANDS = ['Rasson', 'Xing Pai'];
+
+/** The price list in groups: the pool tables by size, the snooker tables by make, then the rest. Read from the names ("Table de pool Joy Q8, 9FT"). */
 function groupsOf(prices: PriceItem[]): [string, PriceItem[]][] {
   const groups = new Map<string, { rank: number; items: PriceItem[] }>();
   for (const p of prices) {
     const feet = Number(/(\d+)\s*(?:FT|pieds)\b/i.exec(p.name)?.[1] ?? 0);
-    const [name, rank] = /snooker/i.test(p.name) ? ['Snooker', 1000] : feet ? [`Billard ${feet}FT`, feet] : ['Autres articles', 2000];
+    const brand = SNOOKER_BRANDS.findIndex((b) => p.name.toLowerCase().includes(b.toLowerCase()));
+    const [name, rank] = /snooker/i.test(p.name) ? (brand < 0 ? ['Snooker, autres marques', 1999] : ['Snooker ' + SNOOKER_BRANDS[brand], 1000 + brand]) : feet ? [`Billard ${feet}FT`, feet] : ['Autres articles', 2000];
     if (!groups.has(name)) groups.set(name, { rank, items: [] });
     groups.get(name)!.items.push(p);
   }
@@ -127,14 +131,15 @@ export function draftPage(d: Devis, companies: Company[], prices: PriceItem[], v
 ${d.previous_id && html`<p class="muted">Le devis déjà envoyé reste valable tant que cette version n’est pas validée.</p>`}
 ${d.remise_value > 0 && html`<p class="notice notice--warn">Ce devis avait une remise. Elle sera enlevée à l’enregistrement : vérifiez les prix.</p>`}
 ${Object.keys(errors).length > 0 && html`<p class="notice notice--warn" role="alert">Le devis n’est pas encore enregistré : corrigez les champs indiqués.</p>`}
-<form class="new" method="post" action="${own}" autocomplete="off" novalidate data-draft>
+<form class="new draft" method="post" action="${own}" autocomplete="off" novalidate data-draft>
 ${formId()}
+<div class="draft__main">
 ${companies.length > 1 && !d.previous_id
     ? html`<div class="field"><label for="f-company_id">Société</label><select id="f-company_id" name="company_id">${companies.map((c) => html`<option value="${c.id}"${c.id === company.id && html` selected`}>${c.name}</option>`)}</select></div>`
     : html`<input type="hidden" name="company_id" value="${company.id}"><p class="muted">Au nom de ${company.name}</p>`}
 
 <fieldset><legend class="h2">Client</legend>
-<div class="fields">
+<div class="fields draft__client">
 ${field(errors, 'client_name', 'Nom ou société', v.client_name, 120)}
 ${field(errors, 'client_ice', 'ICE (facultatif)', v.client_ice, 20, html`inputmode="numeric"`)}
 ${field(errors, 'client_address', 'Adresse ou ville', v.client_address, 160)}
@@ -160,6 +165,8 @@ ${field(errors, 'client_email', 'E-mail', v.client_email, 160, html`type="email"
 ${errors[k] && html`<p class="error" id="e-${k}">${errors[k]}</p>`}</div>${k === 'livraison' && citySelect(v.livraison_ville, errors.livraison_ville)}`)}</div>
 </fieldset>
 
+</div>
+<div class="draft__side">
 <div class="totals" data-totals aria-live="polite" hidden></div>
 
 ${field(errors, 'validity_days', 'Validité, en jours', v.validity_days, 3, html`inputmode="numeric"`)}
@@ -169,6 +176,7 @@ ${v.terms}</textarea>${errors.terms && html`<p class="error">${errors.terms}</p>
 <div class="actions">
 <button class="btn btn--primary" name="suite" value="verifier">Vérifier</button>
 <button class="btn" name="suite" value="">Enregistrer</button>
+</div>
 </div>
 </form>
 <p class="danger"><a href="${own}/supprimer">Supprimer ce brouillon</a></p>`, { script: SCRIPT });

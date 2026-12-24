@@ -95,6 +95,23 @@ h3 { margin: 0 0 var(--space-2); font: 500 17px/26px var(--font-sans); }
 .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-4) var(--space-3); align-items: start; }
 .services__other { margin-top: var(--space-2); }
 .adder { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+/* A draft: one column on phones. On a computer, what is typed is on the left; the total and the buttons stay in view on the right. */
+.draft__main, .draft__side { display: grid; gap: var(--space-6); align-content: start; min-width: 0; }
+@media (min-width: 1000px) {
+  body:has(.draft) :is(main, .top) { max-width: 1200px; }
+  .draft { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-12); align-items: start; margin-top: var(--space-2); }
+  .draft__main { gap: var(--space-8); }
+  .draft__side { position: sticky; top: var(--space-4); gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
+  .draft__side .actions { grid-template-columns: 1fr; margin-top: 0; }
+  .draft__client { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); align-items: start; }
+  .draft__client .field { grid-column: span 2; }
+  .draft__client .field:nth-child(-n + 2) { grid-column: span 3; }
+  /* A line on one row. The names of the columns are written once, above the first line. */
+  .draft .line { grid-template-columns: minmax(0, 1fr) 84px 150px auto; align-items: start; padding: var(--space-3) 0; }
+  .draft .line__label { grid-column: auto; }
+  .draft .line:first-child .line__remove { margin-top: calc(26px + var(--space-1)); }
+  .draft .line:not(:first-child) label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .item { display: flex; justify-content: space-between; gap: var(--space-4); }
 .item > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .item > :last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
