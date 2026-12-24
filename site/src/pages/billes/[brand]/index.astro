@@ -6,7 +6,7 @@ import CtaBlock from '../../../components/CtaBlock.astro';
 import ExclusiveBadge from '../../../components/ExclusiveBadge.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import { quoteHref } from '../../../lib/site';
-import { getBallBrands, ballSetHref, type BallBrand } from '../../../lib/balls';
+import { getBallBrands, ballBrandHref, ballSetHref, type BallBrand } from '../../../lib/balls';
 
 export const getStaticPaths = (async () =>
   (await getBallBrands()).map((g) => ({ params: { brand: g.brand.id }, props: { group: g } }))) satisfies GetStaticPaths;
@@ -16,7 +16,8 @@ const { brand, sets } = Astro.props.group;
 const name = brand.data.name;
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
-<Base title={`Billes ${name}`} description={`Les jeux de billes de billard ${name}${sets.length ? ' : ' + list(sets.map((s) => s.data.name)) : ''}.`}>
+<Base title={`Billes de billard ${name} au Maroc`} crumbs={[{ label: 'Billes de billard', href: '/billes' }, { label: name, href: ballBrandHref(brand.id) }]}
+  description={`Jeux de billes de billard ${name} au Maroc${sets.length ? ' : ' + list(sets.map((s) => s.data.name)) : ''}. Prix sur devis chez Pro Billard, à Casablanca.`}>
   <div class="page-head billes-page">
     <div class="container">
       <nav class="crumbs" aria-label="Fil d’Ariane">

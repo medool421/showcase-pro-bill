@@ -12,14 +12,17 @@ const marks = new Map((await getBrandMarks()).map((m) => [m.id, m]));
 const cloths = (await getCollection('cloths'))
   .filter((c) => marks.has(c.data.brand.id) && (DEMO || c.data.ranges.length > 0))
   .sort((a, b) => a.data.order - b.data.order);
+// A brand whose ranges are not in the CMS yet is still presented, from its description.
+const pending = (await getCollection('brands')).filter((b) => b.data.categories.includes('Draps de billard') && b.data.description && !cloths.some((c) => c.data.brand.id === b.id));
 const names = cloths.map((c) => marks.get(c.data.brand.id)!.name);
 ---
-<Base title="Tapis de billard" description={`Les tapis de billard au choix pour votre table${names.length ? ' : ' + names.join(', ') : ''}. Prix sur devis.`}>
+<Base title="Tapis de billard au Maroc" crumbs={[{ label: 'Tapis de billard', href: '/tapis' }]}
+  description={`Tapis (draps) de billard au choix pour votre table${names.length ? ' : ' + names.join(', ') : ''}. Remplacement du tapis par Pro Billard, à Casablanca. Prix sur devis.`}>
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
         <h1 class="display">Tapis de billard</h1>
-        <p class="lead">Le tapis est au choix du client. Voici les marques et les coloris disponibles ; le devis précise celui de votre table.</p>
+        <p class="lead">Le tapis (ou drap) est au choix du client, sur une table neuve comme pour un remplacement. Le devis précise la marque et le coloris.</p>
       </div>
     </div>
   </div>
@@ -64,7 +67,14 @@ const names = cloths.map((c) => marks.get(c.data.brand.id)!.name);
           })}
         </ul>
       ) : (
-        <p class="empty-note">La liste des tapis disponibles sera publiée ici prochainement.</p>
+        <ul class="offer">
+          {pending.map((b) => <li><h2 class="heading">Tapis {b.data.name}</h2><p>{b.data.description}</p></li>)}
+          <li>
+            <h2 class="heading">Quand changer le tapis ?</h2>
+            <p>Quand il est usé, troué ou lustré : les billes ralentissent et les rebonds deviennent irréguliers. Nous le remplaçons et le retendons, avec les bandes si nécessaire.</p>
+            <a class="ub-link" href="/services#drap">Le remplacement du drap</a>
+          </li>
+        </ul>
       )}
       <div class="section__foot">
         <ToProvide items={['Pour chaque marque de tapis : les gammes proposées et leurs coloris', 'Si possible, le nuancier de la marque (codes couleur ou photos des échantillons)']} />

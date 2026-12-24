@@ -3,7 +3,8 @@
 // cushion. Between two tables the space is shared (one cue length between them). All lengths in centimetres.
 
 export const FORMATS = {
-  '7': { label: '7FT', l: 198, w: 99 },
+  // The playing surface of every 7FT table in the catalogue (6 × 3 ft), not the American 7-foot table's 198 × 99.
+  '7': { label: '7FT', l: 183, w: 91 },
   snooker: { label: 'Snooker 12FT', l: 357, w: 178 },
 } as const;
 export const CUES = {

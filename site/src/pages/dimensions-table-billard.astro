@@ -1,0 +1,106 @@
+---
+// /dimensions-table-billard: table sizes and the room each one needs, as plain text and tables that people, search
+// engines and AI assistants can read (the planner on /solutions needs a click). The rooms come from lib/room.ts, like
+// the planner's; the table sizes are the catalogue's.
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import { quoteHref } from '../lib/site';
+import { CUES, FORMATS, computePlan, metres, roomSize, squareMetres, type CueId } from '../lib/room';
+
+/** "1,83 × 0,91 m" */
+const surface = (l: number, w: number) => `${(l / 100).toFixed(2).replace('.', ',')} × ${metres(w)}`;
+const room = (l: number, w: number, cue: CueId = 'standard') => {
+  const c = CUES[cue].len;
+  return { size: surface(l + 2 * c, w + 2 * c), area: squareMetres(((l + 2 * c) * (w + 2 * c)) / 10000) };
+};
+const seven = FORMATS['7'], snooker = FORMATS.snooker;
+const formats = [
+  { name: 'Pool 7FT', l: seven.l, w: seven.w, outer: '2,12 × 1,21 m', slate: '19 mm', use: 'Cafés, hôtels, salles de jeux' },
+  { name: 'Pool américain 9FT', l: 254, w: 127, outer: '2,91 × 1,64 m', slate: '30 mm', use: 'Clubs, compétition' },
+  { name: 'Billard chinois 9FT', l: 254, w: 126, outer: '2,85 × 1,57 m', slate: '46 mm', use: 'Clubs' },
+  { name: 'Snooker 12FT', l: snooker.l, w: snooker.w, outer: '3,85 × 2,06 m', slate: '45 à 50 mm', use: 'Clubs, académies' },
+];
+const several = [1, 2, 3, 4, 6].map((count) => ({ count, plan: computePlan({ format: '7', count, cue: 'standard' }) }));
+const s7 = room(seven.l, seven.w), s9 = room(254, 127), s12 = room(snooker.l, snooker.w);
+---
+<Base title="Dimensions d’une table de billard : 7FT, 9FT, 12FT" crumbs={[{ label: 'Dimensions des tables', href: '/dimensions-table-billard' }]}
+  description={`Dimensions des tables de billard et taille de salle : ${s7.size} pour un pool 7FT, ${s9.size} pour un 9FT, ${s12.size} pour un snooker 12FT.`}>
+  <div class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li aria-current="page">Dimensions des tables</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <h1 class="display">Dimensions d’une table de billard</h1>
+        <p class="lead">Une table de pool 7FT a une surface de jeu de {surface(seven.l, seven.w)} et demande une salle d’au moins {s7.size}. Comptez {s9.size} pour un 9FT et {s12.size} pour un snooker 12FT.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-labelledby="formats-title">
+    <div class="container size-guide">
+      <h2 id="formats-title" class="title">Taille de la table et de la salle, par format</h2>
+      <div class="size-guide__scroll" tabindex="0" role="region" aria-labelledby="formats-title">
+        <table class="ub-spec__table">
+          <thead><tr><th scope="col">Format</th><th scope="col">Surface de jeu</th><th scope="col">Encombrement</th><th scope="col">Salle minimale</th><th scope="col">Ardoise</th><th scope="col">Pour</th></tr></thead>
+          <tbody>
+            {formats.map((f) => { const r = room(f.l, f.w); return <tr><th scope="row">{f.name}</th><td>{surface(f.l, f.w)}</td><td>{f.outer}</td><td>{r.size} ({r.area})</td><td>{f.slate}</td><td>{f.use}</td></tr>; })}
+          </tbody>
+        </table>
+      </div>
+      <p class="planner__note">Dimensions des tables de notre catalogue ; l’encombrement change légèrement d’un modèle à l’autre et figure sur chaque fiche.</p>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="calcul-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="calcul-title" class="title">Comment calculer la place nécessaire ?</h2></div>
+      <div class="size-guide">
+        <p>Prenez la surface de jeu et ajoutez une longueur de queue de chaque côté. Une queue standard mesure 1,47 m : il faut donc ajouter 2,94 m à la longueur et à la largeur.</p>
+        <p>Si la salle est un peu juste, des queues courtes de 1,32 m réduisent la place nécessaire : {room(seven.l, seven.w, 'courte').size} pour un pool 7FT, {room(254, 127, 'courte').size} pour un 9FT.</p>
+        <p>Les piliers, les portes et le mobilier comptent aussi : ils se vérifient sur le plan de votre salle.</p>
+        <p><a class="ub-link" href="/solutions#surface">Calculer pour votre salle</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="plusieurs-title">
+    <div class="container split">
+      <div class="split__head">
+        <h2 id="plusieurs-title" class="title">Quelle salle pour plusieurs tables 7FT ?</h2>
+        <p class="lead">Entre deux tables, l’espace de jeu est partagé : deux tables ne demandent pas le double de place.</p>
+      </div>
+      <table class="ub-spec__table">
+        <thead><tr><th scope="col">Nombre de tables</th><th scope="col">Salle minimale</th></tr></thead>
+        <tbody>{several.map((s) => <tr><th scope="row">{s.count} {s.count > 1 ? 'tables' : 'table'}</th><td>{roomSize(s.plan)} ({squareMetres(s.plan.area)})</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="choisir-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="choisir-title" class="title">Quel format choisir ?</h2></div>
+      <ul class="offer">
+        <li><h3 class="heading">Pool 7FT</h3><p>Le format le plus compact, pour un café, un hôtel ou une salle de jeux.</p><a class="ub-link" href="/billard">Voir les tables de billard</a></li>
+        <li><h3 class="heading">Pool américain et billard chinois 9FT</h3><p>Il demande plus de place et s’adresse surtout aux clubs. Le pool américain se joue sur la Rasson OX II, le billard chinois sur les tables Joy.</p><a class="ub-link" href="/billard/rasson/ox-ii">Voir la Rasson OX II</a></li>
+        <li><h3 class="heading">Snooker 12FT</h3><p>Le plus grand format, pour les clubs et les académies.</p><a class="ub-link" href="/snooker">Voir les tables de snooker</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <CtaBlock title="Votre salle est-elle assez grande ?" text="Donnez-nous ses dimensions : un conseiller vous rappelle avec les formats possibles." href={quoteHref()} />
+</Base>
+
+<style>
+  .size-guide { display: grid; gap: var(--space-6); }
+  .size-guide p { max-width: var(--measure); color: var(--ink-muted); }
+  /* Six columns do not fit a phone: the table scrolls sideways in its own box, never the page. */
+  .size-guide__scroll { overflow-x: auto; }
+  .size-guide__scroll table { min-width: 860px; }
+  thead th { font-weight: 500; color: var(--ink); }
+  .size-guide__scroll th, .size-guide__scroll td { padding-inline-end: var(--space-6); }
+  .size-guide__scroll th[scope="row"] { width: auto; }
+</style>

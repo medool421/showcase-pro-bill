@@ -6,18 +6,44 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { ClientRouter, fade } from 'astro:transitions';
-import { SITE_NAME } from '../lib/site';
+import { getImage } from 'astro:assets';
+import { COMPANY, SITE_NAME } from '../lib/site';
+import { localImage, type Photo } from '../lib/photos';
+import { absolute, breadcrumbLd, businessLd, clip, jsonLdText, websiteLd, type Crumb, type JsonLd } from '../lib/seo';
 import { THEME_COLORS, THEME_KEY } from '../lib/theme';
 
 interface Props {
   /** Page title, without the site name. Omit on the home page. */
   title?: string;
   description: string;
+  /** The picture shown when the page is shared (WhatsApp, Facebook...). The home photo by default. */
+  image?: Photo;
+  /** The page's place in the site, without the home page, for search engines. */
+  crumbs?: Crumb[];
+  /** More structured data for this page (see lib/seo.ts). */
+  jsonLd?: JsonLd[];
 }
-const { title, description } = Astro.props;
-const fullTitle = title ? `${title} | ${SITE_NAME}` : `Tables de billard au Maroc : pool et snooker | ${SITE_NAME}`;
+const { title, image, crumbs, jsonLd = [] } = Astro.props;
+const description = clip(Astro.props.description);
+// Google cuts titles at about 60 characters: past that the site name goes (Google shows it above the title anyway).
+const fullTitle = title ? (`${title} | ${SITE_NAME}`.length > 60 ? title : `${title} | ${SITE_NAME}`) : `Tables de billard professionnelles au Maroc | ${SITE_NAME}`;
 // The page's one official address, so www.probillard.ma and probillard.ma count as the same page. None on the 404.
-const canonical = Astro.url.pathname.startsWith('/404') ? undefined : new URL(Astro.url.pathname.replace(/\/*$/, '/'), Astro.site).href;
+// Without a final slash, like the links, the sitemap and what Cloudflare serves (html_handling in wrangler.jsonc).
+const canonical = Astro.url.pathname.startsWith('/404') ? undefined : absolute(Astro.url.pathname.replace(/\/+$/, '') || '/');
+// The sharing picture, at the 1200 × 630 the networks expect. A cut-out photo sits whole on the light theme's colour.
+const shareImage = async (photo: { src: string; cutout?: boolean } | undefined) => {
+  const file = localImage(photo?.src);
+  return file && absolute((await getImage({
+    src: file, width: 1200, height: 630, format: 'jpg', quality: 80, fit: photo?.cutout ? 'contain' : 'cover', background: THEME_COLORS.light,
+  })).src);
+};
+const homeShare = await shareImage(COMPANY.heroPhoto);
+const ownShare = await shareImage(image);
+const share = ownShare ?? homeShare;
+const structured = canonical
+  ? jsonLdText([await businessLd(homeShare), websiteLd(), ...(crumbs ? [breadcrumbLd(crumbs)] : []),
+      ...jsonLd.map((item) => (item['@type'] === 'ProductModel' && ownShare ? { ...item, image: ownShare } : item))])
+  : undefined;
 ---
 <!doctype html>
 <!-- Pages change in place (ClientRouter): the old page fades into the new one; the header stays put (SiteHeader). -->
@@ -59,6 +85,14 @@ const canonical = Astro.url.pathname.startsWith('/404') ? undefined : new URL(As
     <meta property="og:description" content={description} />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {share && <meta property="og:image" content={share} />}
+    {share && <meta property="og:image:width" content="1200" />}
+    {share && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="robots" content="max-image-preview:large" />
+    {structured && <script is:inline type="application/ld+json" set:html={structured} />}
   </head>
   <body>
     <a class="skip-link" href="#contenu">Aller au contenu</a>

@@ -10,15 +10,18 @@ const columns = [
     { label: 'Tables de billard', href: '/billard' },
     { label: 'Tapis de billard', href: '/tapis' },
     { label: 'Billes de billard', href: '/billes' },
+    { label: 'Dimensions des tables', href: '/dimensions-table-billard' },
   ] },
   { title: 'L’entreprise', links: [
     { label: 'Services', href: '/services' },
+    { label: 'Équiper une salle', href: '/solutions' },
     ...(withRefs ? [{ label: 'Réalisations', href: '/realisations' }] : []),
     { label: 'À propos', href: '/a-propos' },
     { label: 'Marques', href: '/marques' },
   ] },
   { title: 'Nous joindre', quote: true, links: [
     { label: 'Contact', href: '/contact' },
+    { label: `Billard à ${COMPANY.city}`, href: '/billard-casablanca' },
     { label: 'Questions fréquentes', href: '/faq' },
   ] },
 ];

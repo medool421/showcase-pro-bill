@@ -81,6 +81,16 @@ Tables, brands, balls, cloths and installations are edited in the studio (`../st
 - **Publishing rebuilds the site** through a Cloudflare deploy hook (the Worker's Settings > Builds > Deploy Hooks) called by a Sanity webhook. The hook's URL is a secret: never in the repository.
 - **Cloth colour preview** (`clothTint`): drawn for one exact photo. When a table's main photo changes, the site leaves the preview out until a new one is made.
 
+## Search engines and AI assistants
+
+- **Titles and descriptions** are written on each page's `<Base>`; the description is the text Google usually shows. Each page keeps its own.
+- **Structured data** (`src/lib/seo.ts`): the company on every page, breadcrumbs, the tables and the FAQ. It comes from `company.json` and the catalogue, and says only what the pages show.
+- **`/llms.txt`** gives AI assistants the same facts as plain text, in French with an English summary. It rebuilds itself.
+- **`/billard-casablanca`** exists because the company is there. Do not copy it for other cities: Google treats that as spam.
+- **`/dimensions-table-billard`** gives table and room sizes as text. The rooms come from `src/lib/room.ts`, like the planner's; the FAQ and `/billard-casablanca` repeat three of them by hand: change them together.
+- **Addresses have no final slash.** `trailingSlash` in `astro.config.mjs` and `html_handling` in `wrangler.jsonc` go together.
+- **Hours** in `company.json` are written twice, for visitors and for search engines: change both. Name, address and phone must read the same as on the company's Google Business Profile.
+
 ## Where things are
 
 | Path | What |

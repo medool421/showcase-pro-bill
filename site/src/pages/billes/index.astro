@@ -11,12 +11,13 @@ const cards = groups.map(({ brand, sets }) => ({
   models: sets.map((s) => s.data.name.split(',')[0]), href: ballBrandHref(brand.id),
 }));
 ---
-<Base title="Billes de billard" description={`Les jeux de billes de billard que nous proposons, par marque${cards.length ? ' : ' + list(cards.map((c) => c.name)) : ''}.`}>
+<Base title="Billes de billard au Maroc" crumbs={[{ label: 'Billes de billard', href: '/billes' }]}
+  description={`Jeux de billes de billard au Maroc${cards.length ? ', par marque : ' + list(cards.map((c) => c.name)) : ''}. Prix sur devis chez Pro Billard, à Casablanca.`}>
   <div class="page-head billes-page">
     <div class="container">
       <div class="page-head__inner">
         <h1 class="display">Billes de billard</h1>
-        <p class="lead">Choisissez une marque pour voir ses jeux de billes.</p>
+        <p class="lead">Des jeux de billes {list(cards.map((c) => c.name))}, sur devis. Choisissez une marque pour voir ses jeux.</p>
       </div>
     </div>
   </div>

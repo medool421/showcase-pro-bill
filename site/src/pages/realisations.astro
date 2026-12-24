@@ -6,12 +6,14 @@ import CtaBlock from '../components/CtaBlock.astro';
 import { published, quoteHref } from '../lib/site';
 
 const references = published(await getCollection('references')).sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order);
+const cities = [...new Set(references.map((r) => r.data.city))].sort((a, b) => a.localeCompare(b, 'fr'));
 ---
-<Base title="Réalisations" description="Des salles équipées par Pro Billard : hôtels, salles de jeux, cafés et clubs, présentés avec l’accord de leurs exploitants.">
+<Base title="Clubs de billard équipés au Maroc" crumbs={[{ label: 'Réalisations', href: '/realisations' }]}
+  description={`Les clubs de billard et de snooker équipés par Pro Billard au Maroc${cities.length > 1 ? ` : ${cities.slice(0, -1).join(', ')} et ${cities.at(-1)}` : ''}.`}>
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
-        <h1 class="display">Réalisations</h1>
+        <h1 class="display">Clubs de billard équipés au Maroc</h1>
         <p class="lead">Les clubs et salles équipés par Pro Billard partout au Maroc. Choisissez une ville sur la carte pour les découvrir.</p>
       </div>
     </div>

@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import CatalogueGroup from './CatalogueGroup.astro';
 import ToProvide from './ToProvide.astro';
 import ExclusiveBadge from './ExclusiveBadge.astro';
-import { getCatalogue, type Brand, type TableType } from '../lib/catalogue';
+import { BRAND_PATH, brandHref, getCatalogue, type Brand, type TableType } from '../lib/catalogue';
 
 interface Props { brand: Brand; type: TableType }
 const { brand, type } = Astro.props;
@@ -19,7 +19,9 @@ const current = products.filter((p) => brandOf(p).id === brand.id && p.data.type
 const models = current.map((p) => p.data.name);
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
-<Base title={`Tables de ${kind} ${name}`} description={`Les tables de ${kind} ${name} pour les salles de jeux${models.length ? ' : ' + list(models) : ''}. Prix sur devis.`}>
+<Base title={`Tables de ${kind} ${name} au Maroc`}
+  description={`Tables de ${kind} ${name} au Maroc${models.length ? ' : ' + list(models) : ''}. ${brand.data.exclusive ? `Pro Billard, à Casablanca, est le distributeur officiel et exclusif de ${name}. ` : ''}Livraison et installation partout au Maroc par Pro Billard. Prix sur devis.`}
+  crumbs={[{ label: type === 'snooker' ? 'Snooker' : 'Billard', href: BRAND_PATH[type] }, { label: name, href: brandHref(type, brand.id) }]}>
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">

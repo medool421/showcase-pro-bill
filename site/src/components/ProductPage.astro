@@ -8,10 +8,11 @@ import SpecTable from './SpecTable.astro';
 import Tag from './Tag.astro';
 import QuoteForm from './QuoteForm.tsx';
 import {
-  fullName, feet, brandHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, CLOTH_PALETTES, TYPE_LABELS,
+  fullName, feet, brandHref, productHref, COMPARE_ROWS, coinText, TO_CONFIRM, DEFAULT_QUOTE_NOTE, BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, CLOTH_PALETTES, TYPE_LABELS,
   type Brand, type Product,
 } from '../lib/catalogue';
 import { DEMO, PHONE, QUOTE_ENDPOINT, SNOOKER_HREF } from '../lib/site';
+import { tableKind, tableLd } from '../lib/seo';
 
 interface Props { product: Product; brand: Brand }
 const { product, brand } = Astro.props;
@@ -27,7 +28,13 @@ const facts = [
   ...(p.sizeFeet < 8 ? [{ label: 'Monnayeur', value: coinText(p), missing: undefined }] : []),
 ];
 ---
-<Base title={name} description={`${name}, table de ${kind.toLowerCase()} pour salles de jeux.${p.summary ? ' ' + p.summary : ''} Prix sur devis.`}>
+<Base title={`${name} : ${tableKind(product)} au Maroc`} image={p.images[0]} jsonLd={[tableLd(product, brand)]}
+  description={p.summary ? `${name}, ${tableKind(product)} au Maroc. ${p.summary}` : `${name}, ${tableKind(product)}, livrée et installée partout au Maroc. Prix sur devis.`}
+  crumbs={[
+    p.type === 'snooker' ? { label: 'Snooker', href: SNOOKER_HREF } : { label: 'Billard', href: '/billard' },
+    { label: brand.data.name, href: brandHref(p.type, brand.id) },
+    { label: name, href: productHref(product) },
+  ]}>
   <article>
     <div class="container product">
       <nav class="crumbs" aria-label="Fil d’Ariane">

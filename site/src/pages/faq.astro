@@ -14,14 +14,14 @@ const groups = GROUPS.map((g) => ({ title: g, id: g.toLowerCase().normalize('NFD
 
 // Structured data for search engines: answered questions only.
 const jsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: entries.filter((e) => !e.data.pending && e.data.answer).map((e) => ({
     '@type': 'Question', name: e.data.question, acceptedAnswer: { '@type': 'Answer', text: e.data.answer },
   })),
 };
 ---
-<Base title="Billard au Maroc : questions fréquentes" description="Acheter une table de billard au Maroc : prix, marques, surface, livraison, installation et entretien. Les réponses de Pro Billard, à Casablanca.">
+<Base title="Billard au Maroc : questions fréquentes" crumbs={[{ label: 'Questions fréquentes', href: '/faq' }]} jsonLd={[jsonLd]}
+  description="Acheter une table de billard au Maroc : prix, marques, surface, livraison, installation et entretien. Les réponses de Pro Billard, à Casablanca.">
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
@@ -62,5 +62,4 @@ const jsonLd = {
   <CtaBlock title="Une autre question ?" text="Posez-la dans votre demande : un conseiller vous rappelle." href={quoteHref()}
     secondary={{ label: 'Nous contacter', href: '/contact' }} />
 
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </Base>

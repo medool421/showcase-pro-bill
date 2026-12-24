@@ -16,7 +16,8 @@ const cards = brandsByType.snooker.map((b) => ({
 }));
 const names = cards.map((c) => c.name);
 ---
-<Base title="Tables de snooker" description={`Tables de snooker ${names.join(' et ')} pour les salles de jeux. Prix sur devis.`}>
+<Base title={['Tables de snooker au Maroc', names.join(' et ')].filter(Boolean).join(' : ')} crumbs={[{ label: 'Snooker', href: '/snooker' }]}
+  description={`Tables de snooker professionnelles ${names.join(' et ')} pour clubs et académies. Livraison et installation partout au Maroc, depuis Casablanca. Prix sur devis.`}>
   <div class="page-head">
     <div class="container">
       <nav class="crumbs" aria-label="Fil d’Ariane">
@@ -28,7 +29,7 @@ const names = cards.map((c) => c.name);
       <div class="page-head__inner">
         <h1 class="display">Tables de snooker</h1>
         <p class="lead">{cards.length > 0
-          ? 'Choisissez une marque pour voir ses tables.'
+          ? `Des tables de snooker ${names.join(' et ')} pour les clubs et les académies, livrées et installées partout au Maroc. Choisissez une marque pour voir ses tables.`
           : 'Tables de snooker professionnelles pour les salles de jeux et les clubs, sur demande. Dites-nous votre salle et votre usage : nous vous proposons les modèles adaptés.'}</p>
       </div>
     </div>

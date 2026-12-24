@@ -8,6 +8,9 @@ import sitemap from '@astrojs/sitemap';
 // French only for now; Arabic (right to left) and English come later as locales.
 export default defineConfig({
   site: 'https://probillard.ma',
+  // Addresses have no final slash: in the links, the sitemap and on Cloudflare (html_handling in wrangler.jsonc).
+  // Otherwise every link goes through a redirect.
+  trailingSlash: 'never',
   integrations: [react(), sitemap()],
   // MapLibre (the Réalisations map) finds its worker file next to its own code; Vite's dependency bundling in dev
   // would move the code and lose the worker, so it is left as it is.

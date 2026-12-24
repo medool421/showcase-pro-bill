@@ -9,11 +9,12 @@ import { quoteHref } from '../../lib/site';
 
 const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
 ---
-<Base title="Par établissement" description="Tables de billard pour les salles de jeux, les hôtels, les cafés et les clubs : le modèle, le nombre de tables et la place à prévoir.">
+<Base title="Équiper une salle de billard au Maroc" crumbs={[{ label: 'Par établissement', href: '/solutions' }]}
+  description="Tables de billard pour les salles de jeux, les hôtels, les cafés et les clubs : le modèle, le nombre de tables et la place à prévoir.">
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
-        <h1 class="display">Par établissement</h1>
+        <h1 class="display">Équiper une salle de billard</h1>
         <p class="lead">Le modèle, le nombre de tables et la place à prévoir dépendent de votre salle. Un seul interlocuteur, du choix des tables à l’installation.</p>
       </div>
     </div>

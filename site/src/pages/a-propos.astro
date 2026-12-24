@@ -5,9 +5,18 @@ import PhotoFrame from '../components/PhotoFrame.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import ToProvide from '../components/ToProvide.astro';
 import { COMPANY, SITE_NAME, quoteHref } from '../lib/site';
+import { getCatalogue, getRealReferences } from '../lib/catalogue';
+
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+const { brands, brandsByType } = await getCatalogue();
+const exclusive = list(brands.filter((b) => b.data.exclusive).map((b) => b.data.name));
+const references = await getRealReferences();
+const cities = [...new Set(references.map((r) => r.data.city))].sort((a, b) => a.localeCompare(b, 'fr'));
 
 const offer = [
-  { title: 'Tables de billard', text: 'Pool 7FT Rasson et Supreme, snooker Rasson et Xing Pai.', href: '/billard', link: 'Voir le catalogue' },
+  { title: 'Tables de billard', text: `Des tables de pool ${list(brandsByType.pool.map((b) => b.data.name))}, et des tables de snooker ${list(brandsByType.snooker.map((b) => b.data.name))}.${exclusive ? ` Nous sommes le distributeur officiel et exclusif de ${exclusive} au Maroc.` : ''}`, href: '/billard', link: 'Voir le catalogue' },
+  { title: 'Livraison, installation et entretien', text: 'Chaque table est livrée, montée et réglée sur place, partout au Maroc. Nous remplaçons aussi les tapis et remettons les tables de niveau.', href: '/services', link: 'Voir les services' },
+  ...(cities.length > 1 ? [{ title: `${references.length} clubs équipés`, text: `Nos tables sont en service dans des clubs et des académies à ${list(cities)}.`, href: '/realisations', link: 'Voir les réalisations' }] : []),
 ];
 const principles = [
   { title: 'Pour les professionnels', text: 'Nos conseils s’adressent aux établissements : hôtels, salles de jeux, cafés et clubs, avec leurs contraintes d’usage et de place.' },
@@ -15,7 +24,8 @@ const principles = [
   { title: 'Des preuves', text: 'Les réalisations présentées sont de vraies salles, publiées avec l’accord de leurs exploitants. Les photos sont prises sur place.' },
 ];
 ---
-<Base title="À propos" description={`${SITE_NAME} fournit des tables de billard professionnelles aux salles de jeux, ainsi qu’aux hôtels, cafés et clubs, depuis ${COMPANY.city}.`}>
+<Base title="À propos : distributeur de tables de billard au Maroc" crumbs={[{ label: 'À propos', href: '/a-propos' }]}
+  description={`${SITE_NAME}, à ${COMPANY.city} : tables de billard professionnelles pour clubs, salles de jeux, hôtels et cafés.${exclusive ? ` Distributeur exclusif de ${exclusive} au Maroc.` : ''}`}>
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">

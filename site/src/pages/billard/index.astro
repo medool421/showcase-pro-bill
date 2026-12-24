@@ -14,7 +14,8 @@ const cards = brands.map((b) => {
   return { id: b.id, name: b.data.name, exclusive: b.data.exclusive, models, href: `/billard/${b.id}` };
 });
 ---
-<Base title="Tables de billard" description={`Tables de billard pour les salles de jeux, par marque : ${list(cards.map((c) => c.name))}. Prix sur devis.`}>
+<Base title={`Tables de billard au Maroc : ${list(cards.map((c) => c.name))}`} crumbs={[{ label: 'Billard', href: '/billard' }]}
+  description={`Tables de billard professionnelles ${list(cards.map((c) => c.name))} pour clubs, salles de jeux, cafés et hôtels. Livraison et installation partout au Maroc. Prix sur devis.`}>
   <div class="page-head">
     <div class="container">
       <nav class="crumbs" aria-label="Fil d’Ariane">
@@ -25,7 +26,7 @@ const cards = brands.map((b) => {
       </nav>
       <div class="page-head__inner">
         <h1 class="display">Tables de billard</h1>
-        <p class="lead">Choisissez une marque pour voir ses tables.</p>
+        <p class="lead">Des tables de pool et de billard chinois {list(cards.map((c) => c.name))}, livrées et installées partout au Maroc. Choisissez une marque pour voir ses tables.</p>
       </div>
     </div>
   </div>

@@ -8,7 +8,7 @@ import PhotoFrame from '../../../components/PhotoFrame.astro';
 import Tag from '../../../components/Tag.astro';
 import QuoteForm from '../../../components/QuoteForm.tsx';
 import { DEMO, PHONE, QUOTE_ENDPOINT } from '../../../lib/site';
-import { getBallBrands, ballBrandHref } from '../../../lib/balls';
+import { getBallBrands, ballBrandHref, ballSetHref } from '../../../lib/balls';
 
 export const getStaticPaths = (async () =>
   (await getBallBrands()).flatMap(({ brand, sets }) => sets.map((set) => ({ params: { brand: brand.id, slug: set.id }, props: { set, brand } })))
@@ -18,7 +18,8 @@ interface Props { set: CollectionEntry<'balls'>; brand: CollectionEntry<'brands'
 const { set, brand } = Astro.props;
 const s = set.data;
 ---
-<Base title={s.name} description={`${s.name}, jeu de billes de ${s.game.toLowerCase()} ${brand.data.name}. ${s.summary}`}>
+<Base title={s.name} description={`${s.name}, jeu de billes de ${s.game.toLowerCase()} ${brand.data.name}. ${s.summary}`} image={s.image}
+  crumbs={[{ label: 'Billes de billard', href: '/billes' }, { label: brand.data.name, href: ballBrandHref(brand.id) }, { label: s.name, href: ballSetHref(set) }]}>
   <article class="billes-page">
     <div class="container product">
       <nav class="crumbs" aria-label="Fil d’Ariane">

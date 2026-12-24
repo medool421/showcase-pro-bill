@@ -13,11 +13,12 @@ const brands = published(await getCollection('brands'))
   .sort((a, b) => Number(b.data.exclusive) - Number(a.data.exclusive) || a.data.order - b.data.order);
 const logos = new Map((await getBrandMarks()).map((m) => [m.id, m.logo]));
 ---
-<Base title="Marques" description="Les marques avec lesquelles travaille Pro Billard : Rasson, Supreme et Xing Pai pour les tables, CPBA pour les draps, Aramith et Dynaspheres pour les billes.">
+<Base title="Marques de billard au Maroc : Rasson, Xing Pai, Supreme" crumbs={[{ label: 'Marques', href: '/marques' }]}
+  description="Les marques de Pro Billard au Maroc : Rasson et Xing Pai en exclusivité, Supreme et Joy pour les tables, CPBA pour les draps, Aramith et Dynaspheres pour les billes.">
   <div class="page-head marques-head">
     <div class="container">
       <div class="page-head__inner">
-        <h1 class="display">Marques</h1>
+        <h1 class="display">Nos marques de billard</h1>
         <p class="lead">Les marques avec lesquelles nous travaillons : tables de billard et de snooker, draps et billes.</p>
       </div>
     </div>

@@ -11,9 +11,31 @@
     }
   },
   {
-    "id": "prix",
+    "id": "casablanca",
     "group": "Billard au Maroc",
     "order": 2,
+    "question": "Où acheter une table de billard à Casablanca ?",
+    "answer": "Pro Billard est basé à Casablanca, dans le quartier Bourgogne. Nous y fournissons et installons des tables de pool et de snooker professionnelles, et plusieurs clubs et académies de la ville jouent sur des tables que nous avons installées.",
+    "link": {
+      "label": "Le billard à Casablanca",
+      "href": "/billard-casablanca"
+    }
+  },
+  {
+    "id": "distributeur",
+    "group": "Billard au Maroc",
+    "order": 3,
+    "question": "Qui est le distributeur de Rasson et de Xing Pai au Maroc ?",
+    "answer": "Pro Billard, à Casablanca, est le distributeur officiel et exclusif de Rasson et de Xing Pai au Maroc. Rasson couvre le pool et le snooker, Xing Pai le snooker.",
+    "link": {
+      "label": "Voir les tables de snooker",
+      "href": "/snooker"
+    }
+  },
+  {
+    "id": "prix",
+    "group": "Billard au Maroc",
+    "order": 4,
     "question": "Quel est le prix d’une table de billard au Maroc ?",
     "answer": "Il dépend du format (7FT, 9FT ou snooker 12FT), du modèle, des finitions, du nombre de tables et de l’installation. C’est pourquoi nous n’affichons pas de prix : chaque demande reçoit un devis détaillé.",
     "link": {
@@ -24,7 +46,7 @@
   {
     "id": "marques",
     "group": "Billard au Maroc",
-    "order": 3,
+    "order": 5,
     "question": "Quelles marques de billard proposez-vous au Maroc ?",
     "answer": "Rasson et Supreme pour le pool, Rasson et Xing Pai pour le snooker, Joy pour le billard chinois (heyball). Côté accessoires : les billes Aramith et Dynaspheres, et les draps CPBA.",
     "link": {
@@ -35,7 +57,7 @@
   {
     "id": "choisir",
     "group": "Billard au Maroc",
-    "order": 4,
+    "order": 6,
     "question": "Pool, snooker ou billard chinois : quelle table choisir ?",
     "answer": "Le pool 7FT est le format le plus compact : il convient aux cafés, aux hôtels et aux salles de jeux. Le 9FT et le billard chinois 8 balles demandent plus de place et s’adressent surtout aux clubs. Le snooker 12FT est le plus grand format, pour les clubs et les académies.",
     "link": {
@@ -46,7 +68,7 @@
   {
     "id": "ouvrir-salle",
     "group": "Billard au Maroc",
-    "order": 5,
+    "order": 7,
     "question": "Comment équiper une salle de billard au Maroc ?",
     "answer": "Commencez par la surface : elle fixe le format et le nombre de tables. Nous vous conseillons ensuite sur les modèles et l’implantation, puis nous livrons, montons et réglons les tables sur place.",
     "link": {
@@ -57,7 +79,7 @@
   {
     "id": "accessoires",
     "group": "Billard au Maroc",
-    "order": 6,
+    "order": 8,
     "question": "Où trouver des billes et des tapis de billard au Maroc ?",
     "answer": "Pro Billard fournit aussi les accessoires : des billes Aramith et Dynaspheres, et des tapis (draps) de billard CPBA.",
     "link": {
@@ -81,10 +103,10 @@
     "group": "Projet et devis",
     "order": 2,
     "question": "Quelle surface faut-il pour une table de billard ?",
-    "answer": "Comptez la surface de jeu, plus une longueur de queue (environ 1,47 m) tout autour. Cela fait environ 4,92 × 3,93 m pour un pool 7FT, 5,48 × 4,21 m pour un 9FT et 6,51 × 4,72 m pour un snooker 12FT.",
+    "answer": "Comptez la surface de jeu, plus une longueur de queue (environ 1,47 m) tout autour. Cela fait environ 4,77 × 3,85 m pour un pool 7FT, 5,48 × 4,21 m pour un 9FT et 6,51 × 4,72 m pour un snooker 12FT.",
     "link": {
-      "label": "Calculer pour votre format",
-      "href": "/solutions#surface"
+      "label": "Dimensions des tables et des salles",
+      "href": "/dimensions-table-billard"
     }
   },
   {

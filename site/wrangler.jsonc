@@ -14,6 +14,8 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
+    // /billard answers directly and /billard/ redirects to it, like the site's own links (trailingSlash in astro.config.mjs).
+    "html_handling": "drop-trailing-slash",
     "run_worker_first": ["/api/*", "/admin", "/admin/*", "/d/*"]
   },
   // The quote requests and the devis (migrations/). The ID is shown on the database's page in the dashboard; it is not a secret.

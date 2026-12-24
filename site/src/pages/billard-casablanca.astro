@@ -1,0 +1,109 @@
+---
+// /billard-casablanca: the page for people looking for a table in Casablanca, where the company is. Only what is true
+// of Casablanca: the address and hours, the clubs equipped there, and what is supplied. No such page for the other
+// cities: the same text with another city's name is what Google treats as spam.
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import ReferenceCard from '../components/ReferenceCard.astro';
+import Reveal from '../components/Reveal.astro';
+import { brandHref, feet, getCatalogue, getRealReferences, type TableType } from '../lib/catalogue';
+import { COMPANY, QUOTE_HREF, quoteHref, telHref, whatsappHref } from '../lib/site';
+
+const c = COMPANY;
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+const { products, brandsByType, brands } = await getCatalogue();
+const exclusive = list(brands.filter((b) => b.data.exclusive).map((b) => b.data.name));
+
+/** The sizes and brands on sale, from the catalogue: "7FT et 9FT". */
+const sizes = (type: TableType) => list([...new Set(products.filter((p) => p.data.type === type && !p.data.discontinued).map((p) => p.data.sizeFeet))].sort((a, b) => a - b).map(feet));
+const ranges = ([
+  { type: 'pool', title: 'Tables de pool', kind: 'pool', all: '/billard' },
+  { type: 'snooker', title: 'Tables de snooker', kind: 'snooker', all: '/snooker' },
+] as const).filter((r) => brandsByType[r.type].length > 0);
+
+const clubs = (await getRealReferences()).filter((r) => r.data.city === c.city);
+const pictured = clubs.filter((r) => r.data.images.length > 0);
+const others = clubs.filter((r) => r.data.images.length === 0);
+---
+<Base title="Table de billard à Casablanca : vente et installation" crumbs={[{ label: `Billard à ${c.city}`, href: '/billard-casablanca' }]}
+  description={`Tables de billard et de snooker professionnelles à Casablanca : ${list(brands.map((b) => b.data.name))}. Vente, livraison et installation par Pro Billard. Prix sur devis.`}>
+  <div class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li aria-current="page">Billard à {c.city}</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <h1 class="display">Tables de billard à {c.city}</h1>
+        <p class="lead">Basé à {c.city}, Pro Billard vend, livre et installe des tables de billard et de snooker professionnelles pour les clubs, les salles de jeux, les cafés et les hôtels.{exclusive && ` Nous sommes le distributeur officiel et exclusif de ${exclusive} au Maroc.`}</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-labelledby="adresse-title">
+    <div class="container split">
+      <div class="split__head contact__project">
+        <h2 id="adresse-title" class="heading">Nous joindre à {c.city}</h2>
+        <p>Décrivez votre salle : un conseiller vous rappelle, puis vous envoie un devis.</p>
+        <div><Button variant="primary" href={QUOTE_HREF}>Demander un devis</Button></div>
+      </div>
+      <dl class="ub-specs contact__list">
+        {c.address.length > 0 && <div class="ub-specs__row"><dt>Adresse</dt><dd>{c.address.map((l) => <span class="contact__line">{l}</span>)}{c.mapUrl && <a class="ub-link contact__line" href={c.mapUrl} rel="noopener">Voir sur la carte</a>}</dd></div>}
+        {c.phone && <div class="ub-specs__row"><dt>Téléphone</dt><dd><a class="ub-link" href={telHref(c.phone)}>{c.phone}</a></dd></div>}
+        {c.whatsapp && <div class="ub-specs__row"><dt>WhatsApp</dt><dd><a class="ub-link" href={whatsappHref(c.whatsapp)} rel="noopener">{c.whatsapp}</a></dd></div>}
+        {c.confirmed?.hours && <div class="ub-specs__row"><dt>Horaires</dt><dd>{c.hours.map((h) => <span class="contact__line">{h.days} : {h.time}</span>)}</dd></div>}
+      </dl>
+    </div>
+  </section>
+
+  {clubs.length > 1 && (
+    <section class="section section--alt" aria-labelledby="clubs-title">
+      <div class="container">
+        <Reveal class="section__head">
+          <h2 id="clubs-title" class="title">{clubs.length} clubs équipés à {c.city}</h2>
+          <p class="lead">Ces clubs et académies de la ville jouent sur des tables fournies par Pro Billard.</p>
+        </Reveal>
+        <div class="grid grid--2" data-reveal-stagger>
+          {pictured.map((r) => <ReferenceCard venue={r.data.venue} city={r.data.city} installed={r.data.installed} image={r.data.images[0]} />)}
+        </div>
+        <div class="section__foot">
+          {others.length > 0 && <p>{pictured.length > 0 ? 'Et aussi' : 'Les clubs'} : {list(others.map((r) => r.data.venue))}.</p>}
+          <p><a class="ub-link" href="/realisations">Voir toutes nos réalisations au Maroc</a></p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="tables-title">
+    <div class="container split">
+      <Reveal class="split__head">
+        <h2 id="tables-title" class="title">Les tables que nous fournissons</h2>
+      </Reveal>
+      <ul class="offer" data-reveal-stagger>
+        {ranges.map((r) => (
+          <li>
+            <h3 class="heading">{r.title}</h3>
+            <p>En {sizes(r.type)}, par marque : {brandsByType[r.type].map((b, i) => <>{i > 0 && ', '}<a class="ub-link" href={brandHref(r.type, b.id)}>{b.data.name}</a></>)}.</p>
+            <a class="ub-link" href={r.all}>Toutes les tables de {r.kind}</a>
+          </li>
+        ))}
+        <li>
+          <h3 class="heading">Installation et entretien</h3>
+          <p>La table est livrée, montée et mise de niveau dans votre salle. Nous remplaçons aussi les tapis usés et remettons les tables de niveau.</p>
+          <a class="ub-link" href="/services">Voir les services</a>
+        </li>
+        <li>
+          <h3 class="heading">Quelle place prévoir ?</h3>
+          <p>Environ 4,77 × 3,85 m pour un pool 7FT, 5,48 × 4,21 m pour un 9FT et 6,51 × 4,72 m pour un snooker 12FT, espace de jeu compris.</p>
+          <a class="ub-link" href="/dimensions-table-billard">Dimensions des tables et des salles</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <CtaBlock title={`Un projet à ${c.city} ?`} text="Décrivez votre salle en trois champs : un conseiller vous rappelle avec un devis." href={quoteHref()}
+    secondary={{ label: 'Questions fréquentes', href: '/faq' }} />
+</Base>

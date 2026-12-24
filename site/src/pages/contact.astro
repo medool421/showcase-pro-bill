@@ -13,7 +13,8 @@ const missing = [
   c.hours.length === 0 && 'Les horaires d’ouverture',
 ].filter((x): x is string => !!x);
 ---
-<Base title="Contact" description={`Joindre Pro Billard, à ${c.city} : demande de devis, téléphone, e-mail.`}>
+<Base title={`Contact à ${c.city} : tables de billard`} crumbs={[{ label: 'Contact', href: '/contact' }]}
+  description={`Joindre Pro Billard, à ${c.city} : ${[c.address[0], c.phone].filter(Boolean).join(', ')}. Téléphone, WhatsApp, e-mail et demande de devis.`}>
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
@@ -38,6 +39,7 @@ const missing = [
           {c.address.length > 0
             ? <div class="ub-specs__row"><dt>Adresse</dt><dd>{c.address.map((l) => <span class="contact__line">{l}</span>)}{c.mapUrl && <a class="ub-link contact__line" href={c.mapUrl} rel="noopener">Voir sur la carte</a>}</dd></div>
             : <div class="ub-specs__row"><dt>Ville</dt><dd>{c.city}, Maroc</dd></div>}
+          <div class="ub-specs__row"><dt>Zone</dt><dd><a class="ub-link" href="/billard-casablanca">Casablanca</a> et partout au Maroc</dd></div>
           {c.hours.length > 0 && <div class="ub-specs__row"><dt>Horaires</dt><dd>{c.hours.map((h) => <span class="contact__line">{h.days} : {h.time}</span>)}{DEMO && !c.confirmed?.hours && <span class="contact__line spec-tbc">À confirmer</span>}</dd></div>}
         </dl>
         {missing.length > 0 && <ToProvide items={missing} />}
