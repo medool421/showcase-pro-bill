@@ -39,17 +39,20 @@ export const toTtc = (ht: number) => Math.round((ht * 6) / 5);
 
 /**
  * The devis's totals.
- * TTC prices: the total is exactly the agreed TTC. Each line shows a rounded unit price HT times the quantity, so the
- * page adds up line by line, and the TVA is what remains (it can differ from an exact 20 % by a few centimes).
+ * TTC prices: the total is exactly the agreed TTC, and the HT is that total without its 20 %. Rounding every unit price can
+ * leave the lines a few centimes away from it: spreadCentimes corrects them, so the page still adds up line by line.
+ * `perUnit`: how it was done before (rounded unit price times the quantity, the TVA being what remains), for the devis
+ * validated then and those with a remise.
  * HT prices: the remise comes off the HT, and the TVA is 20 % of the rest.
  */
-export function computeTotals(input: LineInput[], mode: PriceMode, remise: Remise): Totals {
+export function computeTotals(input: LineInput[], mode: PriceMode, remise: Remise, perUnit = false): Totals {
   const lines = input.map(({ label, qty, price }) => {
     const unitHt = mode === 'ttc' ? toHt(price) : price;
     return { label, qty, unitHt, totalHt: unitHt * qty };
   });
-  const grossHt = lines.reduce((n, l) => n + l.totalHt, 0);
   const typed = input.reduce((n, l) => n + l.price * l.qty, 0);
+  if (mode === 'ttc' && !remise.value && !perUnit) spreadCentimes(lines, input, toHt(typed));
+  const grossHt = lines.reduce((n, l) => n + l.totalHt, 0);
   const off = remise.type === 'pct' ? Math.round((typed * remise.value) / 10_000) : remise.value;
   if (mode === 'ttc') {
     const ttc = typed - off;
@@ -60,6 +63,18 @@ export function computeTotals(input: LineInput[], mode: PriceMode, remise: Remis
   const ht = grossHt - off;
   const tva = Math.round((ht * TVA_PERCENT) / 100);
   return { lines, grossHt, remiseHt: off, ht, tva, ttc: ht + tva };
+}
+
+/** Makes the lines' totals add up to `ht`: each is rounded once, then a few take one centime, first those of several units, never one that is offered. */
+function spreadCentimes(lines: DevisLine[], input: LineInput[], ht: number): void {
+  lines.forEach((l, i) => { l.totalHt = toHt(input[i].price * l.qty); });
+  let gap = ht - lines.reduce((n, l) => n + l.totalHt, 0);
+  for (const l of lines.filter((x) => x.totalHt > 0).sort((a, b) => Number(b.qty > 1) - Number(a.qty > 1) || b.totalHt - a.totalHt)) {
+    if (!gap) break;
+    l.totalHt += Math.sign(gap);
+    gap -= Math.sign(gap);
+  }
+  for (const l of lines) if (l.qty === 1) l.unitHt = l.totalHt;
 }
 
 /** The label of a delivery to a city: "Livraison à Agadir". */

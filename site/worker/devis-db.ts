@@ -105,7 +105,11 @@ const lastDay = (d: Pick<Devis, 'validity_days'>, from: string) => new Date(Date
 export const numberOf = (d: Pick<Devis, 'number' | 'year' | 'version'>) => (d.number ? `${d.number}/${String(d.year).slice(-2)}${d.version > 1 ? ' v' + d.version : ''}` : '');
 export const linesOf = (d: Pick<Devis, 'lines'>) => JSON.parse(d.lines) as LineInput[];
 export const remiseOf = (d: Pick<Devis, 'remise_type' | 'remise_value'>): Remise => ({ type: d.remise_type, value: d.remise_value });
-export const totalsOf = (d: Pick<Devis, 'lines' | 'price_mode' | 'remise_type' | 'remise_value'>): Totals => computeTotals(linesOf(d), d.price_mode, remiseOf(d));
+/** A validated devis keeps the amounts it was sent with: when its saved HT is not today's, it was calculated the way used before. */
+export function totalsOf(d: Pick<Devis, 'lines' | 'price_mode' | 'remise_type' | 'remise_value' | 'state' | 'total_ht'>): Totals {
+  const t = computeTotals(linesOf(d), d.price_mode, remiseOf(d));
+  return d.state === 'brouillon' || t.ht === d.total_ht ? t : computeTotals(linesOf(d), d.price_mode, remiseOf(d), true);
+}
 
 export const getDevis = (db: Database, id: number) => db.prepare('SELECT * FROM devis WHERE id = ?').bind(id).first<Devis>();
 /** The devis behind a client's link. */
@@ -181,21 +185,21 @@ const newToken = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Ui
 export async function validateDraft(db: Database, d: Devis, seen: string): Promise<boolean> {
   const c = await getCompany(db, d.company_id);
   if (!c) return false;
-  const now = new Date().toISOString(), token = newToken(), year = yearOf(now);
+  const now = new Date().toISOString(), token = newToken(), year = yearOf(now), t = totalsOf(d);
   const mine = '(SELECT id FROM devis WHERE token = ?)';
   const [updated] = await db.batch([
     // The number is taken inside the one statement that locks the draft, so two of them can never share one.
     d.previous_id === null
-      ? db.prepare(`UPDATE devis SET state = 'valide', issued_at = ?, updated_at = ?, token = ?, company = ?, year = ?, number = MAX(
+      ? db.prepare(`UPDATE devis SET state = 'valide', issued_at = ?, updated_at = ?, token = ?, company = ?, total_ht = ?, total_tva = ?, year = ?, number = MAX(
             COALESCE((SELECT MAX(o.number) FROM devis AS o WHERE o.company_id = devis.company_id AND o.year = ?), 0) + 1,
             COALESCE((SELECT first_number FROM companies WHERE id = devis.company_id AND first_year = ?), 1))
           WHERE id = ? AND state = 'brouillon' AND updated_at = ?`)
-        .bind(now, now, token, JSON.stringify(copyOf(c)), year, year, year, d.id, seen)
+        .bind(now, now, token, JSON.stringify(copyOf(c)), t.ht, t.tva, year, year, year, d.id, seen)
       // A new version keeps the number of the one it replaces.
-      : db.prepare(`UPDATE devis SET state = 'valide', issued_at = ?, updated_at = ?, token = ?, company = ?,
+      : db.prepare(`UPDATE devis SET state = 'valide', issued_at = ?, updated_at = ?, token = ?, company = ?, total_ht = ?, total_tva = ?,
             (year, number, version) = (SELECT p.year, p.number, p.version + 1 FROM devis AS p WHERE p.id = devis.previous_id)
           WHERE id = ? AND state = 'brouillon' AND updated_at = ? AND EXISTS (SELECT 1 FROM devis AS p WHERE p.id = devis.previous_id AND p.state = 'valide')`)
-        .bind(now, now, token, JSON.stringify(copyOf(c)), d.id, seen),
+        .bind(now, now, token, JSON.stringify(copyOf(c)), t.ht, t.tva, d.id, seen),
     // The version it replaces, only now: until here the client's link kept working.
     db.prepare(`UPDATE devis SET state = 'remplace' WHERE id = (SELECT previous_id FROM devis WHERE token = ?)`).bind(token),
     db.prepare(`INSERT INTO devis_events (devis_id, at, kind) SELECT id, ?, 'valide' FROM devis WHERE id = ${mine}`).bind(now, token),
