@@ -9,11 +9,13 @@ import { once, PAGE_SIZE, type Database } from './leads';
 export const PAYMENT_METHODS = ['Virement', 'Chèque', 'Espèces', 'Carte bancaire', 'Effet'] as const;
 export type FactureState = 'brouillon' | 'valide' | 'annulee';
 
-export interface FactureForm extends Omit<DevisForm, 'validity_days' | 'remise_type' | 'remise_value'> { due_days: number; payment_method: string }
-export interface Facture extends Omit<FactureForm, 'lines'>, Pick<Devis, 'remise_type' | 'remise_value'> {
+export interface FactureForm extends Omit<DevisForm, 'validity_days' | 'remise_type' | 'remise_value'> { due_days: number; payment_method: string; order_number: string }
+export interface Facture extends Omit<FactureForm, 'lines' | 'order_number'>, Pick<Devis, 'remise_type' | 'remise_value'> {
   id: number; devis_id: number | null; state: FactureState; year: number | null; number: number | null;
   created_at: string; updated_at: string; issued_at: string | null; sent_at: string | null;
   lines: string; total_ht: number; total_tva: number; total_ttc: number; token: string | null; company: string | null;
+  /** The client's bon de commande. Undefined until migrations/0004 has been applied: the field is then left out. */
+  order_number?: string;
   /** The sum of its payments. */
   paid: number;
 }
@@ -60,13 +62,13 @@ export async function factureCompany(db: Database, f: Pick<Facture, 'company' | 
   return f.company ? (JSON.parse(f.company) as CompanyCopy) : copyOf((await getCompany(db, f.company_id))!);
 }
 
-export function factureDoc(f: Facture, c: CompanyCopy, devisNumber: string): DevisDoc {
+export function factureDoc(f: Facture, c: CompanyCopy): DevisDoc {
   const totals = totalsOf(f);
   const at = f.issued_at ?? new Date().toISOString();
   const { logo_id, cachet_id, ...company } = c;
   const image = (id: number | null) => (id ? '/admin/images/' + id : '');
   return {
-    kind: 'facture', number: factureNumber(f), date: dayOf(at), validUntil: '', due: f.due_days ? dayOf(dueDay(f, at)) : 'à réception', reference: devisNumber && 'Devis N° ' + devisNumber, payment: f.payment_method,
+    kind: 'facture', number: factureNumber(f), date: dayOf(at), validUntil: '', due: f.due_days ? dayOf(dueDay(f, at)) : 'à réception', reference: f.order_number ? 'Bon de commande N° ' + f.order_number : '', payment: f.payment_method,
     company, logo: image(logo_id) || DEFAULT_LOGO, cachet: image(cachet_id), mark: markOf(company.name),
     client: { name: f.client_name, ice: f.client_ice, address: f.client_address, phone: f.client_phone },
     totals: { ...totals, lines: printedLines(totals.lines) }, remiseLabel: f.remise_value ? 'REMISE' + (f.remise_type === 'pct' ? ' ' + formatPercent(f.remise_value) : '') : '',
@@ -105,13 +107,13 @@ export async function factureFromDevis(db: Database, formId: string, d: Devis): 
 
 /** A new draft with what a cancelled facture said, to correct it. */
 export async function factureAgain(db: Database, formId: string, f: Facture): Promise<number | null> {
-  const now = new Date().toISOString();
+  const now = new Date().toISOString(), order = f.order_number === undefined ? '' : ', order_number';
   try {
     await once(db, [
       db.prepare(`INSERT INTO factures (form_id, devis_id, company_id, state, created_at, updated_at, client_name, client_ice, client_address, client_phone, client_email,
-          price_mode, due_days, payment_method, terms, remise_type, remise_value, lines, total_ht, total_tva, total_ttc, search)
+          price_mode, due_days, payment_method, terms, remise_type, remise_value, lines, total_ht, total_tva, total_ttc, search${order})
         SELECT ?, devis_id, company_id, 'brouillon', ?, ?, client_name, client_ice, client_address, client_phone, client_email,
-          price_mode, due_days, payment_method, terms, remise_type, remise_value, lines, total_ht, total_tva, total_ttc, search FROM factures WHERE id = ? AND state = 'annulee'`)
+          price_mode, due_days, payment_method, terms, remise_type, remise_value, lines, total_ht, total_tva, total_ttc, search${order} FROM factures WHERE id = ? AND state = 'annulee'`)
         .bind(formId, now, now, f.id),
     ]);
   } catch (e) {
@@ -123,12 +125,12 @@ export async function factureAgain(db: Database, formId: string, f: Facture): Pr
 
 /** Saves a draft. False when it is not a draft any more. The company of a devis stays, and so does its remise. */
 export async function saveFacture(db: Database, f: Facture, v: FactureForm): Promise<boolean> {
-  const t = computeTotals(v.lines, v.price_mode, remiseOf(f));
+  const t = computeTotals(v.lines, v.price_mode, remiseOf(f)), order = f.order_number === undefined ? [] : [v.order_number];
   const { meta } = await db.prepare(`UPDATE factures SET company_id = CASE WHEN devis_id IS NULL THEN ? ELSE company_id END, client_name = ?, client_ice = ?, client_address = ?, client_phone = ?, client_email = ?,
-      price_mode = ?, due_days = ?, payment_method = ?, terms = ?, lines = ?, total_ht = ?, total_tva = ?, total_ttc = ?, search = ?, updated_at = ?
+      price_mode = ?, due_days = ?, payment_method = ?, terms = ?, lines = ?, total_ht = ?, total_tva = ?, total_ttc = ?, search = ?, updated_at = ?${order.length ? ', order_number = ?' : ''}
     WHERE id = ? AND state = 'brouillon'`)
     .bind(v.company_id, v.client_name, v.client_ice, v.client_address, v.client_phone, v.client_email, v.price_mode, v.due_days, v.payment_method, v.terms,
-      JSON.stringify(v.lines), t.ht, t.tva, t.ttc, searchText(v.client_name, v.client_phone, v.client_email), new Date().toISOString(), f.id).run();
+      JSON.stringify(v.lines), t.ht, t.tva, t.ttc, searchText(v.client_name, v.client_phone, v.client_email), new Date().toISOString(), ...order, f.id).run();
   return meta.changes > 0;
 }
 

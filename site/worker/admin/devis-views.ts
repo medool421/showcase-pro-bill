@@ -161,7 +161,7 @@ ${field(errors, 'client_email', 'E-mail', v.client_email, 160, html`type="email"
 </fieldset>
 
 <fieldset class="panel"><legend class="h2">Livraison et installation</legend>
-<p class="muted small">Laissez un prix vide pour ne pas l’ajouter au devis. Tapez 0 si c’est offert. La ville apparaît avec la livraison.</p>
+<p class="muted small">Laissez un prix vide pour ne pas l’ajouter. Tapez 0 si c’est offert. La ville apparaît avec la livraison.</p>
 <div class="services">${SERVICES.map(([k, label]) => html`<div><label for="f-${k}">${label}, prix <span data-mode-name>TTC</span></label>
 <input id="f-${k}" name="${k}" value="${v[k]}" inputmode="decimal" maxlength="16" data-service="${label}"${errors[k] && html` aria-invalid="true" aria-describedby="e-${k}"`}>
 ${errors[k] && html`<p class="error" id="e-${k}">${errors[k]}</p>`}</div>${k === 'livraison' && citySelect(v.livraison_ville, errors.livraison_ville)}`)}</div>

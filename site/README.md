@@ -73,6 +73,7 @@ A facture starts from a validated devis (one per devis) or from nothing, and sha
 
 - **A validated facture never changes and is never deleted.** A mistake means cancelling it: it keeps its number, and a corrected draft can be made from it.
 - **Numbers** are a series of their own, one per company, from 1 each year. The first of the year is typed at validation, for a company that already has some elsewhere; the others follow without a gap.
+- **The client's bon de commande** is optional and printed under the date. It needs `migrations/0004_facture_bon_de_commande.sql`; the field is hidden until then.
 - **Validation** needs the company's address, ICE and IF.
 - **Payments** are recorded on the facture (several are possible, never more than its total). They give its status: à payer, payée en partie, payée, en retard. They are not on the PDF, which is stored at validation.
 

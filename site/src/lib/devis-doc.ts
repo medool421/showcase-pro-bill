@@ -18,7 +18,7 @@ export const MARK_NAME = 'Pro Billards SARL';
 
 export interface DevisDoc {
   kind: 'devis' | 'facture';
-  /** A facture's: "24/12/2026" or "à réception", "Devis N° 12/26", "Virement". Empty on a devis. */
+  /** A facture's: "24/12/2026" or "à réception", "Bon de commande N° 125" (if there is one), "Virement". Empty on a devis. */
   due: string;
   reference: string;
   payment: string;

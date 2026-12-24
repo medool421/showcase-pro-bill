@@ -61,7 +61,7 @@ async function route(c: Context): Promise<Response> {
   const isDraft = f.state === 'brouillon', live = f.state === 'valide';
   const [company, devis] = await Promise.all([factureCompany(db, f), f.devis_id ? getDevis(db, f.devis_id) : null]);
   const devisNumber = devis ? numberOf(devis) : '';
-  const doc = factureDoc(f, company, devisNumber);
+  const doc = factureDoc(f, company);
   const link = `${c.origin}/d/${f.token}`;
 
   const check = async (status: number, first = '1', error = '') => {
@@ -93,13 +93,13 @@ async function route(c: Context): Promise<Response> {
 
   if (isDraft) {
     if (action === '') {
-      const typed = { ...readDraft(field, form), payment_method: isMethod(field('payment_method')) ? field('payment_method') : '' };
+      const typed = { ...readDraft(field, form), payment_method: isMethod(field('payment_method')) ? field('payment_method') : '', order_number: field('order_number').replace(/\s+/g, ' ').slice(0, 40) };
       const companies = await listCompanies(db);
       const checked = checkDraft(f.devis_id ? { ...typed, company_id: String(f.company_id) } : typed, companies, 0);
       const errors: FactureErrors = checked.errors;
       if (!checked.values) return page(422, factureDraftPage(f, devisNumber, companies, await listPrices(db, true), typed, errors));
       const { validity_days, ...values } = checked.values;
-      if (!(await saveFacture(db, f, { ...values, due_days: validity_days, payment_method: typed.payment_method }))) return goTo(own);
+      if (!(await saveFacture(db, f, { ...values, due_days: validity_days, payment_method: typed.payment_method, order_number: typed.order_number }))) return goTo(own);
       return goTo(field('suite') === 'verifier' ? own + '/verifier' : f.devis_id ? '/admin/devis/' + f.devis_id : '/admin/factures');
     }
     if (action === 'supprimer') {

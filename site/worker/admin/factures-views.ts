@@ -10,7 +10,7 @@ import { dh, draftForm, field, SCRIPT, summary, type DraftErrors, type Typed } f
 import { ago, formId, layout, when } from './views';
 
 const IN = { section: 'factures' } as const;
-export interface FactureTyped extends Typed { payment_method: string }
+export interface FactureTyped extends Typed { payment_method: string; order_number: string }
 export type FactureErrors = DraftErrors & { payment_method?: string };
 
 export const factureName = (f: Pick<Facture, 'number' | 'year'>) => (f.number ? 'Facture ' + factureNumber(f) : 'Brouillon de facture');
@@ -58,7 +58,7 @@ export function typedFacture(f: Facture): FactureTyped {
   const { lines, livraison, installation, city } = splitServices(linesOf(f));
   return {
     company_id: String(f.company_id), client_name: f.client_name, client_ice: f.client_ice, client_address: f.client_address, client_phone: f.client_phone, client_email: f.client_email,
-    price_mode: f.price_mode, validity_days: String(f.due_days), terms: f.terms, payment_method: f.payment_method,
+    price_mode: f.price_mode, validity_days: String(f.due_days), terms: f.terms, payment_method: f.payment_method, order_number: f.order_number ?? '',
     livraison: livraison ? plainAmount(livraison.price) : '', installation: installation ? plainAmount(installation.price) : '', livraison_ville: city,
     lines: lines.slice(0, MAX_LINES).map((l) => ({ label: l.label, qty: String(l.qty), price: plainAmount(l.price) })),
   };
@@ -74,7 +74,8 @@ export function factureDraftPage(f: Facture, devisNumber: string, companies: Com
 ${Object.keys(errors).length > 0 && html`<p class="notice notice--warn" role="alert">La facture n’est pas encore enregistrée : corrigez les champs indiqués.</p>`}
 ${draftForm({
     own, companies, prices, v, errors, fixedCompany: !!f.devis_id, remise: remiseOf(f), note: 'La facture montre toujours les prix HT, la TVA et le total TTC.',
-    days: html`${field(errors, 'validity_days', 'À payer sous, en jours', v.validity_days, 3, html`inputmode="numeric"`, '0 : payable à réception.')}
+    days: html`${f.order_number !== undefined && field(errors, 'order_number', 'N° de bon de commande', v.order_number, 40, html``, 'Facultatif. Celui du client, s’il en a donné un.')}
+${field(errors, 'validity_days', 'À payer sous, en jours', v.validity_days, 3, html`inputmode="numeric"`, '0 : payable à réception.')}
 <div class="field"><label for="f-payment_method">Mode de règlement</label><select id="f-payment_method" name="payment_method"><option value="">Non précisé</option>${PAYMENT_METHODS.map((m) => html`<option${m === v.payment_method && html` selected`}>${m}</option>`)}</select></div>`,
   })}
 <p class="danger"><a href="${own}/supprimer">Supprimer ce brouillon</a></p>`, { script: SCRIPT, ...IN });
@@ -90,6 +91,7 @@ export function factureCheckPage(f: Facture, doc: DevisDoc, p: { problems: { tex
 <div class="stack stack--page split split--right">
 <section class="panel"><h2>Contenu</h2>
 ${summary(doc)}
+${doc.reference && html`<p>${doc.reference}</p>`}
 ${doc.payment && html`<p>Mode de règlement : ${doc.payment}</p>`}
 ${doc.terms && html`<p class="pre">${doc.terms}</p>`}</section>
 <section class="panel"><h2>Validation</h2>
@@ -162,7 +164,7 @@ ${summary(doc)}</section>
 <dl>
 <div><dt>Date</dt><dd>${doc.date}</dd></div>
 <div><dt>Échéance</dt><dd>${doc.due[0].toUpperCase() + doc.due.slice(1)}</dd></div>
-${[['Mode de règlement', doc.payment], ['Conditions', doc.terms], ['ICE du client', f.client_ice], ['Adresse', f.client_address], ['Téléphone', f.client_phone], ['E-mail', f.client_email]].map(([k, v]) => v && html`<div><dt>${k}</dt><dd class="pre">${v}</dd></div>`)}
+${[['N° de bon de commande', f.order_number], ['Mode de règlement', doc.payment], ['Conditions', doc.terms], ['ICE du client', f.client_ice], ['Adresse', f.client_address], ['Téléphone', f.client_phone], ['E-mail', f.client_email]].map(([k, v]) => v && html`<div><dt>${k}</dt><dd class="pre">${v}</dd></div>`)}
 ${live && html`<div><dt>Lien du client</dt><dd><a href="${p.link}" target="_blank" rel="noopener">${p.link}</a></dd></div>`}
 </dl></section>
 
