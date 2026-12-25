@@ -20,6 +20,13 @@ const p = product.data;
 const name = fullName(product, brand);
 /** The cloth colours this table's preview offers. */
 const cloths: readonly { id: string; label: string; hex: string }[] = CLOTH_PALETTES[p.clothTint?.palette ?? 'standard'];
+/** Every photo of the table, each with its own cloth layer when it has one. */
+const photos = p.images.map((image, i) => ({ ...image, tint: p.clothTint ? image.tint ?? (i === 0 ? p.clothTint.src : undefined) : undefined }));
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const distance = (a: string, b: string) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+/** The colour the page opens on: the main photo's own, or the closest one offered. */
+const shown = photos[0]?.clothColour;
+const startCloth = shown ? [...cloths].sort((a, b) => distance(a.hex, shown) - distance(b.hex, shown))[0] : cloths.find((c) => c.id === p.clothTint?.default);
 const kind = `${TYPE_LABELS[p.type]} ${feet(p.sizeFeet)}`;
 const facts = [
   ...p.keySpecs.map((s) => ({ label: s.label, value: s.value, missing: undefined as string | undefined })),
@@ -53,27 +60,41 @@ const facts = [
       </div>
       <div class="product__body">
         <div class="product__media">
-          <div class="product__photo">
-            <PhotoFrame image={p.images[0]} alt={name} ratio="4/3" priority sizes="(min-width: 900px) 58vw, 100vw"
-              hint="La table montée, vue de trois quarts, en lumière de salle."
-              tint={p.clothTint && p.images[0] ? p.clothTint.src : undefined}
-              tintColour={cloths.find((c) => c.id === p.clothTint?.default)?.hex} />
-            {p.images[0] && (
-              <button type="button" class="photo-zoom__open" data-zoom-open aria-haspopup="dialog">
-                <span class="ub-sr">Agrandir la photo</span>
-                <span class="photo-zoom__chip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"></path></svg>
-                </span>
-              </button>
+          <div class="product__photo" data-gallery>
+            <div class="gallery__track" data-gallery-track>
+              {(photos.length ? photos : [undefined]).map((photo, i) => (
+                <div class="gallery__slide" data-gallery-slide>
+                  <PhotoFrame image={photo} alt={name} ratio="4/3" priority={i === 0} sizes="(min-width: 900px) 58vw, 100vw"
+                    hint="La table montée, vue de trois quarts, en lumière de salle."
+                    tint={photo?.tint} tintColour={startCloth?.hex} />
+                  {photo && (
+                    <button type="button" class="photo-zoom__open" data-zoom-open aria-haspopup="dialog">
+                      <span class="ub-sr">{photos.length > 1 ? `Agrandir la photo ${i + 1}` : 'Agrandir la photo'}</span>
+                      <span class="photo-zoom__chip" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"></path></svg>
+                      </span>
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            {photos.length > 1 && (
+              <div class="gallery__thumbs" role="group" aria-label="Photos de la table">
+                {photos.map((photo, i) => (
+                  <button type="button" class="gallery__thumb" data-gallery-thumb aria-label={`Voir la photo ${i + 1} sur ${photos.length}`} aria-current={i === 0 ? 'true' : undefined}>
+                    <PhotoFrame image={{ ...photo, alt: '' }} ratio="4/3" sizes="96px" tint={photo.tint} tintColour={startCloth?.hex} />
+                  </button>
+                ))}
+              </div>
             )}
           </div>
-          {p.clothTint && p.images[0] && (
+          {photos.some((photo) => photo.tint) && (
             <fieldset class="cloth-picker" data-cloth-picker>
-              <legend>Couleur du tapis : <span data-cloth-name>{cloths.find((c) => c.id === p.clothTint!.default)?.label}</span></legend>
+              <legend>Couleur du tapis : <span data-cloth-name>{startCloth?.label}</span></legend>
               <div class="cloth-picker__list">
                 {cloths.map((c) => (
                   <label class="cloth-swatch" title={c.label}>
-                    <input type="radio" name="cloth" value={c.id} data-hex={c.hex} data-label={c.label} checked={c.id === p.clothTint!.default} />
+                    <input type="radio" name="cloth" value={c.id} data-hex={c.hex} data-label={c.label} checked={c.id === startCloth?.id} />
                     <span class="cloth-swatch__dot" style={`background: ${c.hex}`}></span>
                     <span class="ub-sr">{c.label}</span>
                   </label>
@@ -158,14 +179,31 @@ const facts = [
       if (location.hash === '#fiche') show(true);
     }
 
-    // Cloth colour preview: the chosen swatch recolours the cloth layer over the photo and names the colour.
+    // Several photos: they sit side by side and scroll one at a time (a finger does it natively); the small ones below
+    // go to a photo and show which is in view.
+    const track = document.querySelector<HTMLElement>('[data-gallery-track]');
+    const slides = [...document.querySelectorAll<HTMLElement>('[data-gallery-slide]')];
+    const thumbs = [...document.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')];
+    const current = () => (track ? Math.round(track.scrollLeft / (track.clientWidth || 1)) : 0);
+    const goTo = (i: number) => track?.scrollTo({ left: i * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => goTo(i)));
+    if (track && thumbs.length) {
+      track.addEventListener('scroll', () => {
+        const at = current();
+        thumbs.forEach((thumb, i) => (i === at ? thumb.setAttribute('aria-current', 'true') : thumb.removeAttribute('aria-current')));
+      }, { passive: true });
+    }
+
+    // Cloth colour preview: the chosen swatch recolours the cloth layer over every photo and names the colour. On a photo
+    // without a layer, it goes back to one that shows the colour.
     for (const picker of document.querySelectorAll<HTMLElement>('[data-cloth-picker]')) {
-      const tint = picker.closest('.product__media')?.querySelector<HTMLElement>('.cloth-tint');
+      const tints = [...(picker.closest('.product__media')?.querySelectorAll<HTMLElement>('.cloth-tint') ?? [])];
       const name = picker.querySelector<HTMLElement>('[data-cloth-name]');
       picker.addEventListener('change', (e) => {
         const input = e.target as HTMLInputElement;
-        if (!tint || input.name !== 'cloth') return;
-        tint.style.setProperty('--cloth', input.dataset.hex ?? '');
+        if (!tints.length || input.name !== 'cloth') return;
+        for (const tint of tints) tint.style.setProperty('--cloth', input.dataset.hex ?? '');
+        if (!slides[current()]?.querySelector('.cloth-tint')) goTo(slides.findIndex((s) => s.querySelector('.cloth-tint')));
         if (name) name.textContent = input.dataset.label ?? '';
       });
     }
@@ -176,8 +214,9 @@ const facts = [
     const dialog = document.querySelector<HTMLDialogElement>('[data-zoom-dialog]');
     const stage = dialog?.querySelector<HTMLElement>('[data-zoom-stage]');
     const hint = dialog?.querySelector<HTMLElement>('[data-zoom-hint]');
-    const opener = document.querySelector<HTMLButtonElement>('[data-zoom-open]');
-    if (dialog && stage && opener) {
+    const openers = document.querySelectorAll<HTMLButtonElement>('[data-zoom-open]');
+    if (dialog && stage && openers.length) {
+      let opener = openers[0];
       const ZOOM = 3;
       const touch = matchMedia('(hover: none)').matches;
       const verb = touch ? 'Touchez' : 'Cliquez';
@@ -202,9 +241,10 @@ const facts = [
         stage.scrollTop = frame.offsetTop + fy * width * 0.75 - py;
         if (hint) hint.textContent = on ? `${verb} à nouveau pour revenir` : `${verb} la photo pour zoomer`;
       };
-      opener.addEventListener('click', () => {
-        const source = opener.closest('.product__photo')?.querySelector<HTMLElement>('.ub-photo__frame');
+      for (const button of openers) button.addEventListener('click', () => {
+        const source = button.closest('[data-gallery-slide]')?.querySelector<HTMLElement>('.ub-photo__frame');
         if (!source) return;
+        opener = button;
         frame = source.cloneNode(true) as HTMLElement;
         frame.removeAttribute('style');
         // The enlarged view loads the photo's largest size.

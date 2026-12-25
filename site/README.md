@@ -90,7 +90,8 @@ Tables, brands, balls, cloths, installations and the pages' own pictures are edi
 - **Changing a field**: `../studio/schemas`, `scripts/lib/cms.mjs` and `src/content.config.ts` go together.
 - **Moving in** (once): `npm run content:export` in the studio, then `npx sanity dataset import content.ndjson production`. `npm run test:roundtrip` checks the whole way there and back without an account.
 - **Publishing rebuilds the site** through a Cloudflare deploy hook (the Worker's Settings > Builds > Deploy Hooks) called by a Sanity webhook. The hook's URL is a secret: never in the repository.
-- **Cloth colour preview** (`clothTint`): drawn for one exact photo. When a table's main photo changes, the site leaves the preview out until a new one is made.
+- **Table photos** (`scripts/lib/table-photo.mjs`): the product page shows every photo of a table, the first one also on the cards (the second one takes its place under the mouse). A cut-out photo that is not 4:3, or was cropped in Sanity, is framed like the others while the content is pulled; one cropped to a detail stays as cropped.
+- **Cloth colour preview** (`clothTint`): `clothTint.src` is a layer drawn by hand for one exact photo (`clothTint.photo`). Any other cut-out photo of such a table gets its layer while the content is pulled, found by the cloth's colour (`public/tapis/cms/`). A grey or black cloth cannot be found this way: that photo is shown without the preview.
 
 ## Search engines and AI assistants
 

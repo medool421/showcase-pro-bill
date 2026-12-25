@@ -9,17 +9,19 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { colourLogo, inkLogo } from './lib/brand-logo.mjs';
 import { QUERY, clean } from './lib/cms.mjs';
+import { clothLayer, frame, framing } from './lib/table-photo.mjs';
 
 const OUT = 'src/content-cms';
 const PHOTOS = 'src/assets/photos/cms';
 const LOGOS = 'src/assets/brands/cms';
+const LAYERS = 'public/tapis/cms';
 const MAX_WIDTH = 2560; // the widest photo the site serves (PHOTO_WIDTHS in src/lib/photos.ts)
 
 const settings = JSON.parse(await readFile('sanity.json', 'utf8'));
 const projectId = process.env.SANITY_PROJECT_ID || settings.projectId;
 const dataset = process.env.SANITY_DATASET || settings.dataset;
 const host = process.env.SANITY_API_URL || `https://${projectId}.api.sanity.io`; // SANITY_API_URL: the round-trip test
-await Promise.all([OUT, PHOTOS, LOGOS].map((d) => rm(d, { recursive: true, force: true })));
+await Promise.all([OUT, PHOTOS, LOGOS, LAYERS].map((d) => rm(d, { recursive: true, force: true })));
 if (!projectId) {
   console.log('[contenu] Sanity non configuré : contenu lu dans src/content.');
   process.exit(0);
@@ -49,7 +51,7 @@ for (const [kind, items] of Object.entries(result)) {
   const bad = ids.find((id, i) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id ?? '') || ids.indexOf(id) !== i);
   if (bad !== undefined) throw new Error(`Adresse manquante, invalide ou en double dans « ${kind} » : ${bad}`);
 }
-await Promise.all([`${OUT}/products`, `${OUT}/references`, PHOTOS, LOGOS].map((d) => mkdir(d, { recursive: true })));
+await Promise.all([`${OUT}/products`, `${OUT}/references`, PHOTOS, LOGOS, LAYERS].map((d) => mkdir(d, { recursive: true })));
 
 /** The picture's bytes as uploaded; a format the build cannot read (a phone's HEIC…) comes as JPEG. */
 const READABLE = ['jpg', 'jpeg', 'png', 'webp'];
@@ -122,14 +124,40 @@ const all = (list, make) => Promise.all((list ?? []).map(make));
 /** The asset's fingerprint, out of "image-<sha1>-2000x1500-webp". */
 const print = (img) => img?.id?.split('-')[1];
 
+/**
+ * A table's photo. A cut-out table is framed like the others (4:3, same size) unless it already is, or was cropped to
+ * show a detail. On a table with the cloth colour preview, the photo also gets its cloth's layer: the one drawn by hand
+ * (clothTint.src) for the photo it was made for, else one made here from the photo's colours, when they are clear enough.
+ */
+async function tablePhoto(img, name, clothTint) {
+  const plain = await photo(img, name);
+  if (!plain?.cutout) return plain;
+  const crop = img.crop && Object.values(img.crop).some((n) => n > 0) ? img.crop : undefined;
+  const drawn = clothTint?.src && clothTint.photo === print(img) ? await readFile(`public${clothTint.src}`) : undefined;
+  let data = await download(img);
+  const how = await framing(data, crop);
+  // Already as it should be, with its own layer: nothing to redo (the layer is clothTint.src). A detail keeps its cloth.
+  if (!how && (drawn || crop || !clothTint)) return { ...plain, ...(drawn && !crop && { drawn: true }) };
+  if (how) data = await frame(data, how, 'photo');
+  const made = clothTint && !drawn ? await clothLayer(data) : undefined;
+  if (!how && !made) return plain;
+  if (made) data = made.photo;
+  const layer = drawn ? await frame(drawn, how, 'layer') : made?.layer;
+  const file = `${createHash('sha1').update(data).digest('hex').slice(0, 20)}.webp`;
+  const { width, height } = await sharp(data).metadata();
+  await Promise.all([writeFile(`${PHOTOS}/${file}`, data), layer && writeFile(`${LAYERS}/${file}`, layer)]);
+  return { src: `photos/cms/${file}`, width, height, cutout: true, alt: plain.alt, ...(layer && { tint: `/tapis/cms/${file}` }), ...(made && { clothColour: made.colour }) };
+}
+
 const products = await all(result.products, async ({ datasheet, clothTint, ...p }) => {
-  const { photo: madeFor, ...tint } = clothTint ?? {};
-  const first = p.images?.[0];
-  const cropped = first?.crop && Object.values(first.crop).some((n) => n > 0);
   // The site builds a table's address from its brand: "rasson-apollo-ii" is /billard/rasson/apollo-ii.
   const id = p.id.startsWith(`${p.brand}-`) ? p.id : `${p.brand}-${p.id}`;
-  return { ...p, id, images: await all(p.images, (i) => photo(i, p.name)),
-    clothTint: madeFor && madeFor === print(first) && !cropped ? tint : undefined,
+  const images = await all(p.images, (i) => tablePhoto(i, p.name, clothTint));
+  // clothTint.src is the main photo's layer; every other photo carries its own.
+  const { photo: _, src, ...tint } = clothTint ?? {};
+  const onFirst = images[0]?.drawn;
+  images.forEach((i, n) => { if (i.drawn && n) i.tint = src; delete i.drawn; });
+  return { ...p, id, images, clothTint: onFirst ? { src, ...tint } : images.some((i) => i.tint) ? tint : undefined,
     datasheet: datasheet && { href: datasheet.href, meta: `PDF, ${(datasheet.size / 1e6).toFixed(1).replace('.', ',')} Mo` } };
 });
 const brands = await all(result.brands, async ({ logoColour, ...b }) => ({ ...b, logo: await logo({ ...b, logoColour }) }));

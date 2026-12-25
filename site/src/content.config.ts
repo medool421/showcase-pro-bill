@@ -19,6 +19,9 @@ const image = z.object({
   cutout: z.boolean().optional(),
 });
 
+/** A table's photo, with its cloth's layer when it has its own (see clothTint) and the colour the cloth has on it. */
+const tableImage = image.extend({ tint: z.string().optional(), clothColour: z.string().optional() });
+
 const spec = z.object({ label: z.string(), value: z.string() });
 
 /** The four client types the site names. Add one only once a real client of that type exists. */
@@ -68,7 +71,7 @@ const products = defineCollection({
     coinKind: z.enum(['mecanique', 'electronique']).optional(),
     /** The full datasheet on the product page, grouped. */
     specSections: z.array(z.object({ title: z.string(), rows: z.array(spec).min(1) })).default([]),
-    images: z.array(image).default([]),
+    images: z.array(tableImage).default([]),
     datasheet: z.object({ href: z.string(), meta: z.string() }).optional(),
     /** The line next to the quote button. Defaults to "Sur devis, selon la finition et la quantité". */
     quoteNote: z.string().optional(),
@@ -77,9 +80,10 @@ const products = defineCollection({
     /** A "Rupture de stock" badge on the product's card and page; the quote button stays. */
     outOfStock: z.boolean().default(false),
     /** Cloth colour preview on the product page: a layer in public/ (the cloth's shading in grey, transparent elsewhere,
-        same 4:3 framing as the first photo) and the colour the photo shows. */
+        same 4:3 framing as the first photo) and the colour the photo shows. The other photos carry their own layer
+        (images[].tint); so does the first one when `src` is absent. */
     clothTint: z.object({
-      src: z.string(),
+      src: z.string().optional(),
       /** The colours offered: "standard" (CLOTH_COLOURS) or "us", the American pool colours (CLOTH_COLOURS_US). */
       palette: z.enum(['standard', 'us']).default('standard'),
       /** The id, in that palette, of the colour the photo shows. */

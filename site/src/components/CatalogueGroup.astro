@@ -20,7 +20,7 @@ const count = group.products.length;
       p.data.images.length > 0 ? (
         <ProductCard name={p.data.name} href={productHref(p)} summary={p.data.summary} specs={p.data.keySpecs}
           tone="neutral"
-          image={p.data.images[0]} headingLevel={3} eager={first && i < 3} badge={p.data.bestSeller ? BEST_SELLER_LABEL : undefined}
+          image={p.data.images[0]} hoverImage={p.data.images[1]} headingLevel={3} eager={first && i < 3} badge={p.data.bestSeller ? BEST_SELLER_LABEL : undefined}
           stock={p.data.outOfStock ? OUT_OF_STOCK_LABEL : undefined} />
       ) : (
         <ProductCard name={p.data.name} href={productHref(p)} summary={p.data.summary} specs={p.data.keySpecs}

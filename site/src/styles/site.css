@@ -663,9 +663,18 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 @media (prefers-reduced-motion: reduce) { .cloth-tint__colour, .cloth-swatch__dot { transition: none; } }
 
 /* Product photo zoom: a button over the photo opens it full screen; a tap zooms in at that point, moving pans. */
-.product__photo { position: relative; }
+.product__photo { position: relative; display: grid; gap: var(--space-3); min-width: 0; }
+/* Several photos side by side, one in view at a time; the small ones below choose. */
+.gallery__track { display: flex; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.gallery__track::-webkit-scrollbar { display: none; }
+.gallery__slide { position: relative; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.gallery__thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.gallery__thumb { inline-size: 88px; padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-md); background: none; cursor: pointer; transition: border-color 150ms ease; }
+.gallery__thumb:hover { border-color: var(--line-strong); }
+.gallery__thumb[aria-current] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+.gallery__thumb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .photo-zoom__open { position: absolute; inset: 0; z-index: 1; display: block; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radius-md); }
-.photo-zoom__open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.photo-zoom__open:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .photo-zoom__chip { position: absolute; inset-block-end: var(--space-3); inset-inline-end: var(--space-3); display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--ink); border: 1px solid var(--line-strong); transition: background-color 200ms ease; }
 .photo-zoom__open:hover .photo-zoom__chip { background: var(--surface-raised); }
 /* The viewer fills the screen: the stage scrolls, so a zoomed photo pans with a finger (native scrolling) or follows the mouse. */
@@ -821,6 +830,15 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 /* Cards (products, brands' ranges, references): the photo eases in a little closer under the pointer. The frame clips it. */
 .ub-card .ub-photo__frame img, .ub-ref .ub-photo__frame img, .range-plan svg { transition: transform .6s var(--ease-settle); }
 .ub-card:hover .ub-photo__frame img, .ub-ref:hover .ub-photo__frame img, .ub-card:hover .range-plan svg { transform: scale(1.04); }
+/* A table with a second photo shows it while the mouse is over its card (or the keyboard on it). Not on touch screens,
+   where the picture is not even loaded. */
+.ub-photo__frame .ub-photo__second { display: none; }
+@media (hover: hover) {
+  .ub-card .ub-photo--swap .ub-photo__frame img { transition: opacity .35s ease, transform .6s var(--ease-settle); }
+  .ub-card .ub-photo--swap .ub-photo__second { display: block; position: absolute; inset: 0; opacity: 0; }
+  .ub-card:is(:hover, :has(:focus-visible)) .ub-photo--swap .ub-photo__frame img { opacity: 0; }
+  .ub-card:is(:hover, :has(:focus-visible)) .ub-photo--swap .ub-photo__frame .ub-photo__second { opacity: 1; }
+}
 /* The slideshow's photos keep their cross-fade (the card rule above would otherwise replace it). */
 .ub-card .card-slides .card-slides__slide { transition: opacity .4s ease, transform .6s var(--ease-settle); }
 

@@ -6,7 +6,7 @@ import Tag from './Tag.astro';
 interface Spec { label: string; value: string }
 interface Props {
   name: string; href: string; range?: string; tone?: 'baize' | 'neutral'; summary?: string; specs?: Spec[];
-  image?: Photo; priceNote?: string | false; moreLabel?: string; headingLevel?: 2 | 3; hint?: string;
+  image?: Photo; /** Shown instead of the first photo while the mouse is over the card. */ hoverImage?: Photo; priceNote?: string | false; moreLabel?: string; headingLevel?: 2 | 3; hint?: string;
   /** Anchor id, e.g. the first card of a category so /billard/rasson#pool-7-rasson lands on it. */
   id?: string;
   /** 4/3 for products (default), 3/2 for venues. */
@@ -18,13 +18,13 @@ interface Props {
   /** In the first screen (the first row of a grid): its photo loads at once instead of lazily. */
   eager?: boolean;
 }
-const { name, href, range, tone = 'baize', summary, specs = [], image, priceNote = 'Sur devis', moreLabel = 'Voir la fiche', headingLevel = 3, hint, id, ratio = '4/3', badge, stock, eager = false } = Astro.props;
+const { name, href, range, tone = 'baize', summary, specs = [], image, hoverImage, priceNote = 'Sur devis', moreLabel = 'Voir la fiche', headingLevel = 3, hint, id, ratio = '4/3', badge, stock, eager = false } = Astro.props;
 const H = `h${headingLevel}` as 'h2' | 'h3';
 ---
 <article class="ub-card ub-product" id={id}>
   {badge && <span class="best-badge best-badge--card">{badge}</span>}
   {stock && <span class="stock-badge stock-badge--card">{stock}</span>}
-  {Astro.slots.has('media') ? <slot name="media" /> : <PhotoFrame image={image} alt={name} ratio={ratio} hint={hint} eager={eager} sizes="(min-width: 1040px) 33vw, (min-width: 640px) 50vw, 100vw" />}
+  {Astro.slots.has('media') ? <slot name="media" /> : <PhotoFrame image={image} hover={hoverImage} alt={name} ratio={ratio} hint={hint} eager={eager} sizes="(min-width: 1040px) 33vw, (min-width: 640px) 50vw, 100vw" />}
   <div class="ub-card__body">
     {range && <Tag tone={tone}>{range}</Tag>}
     <H class="ub-card__title"><a href={href} class="ub-card__link">{name}</a></H>
