@@ -48,7 +48,7 @@ export function coinText(p: Product['data']): string | undefined {
   return p.coinKind && p.coinMechanism !== 'non' ? `${label}, ${COIN_KIND_LABELS[p.coinKind]}` : label;
 }
 
-/** The comparison rows, in order. Each reads one optional field; an empty one shows "À confirmer", or the row's own
+/** The comparison rows, in order. Each reads one optional field; an empty one is left out ("À confirmer" in demo mode), or shows the row's own
  * `missing` text for a value that is known not to be published anywhere (the weight: "-"). */
 export const COMPARE_ROWS: { key: keyof Product['data']['compare']; label: string; missing?: string }[] = [
   { key: 'playingSurface', label: 'Surface de jeu' },
@@ -60,7 +60,7 @@ export const COMPARE_ROWS: { key: keyof Product['data']['compare']; label: strin
   { key: 'weight', label: 'Poids', missing: '-' },
 ];
 
-/** What the site shows for a value the company has not given yet. */
+/** What demo mode shows for a value the company has not given yet. */
 export const TO_CONFIRM = 'À confirmer';
 
 export const DEFAULT_QUOTE_NOTE = 'Sur devis, selon la finition et la quantité';

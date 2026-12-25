@@ -12,7 +12,8 @@ const cards = groups.map(({ brand, sets }) => ({
 }));
 ---
 <Base title="Billes de billard au Maroc" crumbs={[{ label: 'Billes de billard', href: '/billes' }]}
-  description={`Jeux de billes de billard au Maroc${cards.length ? ', par marque : ' + list(cards.map((c) => c.name)) : ''}. Prix sur devis chez Pro Billard, à Casablanca.`}>
+  description={`Jeux de billes de billard au Maroc${cards.length ? ', par marque : ' + list(cards.map((c) => c.name)) : ''}. Prix sur devis chez Pro Billard, à Casablanca.`}
+  more={['Choisissez une marque pour voir ses jeux.']}>
   <div class="page-head billes-page">
     <div class="container">
       <div class="page-head__inner">

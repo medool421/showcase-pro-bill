@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import Tag from '../components/Tag.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import ToProvide from '../components/ToProvide.astro';
-import { published, quoteHref } from '../lib/site';
+import { DEMO, published, quoteHref } from '../lib/site';
 import { getBrandMarks } from '../lib/brands';
 
 const brands = published(await getCollection('brands'))
@@ -37,7 +37,9 @@ const logos = new Map((await getBrandMarks()).map((m) => [m.id, m.logo]));
                   // One-colour logos are redrawn in the ink colour, as on the home page, so they read in both themes.
                   ? <span class="brand__mark" role="img" aria-label={logos.get(b.id)!.alt}
                       style={`--logo-src: url(${JSON.stringify(logos.get(b.id)!.src)})`}></span>
-                  : <span class="brand__logo-empty" role="img" aria-label={`Logo de ${b.data.name} à fournir`}>Logo à fournir</span>}
+                  : DEMO
+                  ? <span class="brand__logo-empty" role="img" aria-label={`Logo de ${b.data.name} à fournir`}>Logo à fournir</span>
+                  : <span class="brand__logo-empty">{b.data.name}</span>}
               </div>
               <div class="brand__body">
                 {b.data.categories.length > 0 && <Tag tone="neutral">{b.data.categories.map((c, i) => (i ? c.toLowerCase() : c)).join(', ')}</Tag>}

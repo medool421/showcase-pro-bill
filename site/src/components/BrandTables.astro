@@ -20,7 +20,7 @@ const models = current.map((p) => p.data.name);
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
 <Base title={`Tables de ${kind} ${name} au Maroc`}
-  description={`Tables de ${kind} ${name} au Maroc${models.length ? ' : ' + list(models) : ''}. ${brand.data.exclusive ? `Pro Billard, à Casablanca, est le distributeur officiel et exclusif de ${name}. ` : ''}Livraison et installation partout au Maroc par Pro Billard. Prix sur devis.`}
+  description={`Tables de ${kind} ${name} au Maroc${models.length ? ' : ' + list(models) : ''}. ${brand.data.exclusive ? `Pro Billard, à Casablanca, est le distributeur officiel et exclusif de ${name}. ` : 'Pour clubs, cafés et hôtels. '}Livraison et installation partout au Maroc par Pro Billard. Prix sur devis.`}
   crumbs={[{ label: type === 'snooker' ? 'Snooker' : 'Billard', href: BRAND_PATH[type] }, { label: name, href: brandHref(type, brand.id) }]}>
   <div class="page-head">
     <div class="container">

@@ -1,6 +1,7 @@
 ---
 // A product page, under its brand: /billard/rasson/apollo-ii, /snooker/xingpai/s101 (see productHref). Every comparison
-// field is listed; one the company has not given yet reads "À confirmer". The quote form below carries the model's full name.
+// field is listed; one the company has not given yet is left out, or reads "À confirmer" in demo mode. The quote form below
+// carries the model's full name.
 import Base from '../layouts/Base.astro';
 import Button from './Button.astro';
 import PhotoFrame from './PhotoFrame.astro';
@@ -34,10 +35,11 @@ const facts = [
   ...COMPARE_ROWS.filter((r) => !p.keySpecs.some((s) => s.label === r.label)).map((r) => ({ label: r.label, value: p.compare[r.key], missing: r.missing })),
   // Coin mechanisms are for the small bar tables: 8FT and larger tables never mention one.
   ...(p.sizeFeet < 8 ? [{ label: 'Monnayeur', value: coinText(p), missing: undefined }] : []),
-];
+].filter((f) => DEMO || f.value || f.missing);
 ---
 <Base title={`${name} : ${tableKind(product)} au Maroc`} image={p.images[0]} jsonLd={[tableLd(product, brand)]}
   description={p.summary ? `${name}, ${tableKind(product)} au Maroc. ${p.summary}` : `${name}, ${tableKind(product)}, livrée et installée partout au Maroc. Prix sur devis.`}
+  more={['Livraison et installation partout au Maroc.', 'Prix sur devis.']}
   crumbs={[
     p.type === 'snooker' ? { label: 'Snooker', href: SNOOKER_HREF } : { label: 'Billard', href: '/billard' },
     { label: brand.data.name, href: brandHref(p.type, brand.id) },

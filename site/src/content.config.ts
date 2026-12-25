@@ -35,7 +35,7 @@ export const coinMechanism = z.enum(['serie', 'option', 'non']);
 
 /**
  * The spec fields every product page lists, all optional. A value the company has not given stays empty and the site
- * shows "À confirmer": fill one in only from the company or the manufacturer's official site, never from memory.
+ * is left out of the page ("À confirmer" in demo mode): fill one in only from the company or the manufacturer's official site, never from memory.
  */
 const compare = z.object({
   playingSurface: z.string(),

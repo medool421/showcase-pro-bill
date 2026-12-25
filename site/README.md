@@ -17,7 +17,7 @@ Copy `.env.example` to `.env`. Every setting is optional during development.
 
 | Variable | Effect |
 | --- | --- |
-| `PUBLIC_DEMO_MODE` | `true` by default: shows the "version de travail" notice, the "À fournir" markers and unanswered FAQ entries, includes entries marked `"sample": true`, and simulates the quote form when no endpoint is set. Set to `false` for launch: all of these disappear. |
+| `PUBLIC_DEMO_MODE` | Off unless set to `true`. On, it shows the "À fournir" and "À confirmer" markers and unanswered FAQ entries, includes entries marked `"sample": true`, and simulates the quote form when no endpoint is set. For work on this site only: never set it to `true` in Cloudflare's build variables, or visitors see all of these. |
 | `PUBLIC_QUOTE_ENDPOINT` | The URL the quote form posts its JSON to: `/api/devis` on Cloudflare. Without it, and outside demo mode, the form shows its failure message. |
 
 ## Hosting (Cloudflare)
@@ -32,7 +32,7 @@ The quote form posts to `/api/devis`, handled by `worker/devis.ts`. It checks th
 
 Two kinds of settings, both in the Cloudflare dashboard, never in the repository:
 
-- **Build variable** (Settings > Builds > Variables and secrets): `PUBLIC_QUOTE_ENDPOINT=/api/devis`. The form reads it when the site is built. Set it only once Brevo works: until then the form stays in demo mode.
+- **Build variable** (Settings > Builds > Variables and secrets): `PUBLIC_QUOTE_ENDPOINT=/api/devis`. The form reads it when the site is built. Set it only once Brevo works: without it the form shows its failure message.
 - **Runtime variables and secrets** (Settings > Variables and secrets). `keep_vars` in `wrangler.jsonc` stops a deploy from erasing them.
 
 | Variable | Effect |
@@ -100,6 +100,7 @@ Tables, brands, balls, cloths, installations and the pages' own pictures are edi
 - **`/llms.txt`** gives AI assistants the same facts as plain text, in French with an English summary. It rebuilds itself.
 - **`/billard-casablanca`** exists because the company is there. Do not copy it for other cities: Google treats that as spam.
 - **`/dimensions-table-billard`** gives table and room sizes as text. The rooms come from `src/lib/room.ts`, like the planner's; the FAQ and `/billard-casablanca` repeat three of them by hand: change them together.
+- **Old addresses and caching**: `public/_redirects` sends `/billards` to `/billard` for good, and `public/_headers` lets browsers keep the files in `/_astro/` for a year. Cloudflare reads both; `npm run dev` does not.
 - **Addresses have no final slash.** `trailingSlash` in `astro.config.mjs` and `html_handling` in `wrangler.jsonc` go together.
 - **Hours** in `company.json` are written twice, for visitors and for search engines: change both. Name, address and phone must read the same as on the company's Google Business Profile.
 

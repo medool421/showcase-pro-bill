@@ -24,7 +24,7 @@ const references = published(await getCollection('references'))
   .sort((a, b) => a.data.order - b.data.order);
 const others = all.filter((o) => o.id !== solution.id);
 ---
-<Base title={`Tables de billard pour ${s.name.toLowerCase()} au Maroc`} description={`${s.intro} Prix sur devis.`} image={image}
+<Base title={`Tables de billard pour ${s.name.toLowerCase()} au Maroc`} description={`${s.intro} Prix sur devis.`} more={['Livraison et installation partout au Maroc.']} image={image}
   crumbs={[{ label: 'Par établissement', href: '/solutions' }, { label: s.name, href: `/solutions/${solution.id}` }]}>
   <div class="container product">
     <nav class="crumbs" aria-label="Fil d’Ariane">

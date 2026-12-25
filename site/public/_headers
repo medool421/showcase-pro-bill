@@ -1,0 +1,4 @@
+# Extra headers, read by Cloudflare for the static files.
+# Files in /_astro/ (styles, scripts, photos) get a new name when they change: browsers can keep them for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -15,6 +15,11 @@ export function clip(text: string, max = 165) {
   return sentence > max * 0.6 ? cut.slice(0, sentence + 1) : cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:.(]+$/, '') + '…';
 }
 
+/** Adds each sentence that still fits to a short description, so it fills the space Google gives it. */
+export function fill(text: string, sentences: string[], max = 165) {
+  return sentences.reduce((d, s) => (d.endsWith('.') && !d.includes(s) && d.length + 1 + s.length <= max ? `${d} ${s}` : d), clip(text, max));
+}
+
 const BUSINESS_ID = absolute('/#entreprise');
 export type JsonLd = Record<string, unknown>;
 export interface Crumb { label: string; href: string }

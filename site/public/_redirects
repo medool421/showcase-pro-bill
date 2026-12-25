@@ -1,0 +1,3 @@
+# Permanent redirects, read by Cloudflare. The pool catalogue moved from /billards to /billard.
+/billards /billard 301
+/billards/* /billard/:splat 301

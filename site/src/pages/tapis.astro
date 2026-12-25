@@ -14,7 +14,7 @@ const cloths = (await getCollection('cloths'))
   .sort((a, b) => a.data.order - b.data.order);
 // A brand whose ranges are not in the CMS yet is still presented, from its description.
 const pending = (await getCollection('brands')).filter((b) => b.data.categories.includes('Draps de billard') && b.data.description && !cloths.some((c) => c.data.brand.id === b.id));
-const names = cloths.map((c) => marks.get(c.data.brand.id)!.name);
+const names = [...cloths.map((c) => marks.get(c.data.brand.id)!.name), ...pending.map((b) => b.data.name)];
 ---
 <Base title="Tapis de billard au Maroc" crumbs={[{ label: 'Tapis de billard', href: '/tapis' }]}
   description={`Tapis (draps) de billard au choix pour votre table${names.length ? ' : ' + names.join(', ') : ''}. Remplacement du tapis par Pro Billard, à Casablanca. Prix sur devis.`}>
@@ -40,7 +40,9 @@ const names = cloths.map((c) => marks.get(c.data.brand.id)!.name);
                     ? <img src={m.logo.src} alt={m.logo.alt} loading="lazy" decoding="async" />
                     : m.logo
                     ? <span class="brand__mark" role="img" aria-label={m.logo.alt} style={`--logo-src: url(${JSON.stringify(m.logo.src)})`}></span>
-                    : <span class="brand__logo-empty" role="img" aria-label={`Logo de ${m.name} à fournir`}>Logo à fournir</span>}
+                    : DEMO
+                    ? <span class="brand__logo-empty" role="img" aria-label={`Logo de ${m.name} à fournir`}>Logo à fournir</span>
+                    : <span class="brand__logo-empty">{m.name}</span>}
                 </div>
                 <div class="brand__body">
                   <h2 class="heading">{m.name}</h2>

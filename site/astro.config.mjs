@@ -15,10 +15,5 @@ export default defineConfig({
   // MapLibre (the Réalisations map) finds its worker file next to its own code; Vite's dependency bundling in dev
   // would move the code and lose the worker, so it is left as it is.
   vite: { optimizeDeps: { exclude: ['maplibre-gl'] } },
-  // The pool catalogue moved from /billards to /billard: old links still land on the right page.
-  redirects: {
-    '/billards': '/billard',
-    '/billards/[brand]': '/billard/[brand]',
-    '/billards/[brand]/[model]': '/billard/[brand]/[model]',
-  },
+  // Old addresses (/billards) are redirected by Cloudflare: public/_redirects.
 });

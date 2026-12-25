@@ -14,10 +14,13 @@ export const getStaticPaths = (async () =>
 interface Props { group: BallBrand }
 const { brand, sets } = Astro.props.group;
 const name = brand.data.name;
+/** The first sentence of the brand's presentation. */
+const presentation = brand.data.description?.match(/^.*?\.(?=\s|$)/)?.[0];
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
 <Base title={`Billes de billard ${name} au Maroc`} crumbs={[{ label: 'Billes de billard', href: '/billes' }, { label: name, href: ballBrandHref(brand.id) }]}
-  description={`Jeux de billes de billard ${name} au Maroc${sets.length ? ' : ' + list(sets.map((s) => s.data.name)) : ''}. Prix sur devis chez Pro Billard, à Casablanca.`}>
+  description={`Jeux de billes de billard ${name} au Maroc${sets.length ? ' : ' + list(sets.map((s) => s.data.name)) : ''}. Prix sur devis chez Pro Billard, à Casablanca.`}
+  more={presentation ? [presentation] : []}>
   <div class="page-head billes-page">
     <div class="container">
       <nav class="crumbs" aria-label="Fil d’Ariane">

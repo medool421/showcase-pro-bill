@@ -1,7 +1,7 @@
 // Site-wide settings and navigation. Everything here is French; Arabic and English come later.
 
-/** Demo mode: shows the sample-content notice, includes entries marked `sample`, and simulates the quote form without an endpoint. Off with PUBLIC_DEMO_MODE=false. */
-export const DEMO = import.meta.env.PUBLIC_DEMO_MODE !== 'false';
+/** Demo mode, for work on this site only: shows what the company still has to supply, includes entries marked `sample`, and simulates the quote form without an endpoint. Off unless PUBLIC_DEMO_MODE=true, so visitors never see these notes by accident. */
+export const DEMO = import.meta.env.PUBLIC_DEMO_MODE === 'true';
 /** Where the quote form posts its JSON. Empty until the serverless function exists. */
 export const QUOTE_ENDPOINT: string = import.meta.env.PUBLIC_QUOTE_ENDPOINT || '';
 import company from '../data/company.json';

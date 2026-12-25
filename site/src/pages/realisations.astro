@@ -9,7 +9,8 @@ const references = published(await getCollection('references')).sort((a, b) => b
 const cities = [...new Set(references.map((r) => r.data.city))].sort((a, b) => a.localeCompare(b, 'fr'));
 ---
 <Base title="Clubs de billard équipés au Maroc" crumbs={[{ label: 'Réalisations', href: '/realisations' }]}
-  description={`Les clubs de billard et de snooker équipés par Pro Billard au Maroc${cities.length > 1 ? ` : ${cities.slice(0, -1).join(', ')} et ${cities.at(-1)}` : ''}.`}>
+  description={`Les clubs de billard et de snooker équipés par Pro Billard au Maroc${cities.length > 1 ? ` : ${cities.slice(0, -1).join(', ')} et ${cities.at(-1)}` : ''}.`}
+  more={['Choisissez une ville pour les découvrir.']}>
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
