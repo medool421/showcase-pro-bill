@@ -1,8 +1,10 @@
 ---
 // A photo in a fixed-ratio frame. Local photos ("photos/..." srcs) go through Astro's <Image> (WebP, srcset); any other
-// src stays a plain <img>. Until a photo exists, the frame shows an empty slot that says what to shoot.
+// src stays a plain <img>. Until a photo exists, visitors read "Photo à venir" in
+// an empty slot; in demo mode the slot says what to shoot.
 import { Image } from 'astro:assets';
 import TableDrawing from './TableDrawing.astro';
+import { DEMO } from '../lib/site';
 import { localImage, widthsFor, type Photo } from '../lib/photos';
 export type { Photo };
 /** priority: the page's main photo (eager, high fetch priority). eager: a photo that may be in the first screen, such
@@ -28,12 +30,12 @@ const onScreen = !priority && eager ? { 'data-eager-on-screen': '' } : {};
       <img src={image.src} srcset={image.srcset} sizes={image.sizes ?? sizes} alt={image.alt} width={image.width} height={image.height}
         loading={loading} decoding="async" fetchpriority={fetchpriority} {...onScreen} />
     ) : (
-      <div class="ub-photo__empty" role="img" aria-label={'Emplacement photo' + (label ? ' : ' + label : '')}>
+      <div class="ub-photo__empty" role="img" aria-label={'Photo à venir' + (label ? ' : ' + label : '')}>
         {['ss', 'se', 'es', 'ee'].map((m) => <i class={`ub-photo__mark ub-photo__mark--${m}`} />)}
         <TableDrawing />
-        <span class="ub-photo__note">Photo réelle à fournir</span>
-        <span class="ub-photo__hint">{hint ?? 'Atelier, table ou salle installée. Pas d’image de stock.'}</span>
-        <span class="ub-photo__format">Format {ratio.replace('/', ':')}</span>
+        <span class="ub-photo__note">{DEMO ? 'Photo réelle à fournir' : 'Photo à venir'}</span>
+        {DEMO && <span class="ub-photo__hint">{hint ?? 'Atelier, table ou salle installée. Pas d’image de stock.'}</span>}
+        {DEMO && <span class="ub-photo__format">Format {ratio.replace('/', ':')}</span>}
       </div>
     )}
     {image && hoverMeta && (
