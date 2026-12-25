@@ -1,6 +1,7 @@
 // The site's content (site/src/content) as a file Sanity can import, pictures included. Run once, to move in:
 //   npm run content:export
 //   npx sanity dataset import content.ndjson production
+// With --site-images, only "Images du site", in site-images.ndjson.
 // Importing again over edited content would undo the edits: --missing (add only what is not there) is the safe way.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -20,7 +21,22 @@ const slug = (current) => ({ _type: 'slug', current });
 const brandRef = (id) => ({ _type: 'reference', _ref: `brand-${id}` });
 const real = (list) => list.filter((x) => !x.sample).map(({ sample, ...x }) => x);
 
-const docs = [
+// The home photo is the original picture: its crop is the computer's framing, its hotspot the middle of the phone's.
+const venue = Object.fromEntries(read('solutions.json').map((s) => [s.id, s.image && image(s.image)]));
+const company = JSON.parse(readFileSync(resolve(site, 'src/data/company.json'), 'utf8'));
+const siteImages = {
+  _id: 'siteImages', _type: 'siteImages',
+  hero: {
+    ...image({ src: 'photos/accueil/hero.jpg', alt: company.heroPhoto.alt }),
+    crop: { _type: 'sanity.imageCrop', left: 248 / 2675, right: 227 / 2675, top: 266 / 1504, bottom: 0 },
+    hotspot: { _type: 'sanity.imageHotspot', x: 1300.5 / 2675, y: 885 / 1504, width: 0.4, height: 0.8 },
+  },
+  clubs: venue.clubs, salles: venue['salles-de-jeux'], cafes: venue.cafes, hotels: venue.hotels,
+};
+
+const only = process.argv.includes('--site-images');
+const docs = only ? [siteImages] : [
+  siteImages,
   ...real(read('brands.json')).map(({ id, logo, logoNote, ...b }) => ({ _id: `brand-${id}`, _type: 'brand', slug: slug(id), ...b, ...(logo && { logo: image({ src: logo.src }), logoColour: !!logo.colour }) })),
   ...real(folder('products')).map(({ id, brand, keySpecs, specSections, images, clothTint, ...p }) => ({
     _id: `product-${id}`, _type: 'product', slug: slug(id), brand: brandRef(brand), ...p,
@@ -31,6 +47,6 @@ const docs = [
   ...real(read('cloths.json')).map(({ id, brand, ranges, ...c }) => ({ _id: `cloth-${id}`, _type: 'cloth', brand: brandRef(brand), ...c, ranges: key(ranges, 'range', (r) => ({ ...r, colours: key(r.colours, 'colour') })) })),
   ...real(folder('references')).map(({ id, location, logo, images, ...r }) => ({ _id: `installation-${id}`, _type: 'installation', slug: slug(id), ...r, ...(location && { location: { _type: 'geopoint', ...location } }), logo: image(logo), images: key(images, 'image', image) })),
 ];
-const out = resolve(here, '../content.ndjson');
+const out = resolve(here, only ? '../site-images.ndjson' : '../content.ndjson');
 writeFileSync(out, docs.map((d) => JSON.stringify(d)).join('\n') + '\n');
 console.log(`${docs.length} fiches dans ${out}`);

@@ -51,7 +51,9 @@ const norm = (v, k) => Array.isArray(v) ? v.map((x) => norm(x)) : v && typeof v 
 let bad = 0;
 const load = (dir) => {
   const at = (p) => resolve(site, 'src', dir, p), json = (p) => JSON.parse(readFileSync(at(p), 'utf8'));
+  const pages = existsSync(at('site-images.json')) ? json('site-images.json').solutions : Object.fromEntries(json('solutions.json').map((s) => [s.id, s.image]));
   return Object.fromEntries([
+    ...Object.entries(pages ?? {}).map(([id, { position, ...x }]) => [`site-images/${id}`, x]),
     ...['products', 'references'].flatMap((d) => readdirSync(at(d)).map((f) => [`${d}/${f}`, json(`${d}/${f}`)])),
     ...['brands', 'balls', 'cloths'].flatMap((n) => (existsSync(at(`${n}.json`)) ? json(`${n}.json`) : []).map((x) => [`${n}/${x.id}`, x])),
   ]);
@@ -62,5 +64,9 @@ for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
   const a = JSON.stringify(norm(before[k])), b = JSON.stringify(norm(after[k]));
   if (a !== b) { bad++; console.log(`DIFFÉRENT ${k}\n  avant ${a?.slice(0, 600)}\n  après ${b?.slice(0, 600)}`); }
 }
+// The home photo is cropped again on the way: its two versions must have the size of the site's own.
+const home = JSON.parse(readFileSync(resolve(site, 'src/content-cms/site-images.json'), 'utf8')).hero;
+const sizes = await Promise.all([home?.src, home?.srcPortrait].map(async (src) => { const m = await sharp(resolve(site, 'src/assets', src ?? '')).metadata(); return `${m.width}x${m.height}`; }));
+if (!process.argv.includes('--live') && sizes.join() !== '2200x1238,1203x1504') { bad++; console.log(`DIFFÉRENT photo d’accueil : ${sizes}`); }
 console.log(bad ? `${bad} fiches différentes.` : `Identique : ${Object.keys(after).length} fiches.`);
 process.exit(bad ? 1 : 0);

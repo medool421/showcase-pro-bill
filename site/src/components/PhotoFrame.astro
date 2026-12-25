@@ -20,7 +20,7 @@ const onScreen = !priority && eager ? { 'data-eager-on-screen': '' } : {};
 <figure class:list={['ub-photo', image?.cutout && 'ub-photo--cutout', cls]}>
   <div class="ub-photo__frame" style={`aspect-ratio: ${ratio.replace('/', ' / ')}`}>
     {image && meta ? (
-      <Image src={meta} alt={image.alt} widths={widthsFor(meta)} sizes={sizes} format="webp" quality={80}
+      <Image src={meta} alt={image.alt} widths={widthsFor(meta)} sizes={sizes} format="webp" quality={80} style={image.position && `object-position: ${image.position}`}
         loading={loading} decoding="async" fetchpriority={fetchpriority} {...onScreen} />
     ) : image ? (
       <img src={image.src} srcset={image.srcset} sizes={image.sizes ?? sizes} alt={image.alt} width={image.width} height={image.height}

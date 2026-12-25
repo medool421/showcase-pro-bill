@@ -7,8 +7,9 @@ import SiteFooter from '../components/SiteFooter.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { ClientRouter, fade } from 'astro:transitions';
 import { getImage } from 'astro:assets';
-import { COMPANY, SITE_NAME } from '../lib/site';
+import { SITE_NAME } from '../lib/site';
 import { localImage, type Photo } from '../lib/photos';
+import { HERO } from '../lib/site-images';
 import { absolute, breadcrumbLd, businessLd, clip, jsonLdText, websiteLd, type Crumb, type JsonLd } from '../lib/seo';
 import { THEME_COLORS, THEME_KEY } from '../lib/theme';
 
@@ -37,7 +38,7 @@ const shareImage = async (photo: { src: string; cutout?: boolean } | undefined) 
     src: file, width: 1200, height: 630, format: 'jpg', quality: 80, fit: photo?.cutout ? 'contain' : 'cover', background: THEME_COLORS.light,
   })).src);
 };
-const homeShare = await shareImage(COMPANY.heroPhoto);
+const homeShare = await shareImage(HERO);
 const ownShare = await shareImage(image);
 const share = ownShare ?? homeShare;
 const structured = canonical

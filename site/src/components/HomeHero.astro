@@ -1,17 +1,18 @@
 ---
 // The home page's first screen, always in Salle (dark) whatever the theme. Behind everything, the hero photo
-// (company.json heroPhoto: the 16:9 crop from 600px, the 4:5 crop below) under a dark overlay on the text side; without
+// (HERO in lib/site-images.ts: the 16:9 crop from 600px, the 4:5 crop below) under a dark overlay on the text side; without
 // a photo, a 9-foot table seen from above under its lamp. Below 900px the words sit over the top of the picture (the
 // ceiling) and the table shows beneath them; from 900px the picture fills the hero and the words sit on the start side.
 // No JavaScript. The only motion is the lamp coming on once, and it is off under reduced motion.
 import Button from './Button.astro';
-import { COMPANY, QUOTE_HREF } from '../lib/site';
+import { QUOTE_HREF } from '../lib/site';
+import { HERO } from '../lib/site-images';
 import { Image, getImage } from 'astro:assets';
 import { localImage, widthsFor } from '../lib/photos';
 
 // The photo: Astro's <Image> renders the phone crop, and a <source> swaps in the 16:9 crop from 600px.
 // A photo that is not a local file (later, from the CMS) is shown as a plain <img>.
-const hp = COMPANY.heroPhoto;
+const hp = HERO;
 const wide = localImage(hp?.src);
 const tall = localImage(hp?.srcPortrait) ?? wide;
 const wideSet = wide && tall !== wide ? await getImage({ src: wide, widths: widthsFor(wide), format: 'webp', quality: 80 }) : undefined;
@@ -32,7 +33,7 @@ const headString = R + 2 * pitch;
     {hp && tall ? (
       <picture>
         {wideSet && wide && <source media="(min-width: 600px)" srcset={wideSet.srcSet.attribute} sizes="100vw" width={wide.width} height={wide.height} />}
-        <Image class="home-hero__photo" src={tall} alt={hp.alt} widths={widthsFor(tall)} sizes="100vw" format="webp" quality={80}
+        <Image class="home-hero__photo" src={tall} alt={hp.alt} widths={widthsFor(tall)} sizes="100vw" format="webp" quality={80} style={hp.position && `--photo-focus: ${hp.position}`}
           loading="eager" decoding="async" fetchpriority="high" />
       </picture>
     ) : hp ? (

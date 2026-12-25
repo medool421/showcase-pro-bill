@@ -93,6 +93,7 @@ img { max-width: 100%; }
 @media (min-width: 600px) {
   .home-hero { --hh-drop: calc(var(--space-32) + var(--space-8)); }
   .home-hero__media { aspect-ratio: 16 / 9; }
+  .home-hero__photo { object-position: var(--photo-focus, 50% 50%); }
   .home-hero__table { width: 32%; top: 18%; }
 }
 @media (min-width: 900px) {

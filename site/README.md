@@ -81,9 +81,10 @@ To try it locally: copy `.dev.vars.example` to `.dev.vars`, set `PUBLIC_QUOTE_EN
 
 ## Content (Sanity)
 
-Tables, brands, balls, cloths and installations are edited in the studio (`../studio`, its own `npm install`). The quote requests never go there: the dataset is public, they stay in `/admin`.
+Tables, brands, balls, cloths, installations and the pages' own pictures are edited in the studio (`../studio`, its own `npm install`). The quote requests never go there: the dataset is public, they stay in `/admin`.
 
 - **At each build**, `scripts/pull-content.mjs` reads the published content and writes it as the same JSON as `src/content/`, into `src/content-cms/` (pictures into `src/assets/*/cms/`; none of it is committed). `src/content.config.ts` reads that folder when it exists, so no page knows about Sanity. If Sanity is down, empty or has an invalid address, the build stops and the site online stays as it was.
+- **Images du site** is a single document for the home photo, the Solutions pages, À propos and Services (`src/lib/site-images.ts`). A picture left empty there falls back to the one in the code. From one home photo, the computer gets the crop chosen in Sanity and the phone a 4:5 version around the chosen point. To fill it the first time: `npm run content:export -- --site-images` in the studio, then `npx sanity dataset import site-images.ndjson production --missing`.
 - **Locally**: `npm run content:pull` brings the current content in for `npm run dev`.
 - **Going back**: empty `projectId` in `sanity.json`, and the site is built from `src/content/` again (as it was on the day of the move).
 - **Changing a field**: `../studio/schemas`, `scripts/lib/cms.mjs` and `src/content.config.ts` go together.
@@ -112,7 +113,7 @@ Tables, brands, balls, cloths and installations are edited in the studio (`../st
 | `src/data/company.json` | Phone, WhatsApp, e-mail, address, hours. Empty fields are not shown anywhere: fill them once the company confirms them. |
 | `src/content/` | Products, brands, balls, cloths, references, client types (Solutions) and FAQ as JSON. Once Sanity is in use, only Solutions and the FAQ are still read here: see "Content (Sanity)". |
 | `sanity.json` | The Sanity project's ID and dataset (neither is a secret), shared by the site and the studio. Empty ID: Sanity is not in use. |
-| `../studio/` | The Sanity studio: the editing screens for tables, brands, balls, cloths and installations. |
+| `../studio/` | The Sanity studio: the editing screens for tables, brands, balls, cloths, installations and the pages' pictures. |
 | `src/lib/catalogue.ts` | Catalogue queries: groups (type, size, brand), the spec rows every product page lists, and when Réalisations appears. |
 | `src/lib/room.ts` | The room planner on Solutions: playing surface plus one cue length on every side, shared between neighbouring tables. |
 | `client/` | Scripts for the private pages: live totals, PDF, sharing, image upload. |

@@ -6,6 +6,7 @@ import ProductCard from '../../components/ProductCard.astro';
 import RoomPlanner from '../../components/RoomPlanner.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
 import { quoteHref } from '../../lib/site';
+import { solutionImage } from '../../lib/site-images';
 
 const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
 ---
@@ -25,7 +26,7 @@ const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order
       <h2 id="types-title" class="ub-sr">Par type d’établissement</h2>
       <div class="grid grid--2" data-reveal-stagger>
         {solutions.map((s, i) => (
-          <ProductCard name={s.data.name} href={`/solutions/${s.id}`} summary={s.data.intro} image={s.data.image} ratio="3/2" eager={i < 2}
+          <ProductCard name={s.data.name} href={`/solutions/${s.id}`} summary={s.data.intro} image={solutionImage(s)} ratio="3/2" eager={i < 2}
             priceNote={false} moreLabel="Voir la page" hint={`Une salle équipée : ${s.data.clientType.toLowerCase()}, vue d’ensemble.`} />
         ))}
       </div>

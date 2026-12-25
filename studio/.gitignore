@@ -2,3 +2,4 @@ node_modules/
 dist/
 .sanity/
 content.ndjson
+site-images.ndjson

@@ -1,5 +1,5 @@
-// Brings the published content of Sanity into the site before each build: tables, brands, balls, cloths and
-// installations, with their pictures. It writes the same JSON as src/content/ into src/content-cms/ (see
+// Brings the published content of Sanity into the site before each build: tables, brands, balls, cloths,
+// installations and the pages' own pictures (site-images.json). It writes the same JSON as src/content/ into src/content-cms/ (see
 // src/content.config.ts), and the pictures into src/assets/, so the pages and Astro's image work stay the same.
 //
 // No project ID in sanity.json: Sanity is not in use, and the site is built from src/content/. With one, anything that
@@ -40,7 +40,7 @@ async function get(url) {
 }
 
 const params = new URLSearchParams({ query: QUERY, perspective: 'published' });
-const { result } = await (await get(`${host}/v2025-02-19/data/query/${dataset}?${params}`)).json();
+const { result: { siteImages, ...result } } = await (await get(`${host}/v2025-02-19/data/query/${dataset}?${params}`)).json();
 for (const kind of ['products', 'brands', 'references']) {
   if (!result[kind]?.length) throw new Error(`Sanity ne contient aucun élément « ${kind} » publié : construction arrêtée pour ne pas vider le site.`);
 }
@@ -84,6 +84,28 @@ function photo(img, fallback) {
   return done.get(name).then((p) => ({ ...p, alt: img.alt || fallback }));
 }
 
+/** The point chosen in Sanity, as a CSS object-position inside the cropped picture. Undefined when none was chosen. */
+const within = (n) => Math.min(1, Math.max(0, n));
+function position({ hotspot: h, crop: c }) {
+  if (!h) return undefined;
+  const at = (n, start = 0, end = 0) => `${(within((n - start) / (1 - start - end)) * 100).toFixed(1)}%`;
+  return `${at(h.x, c?.left, c?.right)} ${at(h.y, c?.top, c?.bottom)}`;
+}
+/** A picture of a page's section, or undefined: the site then keeps the one in its code. */
+const section = async (img, fallback) => (img?.url ? { ...(await photo(img, fallback)), position: position(img) } : undefined);
+
+/** The phone's 4:5 version of the home photo: the whole height around the chosen point, whatever the computer's crop. */
+async function phoneCrop(img) {
+  const data = await sharp(await download(img)).rotate().toBuffer();
+  const { width: W, height: H } = await sharp(data).metadata();
+  const width = Math.min(W, Math.round(H * 0.8)), height = Math.min(H, Math.round(W / 0.8));
+  const start = (size, part, at = 0.5) => Math.round(within((size * at - part / 2) / (size - part || 1)) * (size - part));
+  const file = `${createHash('sha1').update(`4x5 ${img.id} ${JSON.stringify(img.hotspot ?? '')}`).digest('hex').slice(0, 20)}.jpg`;
+  await sharp(data).extract({ left: start(W, width, img.hotspot?.x), top: start(H, height, img.hotspot?.y), width, height })
+    .resize({ width: 1600, withoutEnlargement: true }).flatten({ background: '#000' }).jpeg({ quality: 92 }).toFile(`${PHOTOS}/${file}`);
+  return `photos/cms/${file}`;
+}
+
 /** A logo already cut out stays as it is; one on a white background is cut out as scripts/build-brand-logo.mjs does. */
 async function logo(brand) {
   if (!brand.logo?.url) return undefined;
@@ -114,10 +136,20 @@ const brands = await all(result.brands, async ({ logoColour, ...b }) => ({ ...b,
 const balls = await all(result.balls, async (b) => ({ ...b, image: await photo(b.image, b.name) }));
 const references = await all(result.references, async (r) => ({ ...r, logo: await photo(r.logo, `Logo ${r.venue}`), images: await all(r.images, (i) => photo(i, r.venue)) }));
 
+const { hero, heroPhone, about, services, solutions } = siteImages ?? {};
+const [home, phone, ...pages] = await Promise.all([
+  section(hero, 'Salle équipée par Pro Billard'),
+  heroPhone?.url ? photo(heroPhone, '').then((p) => p.src) : hero?.url && phoneCrop(hero),
+  section(about, 'L’équipe Pro Billard'), section(services, 'Installation d’une table de billard'),
+  Promise.all(Object.entries(solutions ?? {}).map(async ([id, img]) => [id, await section(img, 'Salle équipée')])).then(Object.fromEntries),
+]);
+const sections = { hero: home && { ...home, srcPortrait: phone }, heroPhone: home ? undefined : phone, about: pages[0], services: pages[1], solutions: pages[2] };
+
 const json = (v) => JSON.stringify(v, null, 2) + '\n';
 const one = (dir, list, extra) => all(list, ({ id, ...x }) => writeFile(`${OUT}/${dir}/${id}.json`, json({ ...extra, ...clean(x) })));
 await Promise.all([
   one('products', products), one('references', references, { installed: '' }), // installed may stay blank, but must be there
   ...Object.entries({ brands, balls, cloths: result.cloths }).map(([name, list]) => writeFile(`${OUT}/${name}.json`, json(clean(list) ?? []))),
+  writeFile(`${OUT}/site-images.json`, json(clean(sections) ?? {})),
 ]);
 console.log(`[contenu] Sanity : ${products.length} tables, ${brands.length} marques, ${balls.length} billes, ${result.cloths.length} tapis, ${references.length} réalisations, ${done.size} photos.`);

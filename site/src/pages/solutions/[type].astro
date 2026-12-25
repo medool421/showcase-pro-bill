@@ -7,6 +7,7 @@ import PhotoFrame from '../../components/PhotoFrame.astro';
 import ReferenceCard from '../../components/ReferenceCard.astro';
 import QuoteForm from '../../components/QuoteForm.tsx';
 import { DEMO, PHONE, QUOTE_ENDPOINT, published } from '../../lib/site';
+import { solutionImage } from '../../lib/site-images';
 
 export const getStaticPaths = (async () => {
   const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
@@ -16,13 +17,14 @@ export const getStaticPaths = (async () => {
 interface Props { solution: CollectionEntry<'solutions'>; all: CollectionEntry<'solutions'>[] }
 const { solution, all } = Astro.props;
 const s = solution.data;
+const image = solutionImage(solution);
 const references = published(await getCollection('references'))
   // Cards here are built around a photo: a venue without one shows on the Réalisations map only.
   .filter((r) => r.data.clientType === s.clientType && r.data.images.length > 0)
   .sort((a, b) => a.data.order - b.data.order);
 const others = all.filter((o) => o.id !== solution.id);
 ---
-<Base title={`Tables de billard pour ${s.name.toLowerCase()} au Maroc`} description={`${s.intro} Prix sur devis.`} image={s.image}
+<Base title={`Tables de billard pour ${s.name.toLowerCase()} au Maroc`} description={`${s.intro} Prix sur devis.`} image={image}
   crumbs={[{ label: 'Par établissement', href: '/solutions' }, { label: s.name, href: `/solutions/${solution.id}` }]}>
   <div class="container product">
     <nav class="crumbs" aria-label="Fil d’Ariane">
@@ -38,7 +40,7 @@ const others = all.filter((o) => o.id !== solution.id);
       <p class="lead">{s.intro}</p>
     </div>
     <div class="product__body">
-      <PhotoFrame image={s.image} alt={`Salle équipée, ${s.clientType.toLowerCase()}`} ratio="3/2" priority
+      <PhotoFrame image={image} alt={`Salle équipée, ${s.clientType.toLowerCase()}`} ratio="3/2" priority
         hint="La salle équipée, vue d’ensemble. Avec l’accord du client." />
       <div class="product__aside">
         <h2 class="heading">Ce qui compte</h2>

@@ -1,6 +1,7 @@
 // What the site reads from Sanity, and how it becomes the JSON of src/content.config.ts. The fields are those of
 // ../studio/schemas: change them together.
 const IMAGE = '{ alt, crop, "id": asset->_id, "url": asset->url, "ext": asset->extension }';
+const PLACED = IMAGE.replace('crop,', 'crop, hotspot { x, y },');
 const SPEC = '{ label, value }';
 
 export const QUERY = `{
@@ -23,6 +24,10 @@ export const QUERY = `{
   "references": *[_type == "installation"] | order(order asc, slug.current asc) {
     "id": slug.current, venue, clientType, city, year, installed, location { lat, lng }, instagram, maps,
     "logo": logo${IMAGE}, images[defined(asset)]${IMAGE}, order
+  },
+  "siteImages": *[_id == "siteImages"][0] {
+    "hero": hero${PLACED}, "heroPhone": heroPhone${PLACED}, "about": about${PLACED}, "services": services${PLACED},
+    "solutions": { "clubs": clubs${PLACED}, "salles-de-jeux": salles${PLACED}, "cafes": cafes${PLACED}, "hotels": hotels${PLACED} }
   }
 }`;
 

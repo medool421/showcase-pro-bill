@@ -5,6 +5,7 @@ import PhotoFrame from '../components/PhotoFrame.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import ToProvide from '../components/ToProvide.astro';
 import { COMPANY, SITE_NAME, quoteHref } from '../lib/site';
+import { SITE_IMAGES } from '../lib/site-images';
 import { getCatalogue, getRealReferences } from '../lib/catalogue';
 
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
@@ -35,7 +36,7 @@ const principles = [
     </div>
   </div>
 
-  <PhotoFrame class="hero__photo" ratio="16/9" alt={`L’équipe au travail, ${COMPANY.city}`} priority
+  <PhotoFrame class="hero__photo" image={SITE_IMAGES.about} ratio="16/9" alt={`L’équipe au travail, ${COMPANY.city}`} priority
     hint={`L’équipe ou l’atelier au travail, à ${COMPANY.city}. Pas d’image de stock.`} />
 
   <section class="section" aria-labelledby="offre-title">

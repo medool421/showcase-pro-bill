@@ -4,6 +4,7 @@ import PhotoFrame from '../components/PhotoFrame.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import ToProvide from '../components/ToProvide.astro';
 import { quoteHref } from '../lib/site';
+import { SITE_IMAGES } from '../lib/site-images';
 
 const services = [
   { id: 'conseil', title: 'Conseil et implantation', text: 'Le choix des formats et du nombre de tables selon la surface et la clientèle, et la place de chaque table dans la salle.', link: { label: 'Calculer la surface à prévoir', href: '/solutions#surface' } },
@@ -40,7 +41,7 @@ const services = [
 
   <section class="section section--alt" aria-labelledby="atelier-title">
     <div class="container product__body" data-reveal-stagger>
-      <PhotoFrame alt="Pose d’une ardoise de billard" ratio="4/3" hint="Une pose en cours : ardoise, mise à niveau, drap tendu." />
+      <PhotoFrame image={SITE_IMAGES.services} alt="Pose d’une ardoise de billard" ratio="4/3" hint="Une pose en cours : ardoise, mise à niveau, drap tendu." />
       <div class="product__aside">
         <h2 id="atelier-title" class="heading">Réglée là où elle jouera</h2>
         <p class="lead">Une table se règle sur le sol de la salle où elle sera jouée : c’est pourquoi le montage et la mise à niveau se font sur place.</p>
