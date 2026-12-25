@@ -1,6 +1,7 @@
 // The photos of a table, as the product page needs them: every cut-out table at the same size in a 4:3 picture, and the
 // cloth's own layer (its shading in grey, transparent elsewhere), which the page recolours. Used by pull-content.mjs.
 import sharp from 'sharp';
+import { greyCloth } from './grey-cloth.mjs';
 
 const SHARE_W = 1838 / 2000, SHARE_H = 1338 / 1500; // the part of the frame a table may fill
 const OUT = 2000; // width of a framed photo
@@ -59,12 +60,30 @@ function grow(from, W, r) {
   return list;
 }
 
+const at = (list, p) => list.sort((a, b) => a - b)[Math.floor((list.length - 1) * p)];
+const hex = (tones) => '#' + tones.map((t) => at(t, .5).toString(16).padStart(2, '0')).join('');
+
 /**
- * The cloth layer of a cut-out photo, found by its colour: { layer, photo, colour }, the photo without the thin edge of
- * the old colour around the cloth. Undefined whenever that is not certain (a grey or black cloth, a coloured table, a
- * detail): the page then leaves that photo's cloth as it is.
+ * The cloth layer of a cut-out photo: { layer, photo, colour }. A vivid cloth is found by its colour, and the photo comes
+ * back without the thin edge of the old colour around it; a grey one by the table's shape (grey-cloth.mjs). Undefined
+ * whenever neither is certain (a black cloth, a detail): the page then leaves that photo's cloth as it is.
  */
 export async function clothLayer(data) {
+  return await vividLayer(data) ?? await greyLayer(data);
+}
+
+async function greyLayer(data) {
+  const { data: px, info: { width: W, height: H } } = await sharp(data).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const mask = await greyCloth(px, W, H);
+  if (!mask) return undefined;
+  const values = [], tones = [[], [], []], layer = Buffer.alloc(W * H * 4), peak = (o) => Math.max(px[o], px[o + 1], px[o + 2]);
+  for (let i = 0; i < W * H; i += 3) if (mask[i] > .95) { values.push(peak(i * 4)); for (let c = 0; c < 3; c++) tones[c].push(px[i * 4 + c]); }
+  const full = at(values, .97);
+  for (let i = 0; i < W * H; i++) if (mask[i]) { const o = i * 4; layer.fill(Math.min(255, Math.round(peak(o) / full * 255)), o, o + 3); layer[o + 3] = Math.round(mask[i] * px[o + 3]); }
+  return { layer: await sharp(layer, { raw: { width: W, height: H, channels: 4 } }).webp({ quality: 90, alphaQuality: 100 }).toBuffer(), photo: data, colour: hex(tones) };
+}
+
+async function vividLayer(data) {
   const { data: px, info: { width: W, height: H } } = await sharp(data).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const N = W * H, sat = new Float32Array(N), chroma = new Float32Array(N), hue = new Float32Array(N), peak = new Float32Array(N);
   const hist = new Float64Array(360);
@@ -111,8 +130,7 @@ export async function clothLayer(data) {
   const values = [], tones = [[], [], []];
   for (let i = 0; i < N; i += 3) if (mask[i] > .95) { values.push(peak[i]); for (let c = 0; c < 3; c++) tones[c].push(px[i * 4 + c]); }
   if (!values.length) return undefined;
-  const at = (list, p) => list.sort((a, b) => a - b)[Math.floor((list.length - 1) * p)];
-  const full = at(values, .97), colour = '#' + tones.map((t) => at(t, .5).toString(16).padStart(2, '0')).join('');
+  const full = at(values, .97), colour = hex(tones);
 
   // Within a few pixels of the cloth, what is left of its colour on the rails turns grey.
   const R = Math.max(2, Math.round(W / 400));

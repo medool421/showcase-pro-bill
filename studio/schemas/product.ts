@@ -59,7 +59,7 @@ export const product = defineType({
     // other photo the site makes the layer itself (site/scripts/lib/table-photo.mjs).
     defineField({
       name: 'clothTint', title: 'Aperçu des couleurs du tapis', type: 'object', group: 'more', readOnly: true, hidden: ({ value }) => !value,
-      description: 'Réglage technique. Pour une nouvelle photo, le site retrouve le tapis tout seul s’il est de couleur vive (bleu, vert, turquoise) et si le fond est transparent. Avec un tapis gris ou noir, la photo s’affiche sans le choix des couleurs.',
+      description: 'Réglage technique. Pour une nouvelle photo, le site retrouve le tapis tout seul s’il est gris ou de couleur vive (bleu, vert, turquoise) et si le fond est transparent. Avec un tapis noir, ou quand le site n’est pas sûr, la photo s’affiche sans le choix des couleurs.',
       fields: ['src', 'palette', 'default', 'photo'].map((name) => defineField({ name, type: 'string' })),
     }),
   ],

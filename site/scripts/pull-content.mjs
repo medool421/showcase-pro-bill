@@ -127,7 +127,7 @@ const print = (img) => img?.id?.split('-')[1];
 /**
  * A table's photo. A cut-out table is framed like the others (4:3, same size) unless it already is, or was cropped to
  * show a detail. On a table with the cloth colour preview, the photo also gets its cloth's layer: the one drawn by hand
- * (clothTint.src) for the photo it was made for, else one made here from the photo's colours, when they are clear enough.
+ * (clothTint.src) for the photo it was made for, else one made here, when the cloth is found for certain.
  */
 async function tablePhoto(img, name, clothTint) {
   const plain = await photo(img, name);
