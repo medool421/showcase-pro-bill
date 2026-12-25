@@ -644,7 +644,9 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 /* Cloth colour preview (clothTint on a product): over the photo, the chosen colour is masked to the cloth and multiplied
    by the cloth's own shading, so the photo's texture and shadows stay and only the colour changes. */
 .product__media { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
-.cloth-tint { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+/* Hidden until its photo has loaded (ProductPage's script), so the cloth never shows without its table. */
+.cloth-tint { position: absolute; inset: 0; isolation: isolate; pointer-events: none; visibility: hidden; }
+.cloth-tint.is-ready { visibility: visible; }
 .cloth-tint__colour { position: absolute; inset: 0; background: var(--cloth); transition: background-color 300ms ease;
   -webkit-mask: var(--tint-src) center / cover no-repeat; mask: var(--tint-src) center / cover no-repeat; }
 .ub-photo__frame .cloth-tint__shade { position: absolute; inset: 0; mix-blend-mode: multiply; transition: none; }

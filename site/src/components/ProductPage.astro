@@ -179,6 +179,16 @@ const facts = [
       if (location.hash === '#fiche') show(true);
     }
 
+    // A photo's cloth layer shows once the photo itself is there.
+    const showCloth = (frame: HTMLElement) => {
+      const tint = frame.querySelector<HTMLElement>('.cloth-tint'), photo = frame.querySelector<HTMLImageElement>(':scope > img');
+      if (!tint || !photo) return;
+      const loaded = () => photo.complete && photo.naturalWidth > 0;
+      tint.classList.toggle('is-ready', loaded());
+      if (!loaded()) photo.addEventListener('load', () => tint.classList.add('is-ready'), { once: true });
+    };
+    document.querySelectorAll<HTMLElement>('.product__photo .ub-photo__frame').forEach(showCloth);
+
     // Several photos: they sit side by side and scroll one at a time (a finger does it natively); the small ones below
     // go to a photo and show which is in view.
     const track = document.querySelector<HTMLElement>('[data-gallery-track]');
@@ -249,6 +259,7 @@ const facts = [
         frame.removeAttribute('style');
         // The enlarged view loads the photo's largest size.
         frame.querySelectorAll('img').forEach((img) => { img.sizes = '300vw'; img.loading = 'eager'; });
+        showCloth(frame);
         stage.replaceChildren(frame);
         dialog.showModal();
         setZoom(false);
