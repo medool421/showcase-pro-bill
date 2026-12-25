@@ -1,7 +1,8 @@
 ---
 // Réalisations (home page and /realisations): a map of Morocco with one pin per city. A city with two or three
 // installations gets one pin with their number. Choosing a city zooms in on it and lists its installations under the
-// map; "Toutes les villes" goes back to the whole country. Zoomed in on a city (by choosing it or by hand), its pin
+// map; "Toutes les villes" goes back to the whole country. Until then the cities themselves are listed there.
+// In a city with several clubs each has a number, the same on its pin and on its card. Zoomed in on a city (by choosing it or by hand), its pin
 // gives way to one pin per club. Always in Salle (dark).
 //
 // The map is MapLibre GL drawing our own map (map/maroc.pmtiles from OpenStreetMap via Protomaps, served as tiles), so
@@ -38,6 +39,9 @@ const places = await Promise.all(references.filter((r) => r.data.location).map(a
 })));
 // The cities, in the order of their first installation; each with its installations.
 const cities = [...new Set(places.map((p) => p.city))].map((city) => ({ city, items: places.filter((p) => p.city === city) }));
+// The list of cities shown before one is chosen: the most clubs first.
+const byCity = [...cities].sort((a, b) => b.items.length - a.items.length || a.city.localeCompare(b.city, 'fr'));
+const LOGOS = 4;
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 ---
 <div class="realisations" data-realisations data-places={JSON.stringify(places)}>
@@ -60,7 +64,27 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   </div>
 
   <div class="realisations__panel" data-panel>
-    <p class="realisations__hint" data-hint>Choisissez une ville sur la carte pour voir ses réalisations.</p>
+    <div class="realisations__cities" data-cities>
+      <H class="heading">Nos clubs par ville</H>
+      <ul class="realisations__city-list">
+        {byCity.map((c) => {
+          const logos = c.items.flatMap((p) => p.logo ? [p.logo] : []).slice(0, LOGOS);
+          return (
+            <li>
+              <button type="button" class="realisations__city-row" data-choose={c.city}>
+                <span class="realisations__city-label">{c.city}</span>
+                <span class="realisations__city-count">{plural(c.items.length, 'club', 'clubs')}</span>
+                <span class="realisations__city-logos" aria-hidden="true">
+                  {logos.map((l) => <img src={l.src} alt="" width="40" height="40" loading="lazy" decoding="async" data-image-component="true" />)}
+                  {c.items.length > logos.length && logos.length === LOGOS && <span>+{c.items.length - logos.length}</span>}
+                </span>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
     <div class="realisations__city" data-city hidden>
       <div class="realisations__city-head">
         <H class="heading" data-city-name tabindex="-1"></H>
@@ -96,10 +120,26 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   .realisations__loading-text { color: var(--ink-muted); font-size: 14px; line-height: 20px; }
   .realisations__map.is-live .realisations__loading { opacity: 0; visibility: hidden; }
 
-  /* Under the map: a hint until a city is chosen, then the city's name and its installations as small cards. */
+  /* Under the map: the cities until one is chosen, then the city's name and its installations as small cards. */
   .realisations__panel { display: none; }
   .realisations.has-js .realisations__panel { display: block; }
-  .realisations__hint { margin: 0; color: var(--ink-muted); text-align: center; }
+  .realisations__cities { display: grid; gap: var(--space-4); }
+  .realisations__cities[hidden] { display: none; }
+  .realisations__cities .heading { margin: 0; }
+  .realisations__city-list { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
+  /* A row: the city over its number of clubs, their logos, an arrow. */
+  .realisations__city-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--space-3); inline-size: 100%; min-block-size: 76px; padding: var(--space-3) var(--space-2);
+    border: 0; border-block-end: 1px solid var(--line); background: none; color: var(--ink-muted); text-align: start; cursor: pointer; transition: background-color 150ms ease; }
+  .realisations__city-label { grid-area: 1 / 1; align-self: end; font: 600 24px/28px var(--font-serif); color: var(--ink); }
+  .realisations__city-count { grid-area: 2 / 1; align-self: start; font: 400 14px/20px var(--font-sans); }
+  .realisations__city-logos { grid-area: 1 / 2 / span 2; display: flex; }
+  .realisations__city-logos > * { flex: none; box-sizing: border-box; inline-size: 40px; block-size: 40px; border-radius: 50%; border: 1px solid var(--brass); background: #000; object-fit: cover; }
+  .realisations__city-logos > * + * { margin-inline-start: -10px; }
+  .realisations__city-logos > span { display: grid; place-items: center; background: var(--surface-raised); color: var(--ink); font: 600 13px/1 var(--font-sans); }
+  .realisations__city-row > svg { grid-area: 1 / 3 / span 2; transition: transform 150ms ease; }
+  .realisations__city-row:is(:hover, :focus-visible) { background: var(--surface-raised); color: var(--ink); }
+  .realisations__city-row:is(:hover, :focus-visible) > svg { transform: translateX(3px); color: var(--brass-text); }
+  .realisations__city-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .realisations__city { display: grid; gap: var(--space-4); scroll-margin-block-start: var(--space-6); }
   .realisations__city[hidden] { display: none; }
   .realisations__city-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
@@ -121,6 +161,24 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   .realisations__club-logo { inline-size: 64px; block-size: 64px; border-radius: 50%; object-fit: cover; background: #000; border: 2px solid var(--brass); box-shadow: 0 0 0 4px var(--surface-raised); }
   .realisations__club.has-photos .realisations__club-logo { margin-block-start: calc(-32px - var(--space-6)); }
   .realisations__club-name { font-family: var(--font-serif); font-size: 26px; line-height: 30px; font-weight: 600; color: var(--ink); letter-spacing: 0.01em; }
+  .realisations__club-number { display: inline-grid; place-items: center; flex: none; inline-size: 26px; block-size: 26px; border-radius: 50%; background: var(--brass); color: var(--on-brass); font: 600 13px/1 var(--font-sans); letter-spacing: 0; }
+  .realisations__club-title { display: flex; align-items: center; gap: var(--space-2); }
+  /* A club without photos, among others: one line, its links as icons. */
+  .realisations__club.is-compact .realisations__club-body { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: start; }
+  .realisations__club.is-compact .realisations__club-logo { flex: none; box-sizing: border-box; inline-size: 44px; block-size: 44px; border-width: 1px; box-shadow: none; }
+  .realisations__club.is-compact span.realisations__club-logo { display: grid; place-items: center; color: var(--brass); font: 600 20px/1 var(--font-serif); }
+  .realisations__club.is-compact .realisations__club-name { flex: 1; min-width: 0; font-size: 20px; line-height: 24px; }
+  .realisations__club.is-compact .realisations__club-links { flex: none; flex-wrap: nowrap; }
+  .realisations__club.is-compact .realisations__club-insta { justify-content: center; inline-size: var(--tap); padding: 0; margin: 0; }
+  /* On a phone the names need the room: smaller, and the icons without their rings. */
+  @media (max-width: 479px) {
+    .realisations__club.is-compact .realisations__club-body { gap: var(--space-2); padding-inline: var(--space-2); }
+    .realisations__club.is-compact .realisations__club-name { font-size: 18px; line-height: 22px; }
+    .realisations__club.is-compact .realisations__club-links { gap: 0; }
+    .realisations__club.is-compact .realisations__club-insta { border-color: transparent; }
+  }
+  .realisations__club { transition: border-color 150ms ease; }
+  .realisations__club:is(:hover, .is-lit) { border-color: var(--brass); }
   .realisations__club-tables { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
   .realisations__club-tables li { padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-full); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
   .realisations__club-insta { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--tap); padding: 0 var(--space-4); margin-block-start: var(--space-1); border: 1px solid var(--brass); border-radius: var(--radius-full); color: var(--brass-text); font-size: 15px; text-decoration: none; transition: background-color .2s, color .2s; }
@@ -130,9 +188,10 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   @media (max-width: 1023px) {
     .realisations__city-head { flex-direction: column; justify-content: center; text-align: center; }
     .realisations__club-body { justify-items: center; text-align: center; }
+    .realisations__cities .heading { text-align: center; }
     .realisations__club-tables, .realisations__club-links { justify-content: center; }
   }
-  @media (min-width: 640px) { .realisations__clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 640px) { .realisations__clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
   /* PC: Morocco is about as tall as it is wide, so the map gets that shape (the whole country fits, from Tanger to
      Lagouira) and the chosen city's list sits beside it. */
   @media (min-width: 1024px) {
@@ -146,12 +205,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     .realisations__panel { grid-area: panel; align-self: stretch; }
     .realisations.has-js .realisations__panel { display: flex; flex-direction: column; }
     .realisations__city:not([hidden]) { display: flex; flex-direction: column; flex: 1; }
-    .realisations__clubs { display: flex; flex-direction: column; flex: 1; }
+    .realisations__clubs { display: flex; flex-direction: column; align-items: stretch; flex: 1; }
     .realisations__club.has-photos { display: flex; flex-direction: column; flex: 1 0 auto; } /* grows, never shrinks below its text: with several clubs the cards simply run longer than the map */
     /* contain: size keeps the photos from setting the column's height (the map does); they get at least 160px. */
     .realisations__club.has-photos .realisations__club-photos { flex: 1; contain: size; min-block-size: 160px; grid-template-rows: minmax(0, 1fr); }
     .realisations__all { grid-area: all; justify-items: start; align-self: end; }
-    .realisations__hint { text-align: start; }
     .realisations__city-head .realisations__reset { display: none; } /* the map, with its own button, stays in view */
     .realisations__clubs { grid-template-columns: minmax(0, 1fr); }
   }
@@ -193,18 +251,25 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   /* Zoomed in: the city pins step aside (is-off) for one brass pin per club. Smaller to press than a city's, so that
      neighbouring clubs do not cover each other. A name with no room shows when its pin is pointed at or focused. */
   .realisations-pin.is-off { visibility: hidden; pointer-events: none; }
-  .realisations-pin--club { inline-size: 24px; block-size: 24px; }
+  .realisations-pin--club { inline-size: 28px; block-size: 28px; }
   .realisations-pin--club::before { background: var(--brass); }
+  .realisations-pin--club.has-number::before { inline-size: 20px; block-size: 20px; border-width: 2px; }
   .realisations-pin--club .realisations-pin__name, .realisations-pin--club .realisations-pin__name[data-side="right"] { inset-inline-start: calc(100% - 1px); }
   .realisations-pin--club .realisations-pin__name[data-side="left"] { inset-inline-start: auto; inset-inline-end: calc(100% - 1px); }
   .realisations-pin--club .realisations-pin__name[data-side="top"] { inset-block-end: calc(100% - 1px); }
   .realisations-pin--club .realisations-pin__name[data-side="bottom"] { inset-block-start: calc(100% - 1px); }
-  /* The pin pointed at, city or club: a brass ball and its name on a brass label, over everything else, even a name
+  .realisations-pin--club.has-number .realisations-pin__name[data-side$="-right"] { inset-inline-start: calc(50% + 8px); }
+  .realisations-pin--club.has-number .realisations-pin__name[data-side$="-left"] { inset-inline-end: calc(50% + 8px); }
+  .realisations-pin--club.has-number .realisations-pin__name[data-side^="top-"] { inset-block-end: calc(50% + 11px); }
+  .realisations-pin--club.has-number .realisations-pin__name[data-side^="bottom-"] { inset-block-start: calc(50% + 11px); }
+  /* The pin pointed at, on the map or from the list beside it (is-lit), city or club: a brass ball and its name on a brass label, over everything else, even a name
      that had no room. A city's name can be pointed at and pressed like its ball. */
-  .realisations-pin:not(.is-off):is(:hover, :focus-visible) { z-index: 2; }
-  .realisations-pin:not(.is-off):is(:hover, :focus-visible)::before { background: var(--brass); }
-  .realisations-pin:not(.is-off):is(:hover, :focus-visible) .realisations-pin__name { visibility: visible !important; padding: 6px 10px; margin: -6px -4px; border-radius: var(--radius-sm);
-    background: var(--brass); color: var(--surface); font-size: 14px; font-weight: 600; text-shadow: none; }
+  .realisations-pin:not(.is-off):is(:hover, :focus-visible, .is-lit) { z-index: 2; }
+  .realisations-pin:not(.is-off):is(:hover, :focus-visible, .is-lit)::before { background: var(--brass); }
+  .realisations-pin:not(.is-off).is-lit::before { transform: scale(1.35); }
+  .realisations-pin:not(.is-off):is(:hover, :focus-visible, .is-lit) .realisations-pin__name { visibility: visible !important; padding: 6px 10px; margin: -6px -4px; border-radius: var(--radius-sm);
+    background: var(--brass); color: var(--on-brass); font-size: 14px; font-weight: 600; text-shadow: none; }
+  .realisations-pin--club .realisations-pin__count, .realisations-pin:not(.is-off):is(:hover, :focus-visible, .is-lit) .realisations-pin__count { color: var(--on-brass); }
   .realisations-pin:not(.realisations-pin--club, .is-off) .realisations-pin__name { pointer-events: auto; }
   .realisations__club.is-flash { animation: realisations-flash 1.6s ease-out; }
   @keyframes realisations-flash { 0%, 40% { border-color: var(--brass); box-shadow: 0 0 0 2px var(--brass); } }
@@ -225,7 +290,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   .realisations .maplibregl-cooperative-gesture-screen { background: color-mix(in srgb, var(--surface) 75%, transparent); color: var(--ink); font: 400 16px/24px var(--font-sans); }
 
   @media (prefers-reduced-motion: reduce) {
-    .realisations-pin::before, .realisations-pin__count, .realisations__loading { transition: none; }
+    .realisations-pin::before, .realisations-pin__count, .realisations__loading, .realisations__city-row, .realisations__city-row > svg, .realisations__club { transition: none; }
   }
 </style>
 
@@ -308,7 +373,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     const places: Place[] = JSON.parse(root.dataset.places ?? '[]');
     const mapBox = root.querySelector<HTMLElement>('.realisations__map')!;
     const container = root.querySelector<HTMLElement>('[data-map]')!;
-    const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+    const cityList = root.querySelector<HTMLElement>('[data-cities]')!;
     const cityBox = root.querySelector<HTMLElement>('[data-city]')!;
     const cityName = root.querySelector<HTMLElement>('[data-city-name]')!;
     const clubs = root.querySelector<HTMLElement>('[data-clubs]')!;
@@ -326,6 +391,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     const CLUB_ZOOM = 10;
     const clubPins: { place: Place; el: HTMLButtonElement; marker: any }[] = [];
     let map: any = null, home: any = null;
+    // A club's number in its city, on its pin and on its card; none where it is the only one.
+    const number = (p: Place) => { const group = cities.get(p.city)!; return group.length > 1 ? group.indexOf(p) + 1 : 0; };
+    // Pointing at a row or a card lights its pin, and at a pin its card.
+    const lightUp = (from: HTMLElement, to: () => Element | undefined | null) => {
+      for (const [event, on] of [['pointerenter', true], ['focusin', true], ['pointerleave', false], ['focusout', false]] as const)
+        from.addEventListener(event, () => to()?.classList.toggle('is-lit', on));
+    };
     const count = (n: number) => `${n} ${n > 1 ? 'réalisations' : 'réalisation'}`;
 
     // club: the club whose pin was pressed. The map is already on it, so it stays put and the club's card comes into view.
@@ -336,6 +408,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       cityZoom = club ? CLUB_ZOOM : null;
       pins.forEach((pin, key) => { pin.classList.toggle('is-active', key === city); pin.setAttribute('aria-pressed', String(key === city)); });
       cityName.textContent = `${city} · ${count(group.length)}`;
+      root.querySelectorAll('.is-lit').forEach((lit) => lit.classList.remove('is-lit'));
       clubs.replaceChildren(...group.map((p) => {
         const li = document.createElement('li'); li.className = 'realisations__club';
         const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
@@ -357,10 +430,26 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
           li.append(photos);
           li.classList.add('has-photos');
         }
+        // Without photos, a club among others takes one line.
+        const compact = !p.photos.length && !p.installed && group.length > 1;
+        li.classList.toggle('is-compact', compact);
         const body = el('div', 'realisations__club-body');
-        if (p.logo) body.append(pic(p.logo, 'realisations__club-logo'));
         const venue = el('strong', 'realisations__club-name'); venue.textContent = p.venue;
-        body.append(venue);
+        const badge = number(p) ? el('span', 'realisations__club-number') : undefined;
+        if (badge) { badge.textContent = String(number(p)); badge.setAttribute('aria-hidden', 'true'); }
+        const logo = p.logo ? pic(p.logo, 'realisations__club-logo') : undefined;
+        if (compact) {
+          if (badge) body.append(badge);
+          // No logo: the club's initial in its place, so that the names stay in line.
+          const initial = el('span', 'realisations__club-logo'); initial.textContent = p.venue[0]; initial.setAttribute('aria-hidden', 'true');
+          body.append(logo ?? initial, venue);
+        } else {
+          if (logo) body.append(logo);
+          const title = el('div', 'realisations__club-title');
+          if (badge) title.append(badge);
+          title.append(venue);
+          body.append(title);
+        }
         if (p.installed) {
           const parts = p.installed.split(/,\s*|\s+et\s+/).map((t) => t.trim()).filter(Boolean);
           const what = el('ul', 'realisations__club-tables');
@@ -370,27 +459,30 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         }
         // Its links: directions on Google Maps, then its Instagram page.
         const links = el('div', 'realisations__club-links');
+        const name = (a: HTMLAnchorElement, text: string) => {
+          if (compact) { a.title = text; a.setAttribute('aria-label', `${p.venue} : ${text.startsWith('@') ? `Instagram ${text}` : text}`); return; }
+          const label = el('span'); label.textContent = text; a.append(label);
+        };
         if (p.maps) {
           const a = el('a', 'realisations__club-insta');
           a.href = p.maps; a.target = '_blank'; a.rel = 'noopener';
           a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
-          const label = el('span'); label.textContent = 'Localisation';
-          a.append(label);
+          name(a, 'Localisation');
           links.append(a);
         }
         if (p.instagram) {
           const a = el('a', 'realisations__club-insta');
           a.href = p.instagram; a.target = '_blank'; a.rel = 'noopener';
           a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>';
-          const label = el('span'); label.textContent = `@${p.instagram.replace(/\/+$/, '').split('/').pop()}`;
-          a.append(label);
+          name(a, `@${p.instagram.replace(/\/+$/, '').split('/').pop()}`);
           links.append(a);
         }
         if (links.childElementCount) body.append(links);
         li.append(body);
+        lightUp(li, () => clubPins.find((c) => c.place === p)?.el);
         return li;
       }));
-      hint.hidden = true;
+      cityList.hidden = true;
       cityBox.hidden = false;
       live.textContent = `${city} : ${count(group.length)}.`;
       // Zoom on the city. With one club, glide down to its card once the zoom has finished (on PC the card is beside
@@ -410,7 +502,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       }
       if (!map) { toList(); return; }
       if (group.length > 1) mapInView(); else map.once('moveend', toList);
-      // Wide enough for every club of the city, centred on them. The margin leaves room for their names.
+      zoomTo(group);
+    }
+
+    // Wide enough for every club of the city, centred on them. The margin leaves room for their names.
+    function zoomTo(group: Place[]) {
       const lngs = group.map((p) => p.lng), lats = group.map((p) => p.lat);
       map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
         { padding: mapBox.clientWidth < 480 ? 56 : 88, maxZoom: 13, duration: reduce ? 0 : 900 });
@@ -422,6 +518,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       if (r.top < 0 || r.bottom > innerHeight) mapBox.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     }
 
+    root.querySelectorAll<HTMLButtonElement>('[data-choose]').forEach((row) => {
+      const city = row.dataset.choose!;
+      lightUp(row, () => pins.get(city));
+      // The row goes away with the list: the focus passes to the city's name.
+      row.addEventListener('click', () => { choose(city); cityName.focus({ preventScroll: true }); });
+    });
+
     // Back to the whole country: no city chosen, the map zoomed out.
     let chosen: string | null = null;
     let cityZoom: number | null = null; // the zoom the chosen city is shown at, once the map has arrived there
@@ -429,7 +532,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       chosen = null;
       pins.forEach((pin) => { pin.classList.remove('is-active'); pin.setAttribute('aria-pressed', 'false'); });
       cityBox.hidden = true;
-      hint.hidden = false;
+      cityList.hidden = false;
       live.textContent = 'Toutes les villes.';
       if (map && home) map.fitBounds(home, { padding: 24, duration: reduce ? 0 : 900 });
     }
@@ -453,6 +556,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       ]);
       const ml: any = (mod as any).default ?? mod;
       ml.setWorkerUrl(workerUrl);
+      const theme = document.documentElement.dataset.theme;
       const style = await makeStyle(location.origin, tokens(root), [...cities.keys()]);
       // The visitor may have left the page while the map's code loaded.
       if (signal.aborted) return;
@@ -504,6 +608,12 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
           el.type = 'button';
           el.className = 'realisations-pin realisations-pin--club is-off';
           el.setAttribute('aria-label', `${place.venue}, ${city} : voir sa fiche`);
+          if (number(place)) {
+            el.classList.add('has-number');
+            const n = document.createElement('span'); n.className = 'realisations-pin__count'; n.setAttribute('aria-hidden', 'true'); n.textContent = String(number(place));
+            el.append(n);
+          }
+          lightUp(el, () => chosen === city ? clubs.children[group.indexOf(place)] : null);
           const name = document.createElement('span'); name.className = 'realisations-pin__name'; name.setAttribute('aria-hidden', 'true'); name.textContent = place.venue;
           name.style.visibility = 'hidden'; // until placeNames finds it a side
           el.append(name);
@@ -513,7 +623,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       }
       // City pins or club pins, by zoom. Clubs a street apart would sit on one another: they are pushed apart, just
       // enough to see and press each one, and slide to their exact spot as zooming in makes room.
-      const SPACE = 24;
+      const SPACE = 26;
       const showPins = () => {
         const near = map.getZoom() >= CLUB_ZOOM;
         mapBox.classList.toggle('is-zoomed', map.getZoom() > map.cameraForBounds(home, { padding: 24 }).zoom + 0.5);
@@ -543,8 +653,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       const placeNames = () => {
         const near = map.getZoom() >= CLUB_ZOOM;
         const shown = near ? clubPins.map((c) => c.el) : [...pins.values()];
-        // The ball of each pin, 16px wide, in the middle of its button.
-        const taken: DOMRect[] = shown.map((pin) => { const r = pin.getBoundingClientRect(); return new DOMRect(r.x + r.width / 2 - 8, r.y + r.height / 2 - 8, 16, 16); });
+        // The ball of each pin, 16px wide (24px with a club's number), in the middle of its button.
+        const taken: DOMRect[] = shown.map((pin) => { const r = pin.getBoundingClientRect(), b = pin.classList.contains('has-number') ? 24 : 16; return new DOMRect(r.x + (r.width - b) / 2, r.y + (r.height - b) / 2, b, b); });
         if (mapBox.classList.contains('is-zoomed')) taken.push(mapReset.getBoundingClientRect());
         const box = mapBox.getBoundingClientRect();
         const outside = (a: DOMRect) => a.left < box.left + 4 || a.right > box.right - 4 || a.top < box.top + 4 || a.bottom > box.bottom - 4;
@@ -576,6 +686,21 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         else if (zoom < Math.max(CLUB_ZOOM, cityZoom - 0.8)) showAll();
       });
       map.on('resize', placeNames);
+      // The map takes the page's colours when it is drawn: switching between light and dark draws it again.
+      const repaint = async () => {
+        const next = await makeStyle(location.origin, tokens(root), [...cities.keys()]);
+        if (!signal.aborted) map.setStyle(next as any);
+      };
+      const themes = new MutationObserver(repaint);
+      themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      signal.addEventListener('abort', () => themes.disconnect());
+      if (document.documentElement.dataset.theme !== theme) repaint(); // switched while the map was loading
+      // A city picked in the list while the map was still loading: the map joins it, without moving the page.
+      if (chosen) {
+        const pin = pins.get(chosen)!;
+        pin.classList.add('is-active'); pin.setAttribute('aria-pressed', 'true');
+        zoomTo(cities.get(chosen)!);
+      }
       // Again once the site's font has loaded: names measured in the fallback font are wider, and could hide one for nothing.
       map.once('load', () => { mapBox.classList.add('is-live'); placeNames(); document.fonts?.ready.then(placeNames); });
     }
