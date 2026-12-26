@@ -1,8 +1,10 @@
 ---
 // The balls' front door: one card per ball brand, each to its own page (/billes/aramith), like /billard for tables.
+// Below the brands, every ball set, brand by brand, as /billard lists every table.
 import Base from '../../layouts/Base.astro';
 import BrandCards from '../../components/BrandCards.astro';
-import { getBallBrands, ballBrandHref } from '../../lib/balls';
+import ProductCard from '../../components/ProductCard.astro';
+import { getBallBrands, ballBrandHref, ballSetHref } from '../../lib/balls';
 
 const groups = await getBallBrands();
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
@@ -10,6 +12,10 @@ const cards = groups.map(({ brand, sets }) => ({
   id: brand.id, name: brand.data.name, exclusive: brand.data.exclusive,
   models: sets.map((s) => s.data.name.split(',')[0]), href: ballBrandHref(brand.id),
 }));
+// The brand comes first in a set's name, as in the tables' names (Aramith's own names already start with it).
+const sets = groups.flatMap(({ brand, sets }) => sets.map((set) => ({
+  set, name: set.data.name.includes(brand.data.name) ? set.data.name : `${brand.data.name} ${set.data.name}`,
+})));
 ---
 <Base title="Billes de billard au Maroc" crumbs={[{ label: 'Billes de billard', href: '/billes' }]}
   description={`Jeux de billes de billard au Maroc${cards.length ? ', par marque : ' + list(cards.map((c) => c.name)) : ''}. Prix sur devis chez Pro Billard, à Casablanca.`}
@@ -25,7 +31,22 @@ const cards = groups.map(({ brand, sets }) => ({
 
   <div class="container section section--after-head">
     {cards.length > 0 ? (
-      <BrandCards cards={cards} prefix="Billes" moreLabel="Voir les billes" />
+      <>
+        <BrandCards cards={cards} prefix="Billes" moreLabel="Voir les billes" />
+        {sets.length > 0 && (
+          <section class="all-tables billes-page" aria-labelledby="all-balls-title">
+            <h2 id="all-balls-title" class="title">Tous nos jeux de billes</h2>
+            <ul class="grid grid--3 balls-grid" data-reveal-stagger>
+              {sets.map(({ set, name }) => (
+                <li>
+                  <ProductCard name={name} href={ballSetHref(set)} range={set.data.game} tone="neutral" summary={set.data.summary}
+                    specs={set.data.specs} image={set.data.image} headingLevel={3} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </>
     ) : (
       <p class="empty-note">La liste des billes disponibles sera publiée ici prochainement.</p>
     )}
