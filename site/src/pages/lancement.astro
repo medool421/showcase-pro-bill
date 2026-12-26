@@ -16,7 +16,7 @@ import launch from '../data/launch.json';
 const at = new Date(launch.at);
 // Morocco's time is UTC all year since September 2026. Not "Africa/Casablanca": a build machine with older time zone
 // data would still add an hour.
-const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(at);
+const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(at).replace(/ 1 /, ' 1er ');
 const minutes = at.getUTCMinutes();
 const time = `${at.getUTCHours()} h${minutes ? ` ${String(minutes).padStart(2, '0')}` : ''}`;
 const title = `Ouverture du site le ${day} à ${time} | ${SITE_NAME}`;
@@ -64,7 +64,7 @@ const days = Array.from({ length: launch.days }, (_, i) => i + 1);
       </header>
 
       <div class="launch__main">
-        <h1 class="launch__title"><span class="launch__line">Rendez-vous</span>{' '}<span class="launch__line"><span class="launch__nowrap">{day}</span> <span class="launch__nowrap">à {time}</span></span></h1>
+        <h1 class="launch__title"><span class="launch__line">Rendez-vous</span>{' '}<span class="launch__line"><span class="launch__nowrap">{day.split(' 1er ').map((part, i) => <>{i > 0 && <> 1<sup>er</sup> </>}{part}</>)}</span> <span class="launch__nowrap">à {time}</span></span></h1>
         <div class="launch__timer" role="timer" aria-label={`Temps restant avant le ${day} à ${time}`} data-timer>
           {units.map(([key, label], i) => (
             <div class="launch__unit" style={`--i: ${i}`}><span class="launch__figure" data-unit={key}>&nbsp;</span><span class="launch__label" data-label={key}>{label}</span></div>
@@ -153,9 +153,10 @@ const days = Array.from({ length: launch.days }, (_, i) => i + 1);
   .launch__logo { display: block; block-size: 56px; inline-size: auto; }
   .launch__slogan { margin: var(--space-4) 0 0; font: italic 500 24px/1.2 var(--font-serif); color: var(--brass-text); }
   .launch__main { align-self: end; display: grid; gap: clamp(var(--space-6), 6svh, var(--space-16)); padding-block-start: var(--space-8); }
-  .launch__title { margin: 0; font: 500 clamp(32px, 9vw, 40px)/1.1 var(--font-serif); letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+  .launch__title { margin: 0; font: 500 clamp(26px, 8.2vw, 40px)/1.1 var(--font-serif); letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
   .launch__line { display: block; }
   .launch__nowrap { white-space: nowrap; }
+  .launch__title sup { font-size: .55em; line-height: 0; vertical-align: .6em; }
 
   .launch__timer { display: grid; gap: var(--space-6); }
   .launch__unit { display: grid; gap: var(--space-1); }
