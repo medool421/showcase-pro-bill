@@ -31,7 +31,7 @@ export const MAIN_NAV: NavItem[] = [
   /** /snooker is always built: "sur demande" until a snooker model is published. */
   { label: 'Snooker', href: SNOOKER_HREF },
   /** A list, not a page: its href only marks the menu as current on the accessory pages. */
-  { label: 'Accessoires', href: '/billes', links: [{ label: 'Billes de billard', href: '/billes' }, { label: 'Tapis de billard', href: '/tapis' }] },
+  { label: 'Accessoires', href: '/billes', links: [{ label: 'Billes de billard/snooker', href: '/billes' }, { label: 'Tapis de billard/snooker', href: '/tapis' }] },
   { label: 'Services', href: '/services' },
   { label: 'Réalisations', href: '/realisations' },
   { label: 'À propos', href: '/a-propos' },
