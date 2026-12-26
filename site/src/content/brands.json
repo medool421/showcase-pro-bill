@@ -74,6 +74,48 @@
     "order": 5
   },
   {
+    "id": "strachan",
+    "name": "Strachan",
+    "country": "Royaume-Uni",
+    "categories": [
+      "Draps de billard"
+    ],
+    "logo": {
+      "src": "brands/strachan.png",
+      "alt": "Strachan"
+    },
+    "order": 6,
+    "description": "Strachan fabrique des draps de billard en Angleterre. La marque a été déposée en 1890 et appartient à WSP Textiles, installée à Stroud, dans le Gloucestershire. Tissés en fine laine mérinos, ses draps offrent un contrôle précis de la bille et une bonne tenue dans le temps. Strachan est présent aux Championnats du monde de snooker depuis 1980, et c’est le drap officiel de la World Eightball Pool Federation. La marque propose des draps de snooker, dont le célèbre 6811, de pool anglais et de billard chinois."
+  },
+  {
+    "id": "liberwin",
+    "name": "Liber Win",
+    "country": "Chine",
+    "categories": [
+      "Draps de billard"
+    ],
+    "logo": {
+      "src": "brands/liberwin.png",
+      "alt": "Liber Win"
+    },
+    "order": 7,
+    "description": "Liber Win fabrique des draps de billard en Chine, dans la province du Jiangsu, et s’y consacre depuis 2000. L’entreprise maîtrise toute la fabrication, de la laine brute australienne jusqu’au drap fini : filature, tissage, teinture et finition. Ses draps ont une surface serrée et régulière, pour une vitesse de bille stable. La marque propose des draps de snooker et de billard chinois, vendus dans plus de 100 pays, et elle est partenaire du World Seniors Snooker Tour."
+  },
+  {
+    "id": "hainsworth",
+    "name": "Hainsworth",
+    "country": "Royaume-Uni",
+    "categories": [
+      "Draps de billard"
+    ],
+    "description": "Hainsworth fabrique des draps de billard dans le Yorkshire, en Angleterre. La marque fait partie d’AW Hainsworth, une maison textile fondée en 1783, qui fournit aussi le drap écarlate des gardes de Buckingham Palace. Toute la fabrication est contrôlée dans sa propre usine. Ses draps en laine, cardée ou peignée, sont conçus pour la vitesse, la précision et le contrôle de la bille. La gamme couvre le snooker, le pool anglais, le pool américain et le billard chinois, avec notamment le drap Match pour les tournois et le drap Smart, proposé en 25 couleurs.",
+    "logo": {
+      "src": "brands/hainsworth.png",
+      "alt": "Hainsworth Cue Sports Fabrics"
+    },
+    "order": 8
+  },
+  {
     "id": "aramith",
     "name": "Aramith",
     "country": "Belgique",
@@ -85,7 +127,7 @@
       "src": "brands/aramith.png",
       "alt": "Aramith Billiard Balls"
     },
-    "order": 6
+    "order": 9
   },
   {
     "id": "dynaspheres",
@@ -99,6 +141,6 @@
       "src": "brands/dynaspheres.png",
       "alt": "Dynaspheres"
     },
-    "order": 7
+    "order": 10
   }
 ]

@@ -13,7 +13,8 @@ const cloths = (await getCollection('cloths'))
   .filter((c) => marks.has(c.data.brand.id) && (DEMO || c.data.ranges.length > 0))
   .sort((a, b) => a.data.order - b.data.order);
 // A brand whose ranges are not in the CMS yet is still presented, from its description.
-const pending = (await getCollection('brands')).filter((b) => b.data.categories.includes('Draps de billard') && b.data.description && !cloths.some((c) => c.data.brand.id === b.id));
+const pending = (await getCollection('brands')).filter((b) => b.data.categories.includes('Draps de billard') && b.data.description && !cloths.some((c) => c.data.brand.id === b.id))
+  .sort((a, b) => a.data.order - b.data.order);
 const names = [...cloths.map((c) => marks.get(c.data.brand.id)!.name), ...pending.map((b) => b.data.name)];
 ---
 <Base title="Tapis de billard au Maroc" crumbs={[{ label: 'Tapis de billard', href: '/tapis' }]}
