@@ -60,10 +60,11 @@ const days = Array.from({ length: launch.days }, (_, i) => i + 1);
     <main class="launch" data-launch={launch.at} data-days={launch.days}>
       <header class="launch__top">
         <img class="launch__logo" src="/logo-dark-large.webp" alt={SITE_NAME} width="549" height="360" />
+        <p class="launch__slogan">La partie se prépare.</p>
       </header>
 
       <div class="launch__main">
-        <h1 class="launch__title"><span class="launch__line">Notre site ouvre</span>{' '}<span class="launch__line"><span class="launch__nowrap">{day}</span> <span class="launch__nowrap">à {time}</span></span></h1>
+        <h1 class="launch__title"><span class="launch__line">Rendez-vous</span>{' '}<span class="launch__line"><span class="launch__nowrap">{day}</span> <span class="launch__nowrap">à {time}</span></span></h1>
         <div class="launch__timer" role="timer" aria-label={`Temps restant avant le ${day} à ${time}`} data-timer>
           {units.map(([key, label], i) => (
             <div class="launch__unit" style={`--i: ${i}`}><span class="launch__figure" data-unit={key}>&nbsp;</span><span class="launch__label" data-label={key}>{label}</span></div>
@@ -150,6 +151,7 @@ const days = Array.from({ length: launch.days }, (_, i) => i + 1);
   .launch [hidden] { display: none; }
 
   .launch__logo { display: block; block-size: 56px; inline-size: auto; }
+  .launch__slogan { margin: var(--space-4) 0 0; font: italic 500 24px/1.2 var(--font-serif); color: var(--brass-text); }
   .launch__main { align-self: end; display: grid; gap: clamp(var(--space-6), 6svh, var(--space-16)); padding-block-start: var(--space-8); }
   .launch__title { margin: 0; font: 500 clamp(32px, 9vw, 40px)/1.1 var(--font-serif); letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
   .launch__line { display: block; }
@@ -188,6 +190,7 @@ const days = Array.from({ length: launch.days }, (_, i) => i + 1);
   @media (max-width: 759px) and (max-height: 600px) {
     .launch { padding-block: var(--space-4) var(--space-2); }
     .launch__logo { block-size: 92px; }
+    .launch__slogan { margin-block-start: var(--space-3); font-size: 22px; }
     .launch__rail { margin-block-end: var(--space-2); }
     .launch__foot p:first-child { display: none; }
   }
@@ -195,11 +198,20 @@ const days = Array.from({ length: launch.days }, (_, i) => i + 1);
   @media (min-width: 760px) {
     .launch { padding: clamp(32px, 6svh, 56px) clamp(40px, 6vw, 112px) clamp(24px, 4svh, 40px); }
     .launch__logo { block-size: clamp(84px, 13svh, 120px); }
+    .launch__slogan { font-size: clamp(24px, 2vw, 30px); }
     .launch__title { font-size: clamp(36px, 3.6vw, 60px); }
     .launch__timer { grid-template-columns: repeat(3, 1fr) auto; }
     .launch__label { font-size: 17px; }
     .launch__rail i { box-shadow: 0 0 0 6px #000; }
     .launch__foot { grid-template-columns: 1fr auto; align-items: center; font-size: 16px; }
+  }
+
+  /* A low window on a computer: the same, closer together. */
+  @media (min-width: 760px) and (max-height: 720px) {
+    .launch__logo { block-size: 72px; }
+    .launch__slogan { margin-block-start: var(--space-2); font-size: 22px; }
+    .launch__main { gap: var(--space-6); padding-block-start: var(--space-4); }
+    .launch__figure { font-size: min(16vw, 30svh); }
   }
 
   /* The arrival, once: the logo out of the black, the words and the figures rising from their own line, then the brass
@@ -210,6 +222,7 @@ const days = Array.from({ length: launch.days }, (_, i) => i + 1);
     .launch__line, .launch__figure { animation: launch-reveal 1.3s var(--ease) backwards; }
     .launch__line { animation-delay: .45s; }
     .launch__line + .launch__line { animation-delay: .57s; }
+    .launch__slogan { animation: launch-fade 1.2s ease-out .35s backwards; }
     .launch__figure { animation-delay: calc(.85s + var(--i) * .12s); }
     .launch__label { animation: launch-fade .9s ease-out calc(1.35s + var(--i) * .12s) backwards; }
     .launch__rail::before { transform-origin: 0 50%; animation: launch-draw 1.3s cubic-bezier(.45, 0, .2, 1) 1.2s backwards; }
