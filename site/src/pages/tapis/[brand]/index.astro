@@ -1,0 +1,71 @@
+---
+// One brand's cloths: /tapis/<brand>, its presentation, then its ranges and colours once they are in the CMS.
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import CtaBlock from '../../../components/CtaBlock.astro';
+import ExclusiveBadge from '../../../components/ExclusiveBadge.astro';
+import { quoteHref } from '../../../lib/site';
+import { getClothBrands, clothBrandHref, type ClothBrand } from '../../../lib/cloths';
+
+export const getStaticPaths = (async () =>
+  (await getClothBrands()).map((g) => ({ params: { brand: g.brand.id }, props: { group: g } }))) satisfies GetStaticPaths;
+
+interface Props { group: ClothBrand }
+const { brand, description, ranges } = Astro.props.group;
+const name = brand.data.name;
+/** The first sentence of the brand's presentation. */
+const presentation = description?.match(/^.*?\.(?=\s|$)/)?.[0];
+---
+<Base title={`Tapis de billard ${name} au Maroc`} crumbs={[{ label: 'Tapis de billard', href: '/tapis' }, { label: name, href: clothBrandHref(brand.id) }]}
+  description={`Tapis (draps) de billard ${name} au Maroc, pour une table neuve ou un remplacement. Prix sur devis chez Pro Billard, à Casablanca.`}
+  more={presentation ? [presentation] : []}>
+  <div class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li><a href="/tapis">Tapis</a></li>
+          <li aria-current="page">{name}</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        {brand.data.exclusive && <ExclusiveBadge />}
+        <h1 class="display">Tapis {name}</h1>
+        {description && <p class="lead">{description}</p>}
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-label={`Gammes et coloris ${name}`}>
+    <div class="container">
+      <ul class="offer">
+        {ranges.map((r) => (
+          <li>
+            <h2 class="heading">{r.name}</h2>
+            {r.note && <p>{r.note}</p>}
+            {r.colours.length > 0 && (
+              <ul class="cloth-colours">
+                {r.colours.map((c) => (
+                  <li>{c.hex && <span class="cloth-colours__chip" style={`background: ${c.hex}`} aria-hidden="true"></span>}{c.name}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+        {ranges.length === 0 && (
+          <li>
+            <h2 class="heading">Gammes et coloris</h2>
+            <p>Dites-nous votre table et la couleur souhaitée : le devis précise la gamme et le coloris {name}.</p>
+          </li>
+        )}
+        <li>
+          <h2 class="heading">La pose</h2>
+          <p>Nous posons le tapis sur votre table neuve, ou remplaçons l’ancien et le retendons, avec les bandes si nécessaire.</p>
+          <a class="ub-link" href="/services#drap">Le remplacement du drap</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <CtaBlock title={`Un tapis ${name} pour votre table ?`} text="Indiquez la marque et la couleur dans votre demande : un conseiller vous rappelle." href={quoteHref()} />
+</Base>

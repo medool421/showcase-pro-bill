@@ -437,11 +437,10 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 }
 
 /* Cloths page (/tapis): each brand's ranges, then their colours as small swatches. */
-.cloth-range { display: grid; gap: var(--space-2); margin-block-start: var(--space-4); }
-.cloth-range__name { font-size: 17px; line-height: 26px; font-weight: 600; }
-.cloth-swatches { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); padding: 0; list-style: none; }
-.cloth-swatch { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 15px; line-height: 24px; }
-.cloth-swatch__chip { inline-size: 24px; block-size: 24px; border-radius: 50%; border: 1px solid var(--line-strong); }
+.cloth-colours { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); padding: 0; list-style: none; }
+.offer .cloth-colours li { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0; border: 0; font-size: 15px; line-height: 24px; }
+.cloth-colours__chip { inline-size: 24px; block-size: 24px; border-radius: 50%; border: 1px solid var(--line-strong); }
+.cloth-advice { margin-block-start: var(--space-12); }
 
 /* Header: Billards opens the list of brands (desktop), and lists them under its name in the phone menu. */
 .nav-drop { position: relative; display: flex; }

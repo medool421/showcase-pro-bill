@@ -175,7 +175,7 @@ const faq = defineCollection({
 });
 
 /**
- * The cloths a client can choose for a table, shown on /tapis, one block per brand in `order`. To add a brand: add it
+ * The cloths a client can choose for a table, shown on /tapis/<brand>, its ranges in `order`. To add a brand: add it
  * to brands.json (with its logo), then one entry here with its ranges. A colour's hex is only the swatch on screen;
  * leave it out until the brand's colour card gives it, and the swatch shows the name alone.
  */

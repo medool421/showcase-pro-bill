@@ -1,0 +1,46 @@
+---
+// The cloths' front door: one card per cloth brand, each to its own page (/tapis/strachan), like /billard for tables.
+// A card names the brand's ranges, or its country until they are in the CMS.
+import Base from '../../layouts/Base.astro';
+import BrandCards from '../../components/BrandCards.astro';
+import CtaBlock from '../../components/CtaBlock.astro';
+import { quoteHref } from '../../lib/site';
+import { getClothBrands, clothBrandHref } from '../../lib/cloths';
+
+const cards = (await getClothBrands()).map(({ brand, ranges }) => ({
+  id: brand.id, name: brand.data.name, exclusive: brand.data.exclusive, href: clothBrandHref(brand.id),
+  models: ranges.length > 0 ? ranges.map((r) => r.name) : brand.data.country ? [brand.data.country] : [],
+}));
+const names = cards.map((c) => c.name);
+const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '';
+---
+<Base title="Tapis de billard au Maroc" crumbs={[{ label: 'Tapis de billard', href: '/tapis' }]}
+  description={`Tapis (draps) de billard au choix pour votre table${list ? ' : ' + list : ''}. Remplacement du tapis par Pro Billard, à Casablanca. Prix sur devis.`}>
+  <div class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li aria-current="page">Tapis</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <h1 class="display">Tapis de billard</h1>
+        <p class="lead">Le tapis (ou drap) est au choix du client, sur une table neuve comme pour un remplacement.{cards.length > 0 && ' Choisissez une marque pour la découvrir.'}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container section section--after-head">
+    {cards.length > 0 && <BrandCards cards={cards} prefix="Tapis" moreLabel="Voir la marque" />}
+    <ul class="offer cloth-advice">
+      <li>
+        <h2 class="heading">Quand changer le tapis ?</h2>
+        <p>Quand il est usé, troué ou lustré : les billes ralentissent et les rebonds deviennent irréguliers. Nous le remplaçons et le retendons, avec les bandes si nécessaire.</p>
+        <a class="ub-link" href="/services#drap">Le remplacement du drap</a>
+      </li>
+    </ul>
+  </div>
+
+  <CtaBlock title="Un coloris en tête ?" text="Indiquez la marque et la couleur du tapis dans votre demande : un conseiller vous rappelle." href={quoteHref()} />
+</Base>
