@@ -1,0 +1,6 @@
+{
+  "_note": "The opening of the site. Until `at` (UTC, which is also Morocco's time since September 2026) the Worker shows /lancement, the countdown, in place of every page: see worker/launch.ts. previewHash is the SHA-256 of the word in the private preview link (/?apercu=...); the word itself is never written here, as this repository is public.",
+  "at": "2027-01-04T10:00:00Z",
+  "days": 9,
+  "previewHash": "4cb2625068d34c9a6f0cad48ba692d06549528b0d37c4b581b18b4f5dc468250"
+}

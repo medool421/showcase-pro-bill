@@ -11,7 +11,8 @@ export default defineConfig({
   // Addresses have no final slash: in the links, the sitemap and on Cloudflare (html_handling in wrangler.jsonc).
   // Otherwise every link goes through a redirect.
   trailingSlash: 'never',
-  integrations: [react(), sitemap()],
+  // The countdown (/lancement) is shown at the home address (worker/launch.ts), it is not a page of its own.
+  integrations: [react(), sitemap({ filter: (page) => !page.endsWith('/lancement') })],
   // MapLibre (the Réalisations map) finds its worker file next to its own code; Vite's dependency bundling in dev
   // would move the code and lose the worker, so it is left as it is.
   vite: { optimizeDeps: { exclude: ['maplibre-gl'] } },

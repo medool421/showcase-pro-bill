@@ -26,6 +26,14 @@ The site is a Cloudflare Worker named `showcase-pro-bill`, built from GitHub on 
 
 The Réalisations map comes from `map/maroc.pmtiles` (Morocco, from OpenStreetMap via Protomaps). Cloudflare's static files ignore HTTP Range requests, which the map library needs to read a .pmtiles archive, so `scripts/build-map-tiles.mjs` unpacks it into one file per tile in `public/maps/tiles/` (about 13,000 files, not committed). It runs by itself before `npm run dev` and `npm run build`, and only redoes the work when the archive changes. After replacing the archive, keep the zooms and bounds in `src/components/RealisationsMap.astro` in step with what the script prints.
 
+## Compte à rebours avant l'ouverture
+
+Until the date in `src/data/launch.json` (`at`, in UTC, which is also Morocco's time), `worker/launch.ts` closes the site: the home address shows the countdown (`src/pages/lancement.astro`) and every other page goes there with a temporary redirect. `/admin`, `/d/*`, `/api/*` and files stay open. The site opens by itself at that time, without a deploy.
+
+- To change the date, edit `at`. `days` is the number of sights on the page's rail, one for each of the last days.
+- To see the site before: `/?apercu=<word>` opens it in that browser for 30 days, `/?apercu=fin` closes it again. Only the word's SHA-256 is in `launch.json` (`previewHash`).
+- To open earlier, set `at` to a past date. To test: `wrangler dev --var LAUNCH_AT:2020-01-01T00:00:00Z`.
+
 ## Demandes de devis
 
 The quote form posts to `/api/devis`, handled by `worker/devis.ts`. It checks the request with the same rules as the form (`src/lib/quote.ts`), silently drops requests whose spam trap is filled, saves the request in the database, then emails it to the company through Brevo and, when the client gave an e-mail, sends them a confirmation (once a day per address at most). If the email fails, the request is still in the list, marked « e-mail non envoyé »; if the database fails, the email still goes out. The form fails only when both do. When the client gave an e-mail, "Répondre" in the mailbox answers the client directly.

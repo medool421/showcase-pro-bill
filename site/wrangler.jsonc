@@ -16,7 +16,9 @@
     "not_found_handling": "404-page",
     // /billard answers directly and /billard/ redirects to it, like the site's own links (trailingSlash in astro.config.mjs).
     "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/d/*"]
+    // Everything but the files goes through the Worker first, for the countdown before the opening (worker/launch.ts).
+    // Once the site is open for good, this can go back to ["/api/*", "/admin", "/admin/*", "/d/*"].
+    "run_worker_first": ["/*", "!/_astro/*", "!/maps/*", "!/tapis/*", "!/admin-assets/*"]
   },
   // The quote requests and the devis (migrations/). The ID is shown on the database's page in the dashboard; it is not a secret.
   "d1_databases": [

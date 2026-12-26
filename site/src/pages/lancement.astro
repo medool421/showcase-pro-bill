@@ -1,0 +1,225 @@
+---
+// The countdown to the opening of the site (src/data/launch.json). Until then the Worker shows this page at the home
+// address, in place of the site (worker/launch.ts), so it is a page of its own: no header, no menu, no link to a page
+// that is still closed. Always in Salle (dark). At zero it waits for the Worker to open the site, then loads it.
+import '../styles/tokens.css';
+import '../styles/ub.css';
+import '../styles/site.css';
+import { getImage } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import { COMPANY as c, SITE_NAME, telHref, whatsappHref } from '../lib/site';
+import { HERO } from '../lib/site-images';
+import { localImage } from '../lib/photos';
+import { absolute, businessLd, jsonLdText, websiteLd } from '../lib/seo';
+import launch from '../data/launch.json';
+
+const at = new Date(launch.at);
+// Morocco's time is UTC all year since September 2026. Not "Africa/Casablanca": a build machine with older time zone
+// data would still add an hour.
+const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(at);
+const minutes = at.getUTCMinutes();
+const time = `${at.getUTCHours()} h${minutes ? ` ${String(minutes).padStart(2, '0')}` : ''}`;
+const title = `Ouverture du site le ${day} à ${time} | ${SITE_NAME}`;
+const description = `Le site de ${SITE_NAME} ouvre le ${day} à ${time} : tables de billard et de snooker professionnelles, billes et tapis au Maroc. En attendant, contactez-nous par WhatsApp ou par téléphone.`;
+
+// The picture shown when the link is shared; the page itself has none.
+const wide = localImage(HERO?.src);
+const share = wide && absolute((await getImage({ src: wide, width: 1200, height: 630, format: 'jpg', quality: 80, fit: 'cover' })).src);
+
+const units = [['days', 'jours'], ['hours', 'heures'], ['minutes', 'minutes'], ['seconds', 'secondes']];
+const days = Array.from({ length: launch.days }, (_, i) => i + 1);
+---
+<!doctype html>
+<html lang="fr" dir="ltr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={absolute('/')} />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400..800&display=swap" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:url" content={absolute('/')} />
+    {share && <meta property="og:image" content={share} />}
+    {share && <meta property="og:image:width" content="1200" />}
+    {share && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={jsonLdText([await businessLd(share), websiteLd()])} />
+  </head>
+  <body>
+    <main class="launch" data-launch={launch.at} data-days={launch.days}>
+      <header class="launch__top">
+        <img class="launch__logo" src="/logo-dark-large.webp" alt={SITE_NAME} width="549" height="360" />
+      </header>
+
+      <div class="launch__main">
+        <h1 class="launch__title"><span class="launch__line">Notre site ouvre</span>{' '}<span class="launch__line"><span class="launch__nowrap">{day}</span> <span class="launch__nowrap">à {time}</span></span></h1>
+        <div class="launch__timer" role="timer" aria-label={`Temps restant avant le ${day} à ${time}`} data-timer>
+          {units.map(([key, label], i) => (
+            <div class="launch__unit" style={`--i: ${i}`}><span class="launch__figure" data-unit={key}>&nbsp;</span><span class="launch__label" data-label={key}>{label}</span></div>
+          ))}
+        </div>
+        <p class="launch__opening" data-opening role="status" hidden>Ouverture en cours</p>
+      </div>
+
+      {/* A table's rail: one sight for each of the last days, brass while the day is still to come. */}
+      <div class="launch__rail" data-rail aria-hidden="true">
+        {days.map((n, i) => <i data-day={n} style={`--i: ${i}`}></i>)}
+      </div>
+
+      <footer class="launch__foot">
+        <p>Tables de billard et de snooker professionnelles, à {c.city} et partout au Maroc.</p>
+        <p class="launch__links">
+          <a href={whatsappHref(c.whatsapp, 'Bonjour, je souhaite des informations sur vos tables de billard.')} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} />WhatsApp</a>
+          <a href={telHref(c.phone)}><Icon name="phone" size={20} />{c.phone}</a>
+        </p>
+      </footer>
+    </main>
+
+    <script>
+      const root = document.querySelector<HTMLElement>('[data-launch]')!;
+      const at = Date.parse(root.dataset.launch!);
+      const total = Number(root.dataset.days);
+      const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
+      const timer = find('timer'), opening = find('opening'), rail = find('rail');
+      const names: Record<string, [string, string]> = { days: ['jour', 'jours'], hours: ['heure', 'heures'], minutes: ['minute', 'minutes'], seconds: ['seconde', 'secondes'] };
+      const DAY = 86_400_000;
+      // How far this device's clock is from the server's: a phone set to the wrong time still counts right.
+      let offset = 0;
+      let ticking = 0;
+
+      function put(name: string, value: number) {
+        root.querySelector(`[data-unit="${name}"]`)!.textContent = String(value).padStart(2, '0');
+        root.querySelector(`[data-label="${name}"]`)!.textContent = names[name][value > 1 ? 1 : 0];
+      }
+
+      function tick() {
+        const left = at - (Date.now() + offset);
+        const over = left <= 0;
+        timer.hidden = over; opening.hidden = !over;
+        const s = Math.max(0, Math.ceil(left / 1000));
+        put('days', Math.floor(s / 86400)); put('hours', Math.floor(s / 3600) % 24); put('minutes', Math.floor(s / 60) % 60); put('seconds', s % 60);
+        // One sight goes dark each day; the last one at the opening.
+        const standing = Math.min(total, Math.max(0, Math.ceil(left / DAY)));
+        rail.querySelectorAll<HTMLElement>('[data-day]').forEach((d) => d.classList.toggle('is-past', Number(d.dataset.day) <= total - standing));
+        if (over) { clearInterval(ticking); ticking = 0; enter(); }
+      }
+
+      // The Worker marks its countdown answers "X-Lancement: attente". Once the mark is gone the site is open. The tries
+      // are spread out a little, so that everyone waiting does not ask at the same instant.
+      let trying = false;
+      async function enter() {
+        if (trying) return;
+        trying = true;
+        for (;;) {
+          await new Promise((r) => setTimeout(r, 1000 + Math.random() * 2000));
+          try {
+            const res = await fetch('/', { method: 'HEAD', cache: 'no-store' });
+            if (res.ok && res.headers.get('X-Lancement') !== 'attente') { location.replace('/'); return; }
+          } catch { /* offline: the next try */ }
+        }
+      }
+
+      const start = () => { if (!ticking && !trying) { tick(); if (!trying) ticking = window.setInterval(tick, 1000); } };
+      const sent = Date.now();
+      fetch('/', { method: 'HEAD', cache: 'no-store' }).then((res) => {
+        const server = Date.parse(res.headers.get('Date') ?? '');
+        const gap = server + 500 - (sent + Date.now()) / 2;
+        // The header is to the second: a smaller gap means nothing.
+        if (Number.isFinite(gap) && Math.abs(gap) > 2000) offset = gap;
+      }).catch(() => {}).finally(start);
+      // Shown at once when the opening is far off; close to it, the server's time is waited for, but not for long.
+      if (at - sent > 3_600_000) start(); else setTimeout(start, 1500);
+    </script>
+  </body>
+</html>
+
+<style>
+  /* Black, the time left, a line of brass. The four figures share the width of the rail under them. */
+  .launch { box-sizing: border-box; display: grid; grid-template-rows: auto 1fr auto auto; min-block-size: 100svh; padding: var(--space-6); background: #000; color: var(--ink); }
+  .launch [hidden] { display: none; }
+
+  .launch__logo { display: block; block-size: 56px; inline-size: auto; }
+  .launch__main { align-self: end; display: grid; gap: clamp(var(--space-6), 6svh, var(--space-16)); padding-block-start: var(--space-8); }
+  .launch__title { margin: 0; font: 500 clamp(32px, 9vw, 40px)/1.1 var(--font-serif); letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+  .launch__line { display: block; }
+  .launch__nowrap { white-space: nowrap; }
+
+  .launch__timer { display: grid; gap: var(--space-6); }
+  .launch__unit { display: grid; gap: var(--space-1); }
+  .launch__figure { margin-inline-start: -0.04em; font: 500 min(16vw, 34svh)/.86 var(--font-serif); letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; }
+  .launch__label { color: var(--ink-muted); font: 400 15px/24px var(--font-sans); }
+  .launch__opening { margin: 0; font: italic 500 clamp(40px, 7vw, 96px)/1.1 var(--font-serif); color: var(--brass-text); }
+
+  .launch__rail { position: relative; display: flex; justify-content: space-between; margin-block: clamp(var(--space-6), 4svh, var(--space-8)) clamp(var(--space-4), 3svh, var(--space-6)); }
+  .launch__rail::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 1px; background: color-mix(in srgb, var(--brass) 45%, transparent); }
+  .launch__rail i { position: relative; inline-size: 7px; block-size: 7px; rotate: 45deg; background: var(--brass); box-shadow: 0 0 0 4px #000; transition: background-color .6s ease; }
+  .launch__rail i.is-past { background: var(--line-strong); }
+
+  .launch__foot { display: grid; gap: var(--space-3); color: var(--ink-muted); font: 400 15px/24px var(--font-sans); }
+  .launch__foot p { margin: 0; }
+  .launch__links { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-8); }
+  .launch__links a { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--tap); color: var(--ink); font-weight: 500; text-decoration: none; }
+  .launch__links a:hover { color: var(--brass-text); }
+  .launch__links a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-sm); }
+
+  /* On a phone everything is centred, in one block with even spaces; the four figures on one line. */
+  @media (max-width: 759px) {
+    .launch { --between: clamp(var(--space-6), 4.6svh, 44px); grid-template-rows: none; align-content: center; text-align: center; }
+    .launch__logo { margin-inline: auto; block-size: 112px; }
+    .launch__main { padding-block-start: var(--between); gap: clamp(var(--space-5, 20px), 3.6svh, var(--space-8)); }
+    .launch__rail { margin-block: var(--between) clamp(var(--space-4), 3svh, var(--space-6)); }
+    .launch__timer { grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+    .launch__figure { margin-inline: 0; font-size: min(18vw, 104px); letter-spacing: -0.02em; }
+    .launch__label { font-size: 14px; }
+    .launch__links { justify-content: center; }
+  }
+  /* A short phone: the ways to reach us stay on the first screen. */
+  @media (max-width: 759px) and (max-height: 600px) {
+    .launch { padding-block: var(--space-4) var(--space-2); }
+    .launch__logo { block-size: 92px; }
+    .launch__rail { margin-block-end: var(--space-2); }
+    .launch__foot p:first-child { display: none; }
+  }
+
+  @media (min-width: 760px) {
+    .launch { padding: clamp(32px, 6svh, 56px) clamp(40px, 6vw, 112px) clamp(24px, 4svh, 40px); }
+    .launch__logo { block-size: clamp(84px, 13svh, 120px); }
+    .launch__title { font-size: clamp(36px, 3.6vw, 60px); }
+    .launch__timer { grid-template-columns: repeat(3, 1fr) auto; }
+    .launch__label { font-size: 17px; }
+    .launch__rail i { box-shadow: 0 0 0 6px #000; }
+    .launch__foot { grid-template-columns: 1fr auto; align-items: center; font-size: 16px; }
+  }
+
+  /* The arrival, once: the logo out of the black, the words and the figures rising from their own line, then the brass
+     line drawn from the left, its sights lighting one after the other. */
+  @media (prefers-reduced-motion: no-preference) {
+    .launch { --ease: cubic-bezier(.16, 1, .3, 1); }
+    .launch__logo { animation: launch-logo 1.4s var(--ease) backwards; }
+    .launch__line, .launch__figure { animation: launch-reveal 1.3s var(--ease) backwards; }
+    .launch__line { animation-delay: .45s; }
+    .launch__line + .launch__line { animation-delay: .57s; }
+    .launch__figure { animation-delay: calc(.85s + var(--i) * .12s); }
+    .launch__label { animation: launch-fade .9s ease-out calc(1.35s + var(--i) * .12s) backwards; }
+    .launch__rail::before { transform-origin: 0 50%; animation: launch-draw 1.3s cubic-bezier(.45, 0, .2, 1) 1.2s backwards; }
+    .launch__rail i { animation: launch-sight .6s var(--ease) calc(1.25s + var(--i) * .12s) backwards; }
+    .launch__foot, .launch__opening { animation: launch-fade 1s ease-out backwards; }
+    .launch__foot { animation-delay: 1.9s; }
+  }
+  @keyframes launch-logo { from { opacity: 0; scale: .92; } }
+  @keyframes launch-reveal { from { translate: 0 120%; clip-path: inset(-20% -10% 100%); } to { translate: 0 0; clip-path: inset(-20% -10% -20%); } }
+  @keyframes launch-fade { from { opacity: 0; } }
+  @keyframes launch-draw { from { scale: 0 1; } }
+  @keyframes launch-sight { from { scale: 0; } }
+</style>
