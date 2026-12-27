@@ -1,7 +1,8 @@
 ---
-// One brand's cloths: /tapis/<brand>, its presentation, then its ranges and colours once they are in the CMS.
+// One brand's cloths: /tapis/<brand>, its presentation, then its cloths once they are in the CMS.
 import type { GetStaticPaths } from 'astro';
 import Base from '../../../layouts/Base.astro';
+import ClothCards from '../../../components/ClothCards.astro';
 import CtaBlock from '../../../components/CtaBlock.astro';
 import ExclusiveBadge from '../../../components/ExclusiveBadge.astro';
 import { quoteHref } from '../../../lib/site';
@@ -11,7 +12,7 @@ export const getStaticPaths = (async () =>
   (await getClothBrands()).map((g) => ({ params: { brand: g.brand.id }, props: { group: g } }))) satisfies GetStaticPaths;
 
 interface Props { group: ClothBrand }
-const { brand, description, ranges } = Astro.props.group;
+const { brand, description, cloths } = Astro.props.group;
 const name = brand.data.name;
 /** The first sentence of the brand's presentation. */
 const presentation = description?.match(/^.*?\.(?=\s|$)/)?.[0];
@@ -36,23 +37,11 @@ const presentation = description?.match(/^.*?\.(?=\s|$)/)?.[0];
     </div>
   </div>
 
-  <section class="section section--after-head" aria-label={`Gammes et coloris ${name}`}>
+  <section class="section section--after-head" aria-label={`Tapis ${name}`}>
     <div class="container">
-      <ul class="offer">
-        {ranges.map((r) => (
-          <li>
-            <h2 class="heading">{r.name}</h2>
-            {r.note && <p>{r.note}</p>}
-            {r.colours.length > 0 && (
-              <ul class="cloth-colours">
-                {r.colours.map((c) => (
-                  <li>{c.hex && <span class="cloth-colours__chip" style={`background: ${c.hex}`} aria-hidden="true"></span>}{c.name}</li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-        {ranges.length === 0 && (
+      {cloths.length > 0 && <div class="billes-page"><ClothCards groups={[Astro.props.group]} headingLevel={2} eager /></div>}
+      <ul class:list={['offer', cloths.length > 0 && 'cloth-advice']}>
+        {cloths.length === 0 && (
           <li>
             <h2 class="heading">Gammes et coloris</h2>
             <p>Dites-nous votre table et la couleur souhaitée : le devis précise la gamme et le coloris {name}.</p>

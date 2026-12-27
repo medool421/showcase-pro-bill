@@ -132,7 +132,7 @@ Tables, brands, balls, cloths, installations and the pages' own pictures are edi
 
 ## Pages
 
-Home, Billards (`/billard`, a choice of brand; `/tables` redirects there), one page per brand (`/billard/<brand>`), Snooker (`/snooker`, a choice of brand, then `/snooker/<brand>`; `/tables/snooker` redirects there), Billes (`/billes`, a choice of brand, then `/billes/<brand>` and `/billes/<brand>/<set>`), Tapis (`/tapis`, a choice of brand, then `/tapis/<brand>`), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
+Home, Billards (`/billard`, a choice of brand; `/tables` redirects there), one page per brand (`/billard/<brand>`), Snooker (`/snooker`, a choice of brand, then `/snooker/<brand>`; `/tables/snooker` redirects there), Billes (`/billes`, a choice of brand, then `/billes/<brand>` and `/billes/<brand>/<set>`), Tapis (`/tapis`, a choice of brand, then `/tapis/<brand>` and `/tapis/<brand>/<cloth>`), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
 
 ## The catalogue
 

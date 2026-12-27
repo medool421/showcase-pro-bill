@@ -1,0 +1,17 @@
+---
+// Cloths as cards, each to its own page: every cloth on /tapis, a brand's own on /tapis/<brand>. Like the ball sets.
+import ProductCard from './ProductCard.astro';
+import { clothHref, type ClothBrand } from '../lib/cloths';
+
+interface Props { groups: ClothBrand[]; headingLevel?: 2 | 3 | 4; eager?: boolean }
+const { groups, headingLevel = 3, eager = false } = Astro.props;
+const items = groups.flatMap(({ brand, cloths }) => cloths.map((cloth) => ({ brand, cloth })));
+---
+<ul class="grid grid--3 balls-grid" data-reveal-stagger>
+  {items.map(({ brand, cloth }, i) => (
+    <li>
+      <ProductCard name={cloth.fullName} href={clothHref(brand.id, cloth)} range={cloth.game} tone="neutral" summary={cloth.note}
+        specs={cloth.specs} image={cloth.image} headingLevel={headingLevel} eager={eager && i < 3} />
+    </li>
+  ))}
+</ul>

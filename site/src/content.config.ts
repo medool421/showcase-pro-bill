@@ -175,7 +175,7 @@ const faq = defineCollection({
 });
 
 /**
- * The cloths a client can choose for a table, shown on /tapis/<brand>, its ranges in `order`. To add a brand: add it
+ * The cloths a client can choose for a table, shown on /tapis. Each range is one cloth, with its page (/tapis/<brand>/<name>). To add a brand: add it
  * to brands.json (with its logo), then one entry here with its ranges. A colour's hex is only the swatch on screen;
  * leave it out until the brand's colour card gives it, and the swatch shows the name alone.
  */
@@ -187,8 +187,13 @@ const cloths = defineCollection({
     description: z.string().optional(),
     ranges: z.array(z.object({
       name: z.string(),
-      /** What the range is for, e.g. "Pool, jeu intensif". */
+      /** The game the cloth is for, e.g. "Snooker". */
+      game: z.string().optional(),
+      /** One or two sentences: what the cloth is for, how it plays. */
       note: z.string().optional(),
+      /** From the maker only (weight, wool, ball speed). */
+      specs: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+      image: z.object({ src: z.string(), alt: z.string(), width: z.number(), height: z.number(), cutout: z.boolean().optional() }).optional(),
       colours: z.array(z.object({
         name: z.string(),
         hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Une couleur #rrggbb').optional(),

@@ -19,7 +19,7 @@ export const QUERY = `{
     "id": slug.current, "brand": brand->slug.current, name, game, summary, specs[]${SPEC}, "image": image${IMAGE}, order
   },
   "cloths": *[_type == "cloth"] | order(order asc) {
-    "id": brand->slug.current, "brand": brand->slug.current, description, ranges[]{ name, note, colours[]{ name, hex } }, order
+    "id": brand->slug.current, "brand": brand->slug.current, description, ranges[]{ name, game, note, specs[]${SPEC}, "image": image${IMAGE}, colours[]{ name, hex } }, order
   },
   "references": *[_type == "installation"] | order(order asc, slug.current asc) {
     "id": slug.current, venue, clientType, city, year, installed, location { lat, lng }, instagram, maps,

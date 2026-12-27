@@ -162,6 +162,7 @@ const products = await all(result.products, async ({ datasheet, clothTint, ...p 
 });
 const brands = await all(result.brands, async ({ logoColour, ...b }) => ({ ...b, logo: await logo({ ...b, logoColour }) }));
 const balls = await all(result.balls, async (b) => ({ ...b, image: await photo(b.image, b.name) }));
+const cloths = await all(result.cloths, async (c) => ({ ...c, ranges: await all(c.ranges, async (r) => ({ ...r, image: await photo(r.image, r.name) })) }));
 const references = await all(result.references, async (r) => ({ ...r, logo: await photo(r.logo, `Logo ${r.venue}`), images: await all(r.images, (i) => photo(i, r.venue)) }));
 
 const { hero, heroPhone, about, services, solutions } = siteImages ?? {};
@@ -177,7 +178,7 @@ const json = (v) => JSON.stringify(v, null, 2) + '\n';
 const one = (dir, list, extra) => all(list, ({ id, ...x }) => writeFile(`${OUT}/${dir}/${id}.json`, json({ ...extra, ...clean(x) })));
 await Promise.all([
   one('products', products), one('references', references, { installed: '' }), // installed may stay blank, but must be there
-  ...Object.entries({ brands, balls, cloths: result.cloths }).map(([name, list]) => writeFile(`${OUT}/${name}.json`, json(clean(list) ?? []))),
+  ...Object.entries({ brands, balls, cloths }).map(([name, list]) => writeFile(`${OUT}/${name}.json`, json(clean(list) ?? []))),
   writeFile(`${OUT}/site-images.json`, json(clean(sections) ?? {})),
 ]);
-console.log(`[contenu] Sanity : ${products.length} tables, ${brands.length} marques, ${balls.length} billes, ${result.cloths.length} tapis, ${references.length} réalisations, ${done.size} photos.`);
+console.log(`[contenu] Sanity : ${products.length} tables, ${brands.length} marques, ${balls.length} billes, ${cloths.flatMap((c) => c.ranges).length} tapis, ${references.length} réalisations, ${done.size} photos.`);

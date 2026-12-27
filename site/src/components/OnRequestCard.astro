@@ -3,9 +3,9 @@
 // table, one line, and the quote button. It names no model, size or price.
 import Button from './Button.astro';
 import RangePlan from './RangePlan.astro';
-interface Props { title: string; text: string; href: string; variant?: 'pool' | 'snooker' | 'custom'; headingLevel?: 2 | 3 }
+interface Props { title: string; text: string; href: string; variant?: 'pool' | 'snooker' | 'custom'; headingLevel?: 2 | 3 | 4 }
 const { title, text, href, variant = 'snooker', headingLevel = 3 } = Astro.props;
-const H = `h${headingLevel}` as 'h2' | 'h3';
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 ---
 <article class="ub-card on-request-card">
   <RangePlan variant={variant} />

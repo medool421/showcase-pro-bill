@@ -1,0 +1,75 @@
+---
+// A cloth's page: /tapis/<brand>/<cloth>, from src/content/cloths.json. Photo, every spec, its colours, then the quote
+// form with the cloth's name. Same page as a ball set's (/billes/<brand>/<set>), so it shares its styles.
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import Button from '../../../components/Button.astro';
+import PhotoFrame from '../../../components/PhotoFrame.astro';
+import Tag from '../../../components/Tag.astro';
+import QuoteForm from '../../../components/QuoteForm.tsx';
+import { DEMO, PHONE, QUOTE_ENDPOINT } from '../../../lib/site';
+import { SIZES } from '../../../lib/photo-sizes';
+import { getClothBrands, clothBrandHref, clothHref, type Cloth, type ClothBrand } from '../../../lib/cloths';
+
+export const getStaticPaths = (async () =>
+  (await getClothBrands()).flatMap(({ brand, cloths }) => cloths.map((cloth) => ({ params: { brand: brand.id, slug: cloth.slug }, props: { cloth, brand } })))
+) satisfies GetStaticPaths;
+
+interface Props { cloth: Cloth; brand: ClothBrand['brand'] }
+const { cloth, brand } = Astro.props;
+const name = cloth.fullName;
+// "au Maroc" when it fits in the 60 characters Google shows.
+const title = [`Tapis ${name} au Maroc`, `Tapis ${name}`].find((t) => t.length <= 60) ?? name;
+---
+<Base title={title} description={`${name}, tapis (drap) de ${(cloth.game ?? 'billard').toLowerCase()}. ${cloth.note ?? ''}`.trim()} image={cloth.image}
+  crumbs={[{ label: 'Tapis de billard', href: '/tapis' }, { label: brand.data.name, href: clothBrandHref(brand.id) }, { label: name, href: clothHref(brand.id, cloth) }]}>
+  <article class="billes-page">
+    <div class="container product">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li><a href="/tapis">Tapis</a></li>
+          <li><a href={clothBrandHref(brand.id)}>{brand.data.name}</a></li>
+          <li aria-current="page">{name}</li>
+        </ol>
+      </nav>
+      <div class="product__head">
+        <Tag tone="baize">{[brand.data.name, cloth.game].filter(Boolean).join(' · ')}</Tag>
+        <h1 class="display">{name}</h1>
+        {cloth.note && <p class="lead">{cloth.note}</p>}
+      </div>
+      <div class="product__body">
+        <div class="ball-photo">
+          <PhotoFrame image={cloth.image} alt={name} ratio="4/3" priority sizes={SIZES.main} />
+        </div>
+        <div class="product__aside">
+          {cloth.specs.length > 0 && (
+            <dl class="ub-specs">
+              {cloth.specs.map((f) => <div class="ub-specs__row"><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+            </dl>
+          )}
+          {cloth.colours.length > 0 && (
+            <ul class="cloth-colours" aria-label="Couleurs">
+              {cloth.colours.map((c) => (
+                <li>{c.hex && <span class="cloth-colours__chip" style={`background: ${c.hex}`} aria-hidden="true"></span>}{c.name}</li>
+              ))}
+            </ul>
+          )}
+          <div class="product__actions">
+            <Button variant="primary" href="#devis">Demander un devis</Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="section section--alt billes-page" id="devis">
+    <div class="container">
+      <div class="quote-layout">
+        <QuoteForm client:visible model={`Tapis ${name}`}
+          intro="Indiquez la taille de votre table et le nombre de tables : un conseiller vous rappelle avec un devis."
+          endpoint={QUOTE_ENDPOINT} demo={DEMO} phone={PHONE} />
+      </div>
+    </div>
+  </section>
+</Base>

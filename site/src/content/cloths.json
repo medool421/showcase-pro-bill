@@ -2,7 +2,197 @@
   {
     "id": "cpba",
     "brand": "cpba",
-    "ranges": [],
+    "ranges": [
+      {
+        "name": "Competition",
+        "game": "Billard",
+        "note": "Un drap de billard peigné, sans poils : la bille roule vite et droit, avec des rebonds réguliers.",
+        "specs": [
+          {
+            "label": "Tables",
+            "value": "Billard 7FT, 8FT et 9FT"
+          },
+          {
+            "label": "Poids",
+            "value": "380 g/m²"
+          },
+          {
+            "label": "Matière",
+            "value": "65 % laine, 35 % nylon et polyester"
+          },
+          {
+            "label": "Surface",
+            "value": "Peignée, lisse et rapide"
+          },
+          {
+            "label": "Coloris",
+            "value": "Nombreux, dont bleu, gris, vert et bordeaux"
+          }
+        ],
+        "image": {
+          "src": "photos/tapis/cpba-competition.webp",
+          "alt": "Drap de billard CPBA Competition vert, dans son sachet",
+          "width": 1200,
+          "height": 900,
+          "cutout": true
+        }
+      },
+      {
+        "name": "Classic",
+        "game": "Snooker",
+        "note": "Le drap de snooker de CPBA : un drap de laine, dans le vert traditionnel du jeu.",
+        "specs": [
+          {
+            "label": "Tables",
+            "value": "Snooker 12FT"
+          },
+          {
+            "label": "Matière",
+            "value": "Drap de laine"
+          },
+          {
+            "label": "Coloris",
+            "value": "Vert snooker"
+          }
+        ],
+        "image": {
+          "src": "photos/tapis/cpba-classic.webp",
+          "alt": "Drap de snooker CPBA Classic vert, dans son sachet",
+          "width": 1200,
+          "height": 900,
+          "cutout": true
+        }
+      },
+      {
+        "name": "Ultimate Pool x CPBA Professional 820",
+        "game": "Pool anglais",
+        "note": "Le drap officiel des tournois professionnels Ultimate Pool, conçu avec CPBA pour le pool anglais : rapide, régulier et durable.",
+        "specs": [
+          {
+            "label": "Tables",
+            "value": "Billard 7FT"
+          },
+          {
+            "label": "Matière",
+            "value": "100 % laine"
+          },
+          {
+            "label": "Coloris",
+            "value": "Bleu canard (teal)"
+          },
+          {
+            "label": "Surface",
+            "value": "Drap à poils"
+          },
+          {
+            "label": "Drap du plateau",
+            "value": "225 × 115 cm"
+          },
+          {
+            "label": "Drap des bandes",
+            "value": "112,5 × 15 cm"
+          }
+        ],
+        "image": {
+          "src": "photos/tapis/cpba-professional-820.webp",
+          "alt": "Drap de billard Ultimate Pool x CPBA Professional 820 bleu canard, dans son sachet",
+          "width": 1200,
+          "height": 900,
+          "cutout": true
+        }
+      }
+    ],
     "order": 1
+  },
+  {
+    "id": "liberwin",
+    "brand": "liberwin",
+    "ranges": [
+      {
+        "name": "Daofeng",
+        "game": "Snooker",
+        "note": "Un drap de snooker de compétition axé sur la vitesse : la bille file, en douceur, sans perdre en stabilité.",
+        "specs": [
+          {
+            "label": "Tables",
+            "value": "Snooker 9FT, 10FT et 12FT"
+          },
+          {
+            "label": "Poids",
+            "value": "580 g/m (20,5 oz)"
+          },
+          {
+            "label": "Vitesse de bille",
+            "value": "4,7 bandes"
+          },
+          {
+            "label": "Matière",
+            "value": "Laine australienne, très haute teneur en laine"
+          },
+          {
+            "label": "Surface",
+            "value": "Dense, au toucher fin"
+          },
+          {
+            "label": "Coloris",
+            "value": "Vert Liber Win"
+          },
+          {
+            "label": "Fabrication",
+            "value": "Chine (Jiangsu)"
+          }
+        ],
+        "image": {
+          "src": "photos/tapis/liberwin-daofeng.webp",
+          "alt": "Drap de snooker Liber Win Daofeng vert, plié",
+          "width": 802,
+          "height": 602,
+          "cutout": true
+        }
+      },
+      {
+        "name": "Zhengfeng",
+        "game": "Snooker",
+        "note": "Un drap de snooker de compétition axé sur la stabilité : la bille garde sa ligne sans trembler, pour un jeu plus précis.",
+        "specs": [
+          {
+            "label": "Tables",
+            "value": "Snooker 12FT uniquement"
+          },
+          {
+            "label": "Poids",
+            "value": "700 g/m (25 oz)"
+          },
+          {
+            "label": "Vitesse de bille",
+            "value": "4,5 bandes"
+          },
+          {
+            "label": "Matière",
+            "value": "Laine australienne, très haute teneur en laine"
+          },
+          {
+            "label": "Surface",
+            "value": "Dense, au toucher fin"
+          },
+          {
+            "label": "Coloris",
+            "value": "Vert Liber Win"
+          },
+          {
+            "label": "Fabrication",
+            "value": "Chine (Jiangsu)"
+          }
+        ],
+        "image": {
+          "src": "photos/tapis/liberwin-zhengfeng.webp",
+          "alt": "Drap de snooker Liber Win Zhengfeng vert, plié",
+          "width": 800,
+          "height": 600,
+          "cutout": true
+        }
+      }
+    ],
+    "order": 2
   }
 ]

@@ -7,7 +7,7 @@ import Tag from './Tag.astro';
 interface Spec { label: string; value: string }
 interface Props {
   name: string; href: string; range?: string; tone?: 'baize' | 'neutral'; summary?: string; specs?: Spec[];
-  image?: Photo; /** Shown instead of the first photo while the mouse is over the card. */ hoverImage?: Photo; priceNote?: string | false; moreLabel?: string; headingLevel?: 2 | 3; hint?: string;
+  image?: Photo; /** Shown instead of the first photo while the mouse is over the card. */ hoverImage?: Photo; priceNote?: string | false; moreLabel?: string; headingLevel?: 2 | 3 | 4; hint?: string;
   /** Anchor id, e.g. the first card of a category so /billard/rasson#pool-7-rasson lands on it. */
   id?: string;
   /** 4/3 for products (default), 3/2 for venues. */
@@ -22,7 +22,7 @@ interface Props {
   sizes?: string;
 }
 const { name, href, range, tone = 'baize', summary, specs = [], image, hoverImage, priceNote = 'Sur devis', moreLabel = 'Voir la fiche', headingLevel = 3, hint, id, ratio = '4/3', badge, stock, eager = false, sizes = SIZES.third } = Astro.props;
-const H = `h${headingLevel}` as 'h2' | 'h3';
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 ---
 <article class="ub-card ub-product" id={id}>
   {badge && <span class="best-badge best-badge--card">{badge}</span>}

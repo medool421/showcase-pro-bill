@@ -1,15 +1,20 @@
 ---
 // The cloths' front door: one card per cloth brand, each to its own page (/tapis/strachan), like /billard for tables.
-// A card names the brand's ranges, or its country until they are in the CMS.
+// A card names the brand's cloths, or its country until they are in the CMS. Below the brands, every cloth, those for
+// snooker apart from those for the other tables; the latter show one "sur demande" card until one is in the CMS.
 import Base from '../../layouts/Base.astro';
 import BrandCards from '../../components/BrandCards.astro';
+import ClothCards from '../../components/ClothCards.astro';
+import OnRequestCard from '../../components/OnRequestCard.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
 import { quoteHref } from '../../lib/site';
-import { getClothBrands, clothBrandHref } from '../../lib/cloths';
+import { getClothBrands, clothBrandHref, clothsByTable } from '../../lib/cloths';
 
-const cards = (await getClothBrands()).map(({ brand, ranges }) => ({
+const groups = await getClothBrands();
+const { snooker, billard } = clothsByTable(groups);
+const cards = groups.map(({ brand, cloths }) => ({
   id: brand.id, name: brand.data.name, exclusive: brand.data.exclusive, href: clothBrandHref(brand.id),
-  models: ranges.length > 0 ? ranges.map((r) => r.name) : brand.data.country ? [brand.data.country] : [],
+  models: cloths.length > 0 ? cloths.map((c) => c.name) : brand.data.country ? [brand.data.country] : [],
 }));
 const names = cards.map((c) => c.name);
 const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '';
@@ -33,6 +38,26 @@ const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(
 
   <div class="container section section--after-head">
     {cards.length > 0 && <BrandCards cards={cards} prefix="Tapis" moreLabel="Voir la marque" />}
+    {groups.some((g) => g.cloths.length > 0) && (
+      <section class="all-tables billes-page" aria-labelledby="all-cloths-title">
+        <h2 id="all-cloths-title" class="title">Tous nos tapis</h2>
+        {snooker.length > 0 && (
+          <div class="cloth-group">
+            <h3 class="heading">Tapis de snooker</h3>
+            <ClothCards groups={snooker} headingLevel={4} />
+          </div>
+        )}
+        <div class="cloth-group">
+          <h3 class="heading">Tapis de billard</h3>
+          {billard.length > 0 ? <ClothCards groups={billard} headingLevel={4} /> : (
+            <div class="grid grid--3">
+              <OnRequestCard variant="pool" headingLevel={4} title="Sur demande" href={quoteHref()}
+                text="Dites-nous votre table et la couleur souhaitée : nous vous proposons le tapis adapté." />
+            </div>
+          )}
+        </div>
+      </section>
+    )}
     <ul class="offer cloth-advice">
       <li>
         <h2 class="heading">Quand changer le tapis ?</h2>

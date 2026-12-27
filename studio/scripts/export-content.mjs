@@ -44,7 +44,7 @@ const docs = only ? [siteImages] : [
     ...(clothTint && { clothTint: { ...clothTint, photo: createHash('sha1').update(readFileSync(file(images[0].src))).digest('hex') } }),
   })),
   ...real(read('balls.json')).map(({ id, brand, specs: list, image: img, ...b }) => ({ _id: `ball-${id}`, _type: 'ball', slug: slug(id), brand: brandRef(brand), ...b, specs: specs(list), image: image(img) })),
-  ...real(read('cloths.json')).map(({ id, brand, ranges, ...c }) => ({ _id: `cloth-${id}`, _type: 'cloth', brand: brandRef(brand), ...c, ranges: key(ranges, 'range', (r) => ({ ...r, colours: key(r.colours, 'colour') })) })),
+  ...real(read('cloths.json')).map(({ id, brand, ranges, ...c }) => ({ _id: `cloth-${id}`, _type: 'cloth', brand: brandRef(brand), ...c, ranges: key(ranges, 'range', (r) => ({ ...r, specs: specs(r.specs), image: image(r.image), colours: key(r.colours, 'colour') })) })),
   ...real(folder('references')).map(({ id, location, logo, images, ...r }) => ({ _id: `installation-${id}`, _type: 'installation', slug: slug(id), ...r, ...(location && { location: { _type: 'geopoint', ...location } }), logo: image(logo), images: key(images, 'image', image) })),
 ];
 const out = resolve(here, only ? '../site-images.ndjson' : '../content.ndjson');

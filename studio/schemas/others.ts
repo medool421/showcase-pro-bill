@@ -40,12 +40,15 @@ export const cloth = defineType({
     brandField,
     defineField({ name: 'description', title: 'Présentation', type: 'text', rows: 3 }),
     defineField({
-      name: 'ranges', title: 'Gammes', type: 'array',
+      name: 'ranges', title: 'Tapis de la marque', type: 'array',
       of: [defineArrayMember({
-        type: 'object', name: 'range', title: 'Gamme',
+        type: 'object', name: 'range', title: 'Tapis',
         fields: [
           defineField({ name: 'name', title: 'Nom', type: 'string', validation: (r) => r.required() }),
-          defineField({ name: 'note', title: 'Usage', type: 'string', description: 'Ex. : « Pool, jeu intensif ».' }),
+          defineField({ name: 'game', title: 'Jeu', type: 'string', description: '« Snooker », « Pool anglais »… ou « Snooker et pool » pour les deux. La page Tapis range le tapis d’après ce mot.' }),
+          defineField({ name: 'note', title: 'Présentation', type: 'text', rows: 3, description: 'Une ou deux phrases : pour quel jeu, comment roule la bille.' }),
+          photo('image', 'Photo', 'Le mieux : fond transparent (PNG ou WebP).'),
+          defineField({ name: 'specs', title: 'Caractéristiques', type: 'array', of: [spec] }),
           defineField({
             name: 'colours', title: 'Couleurs', type: 'array',
             of: [defineArrayMember({
