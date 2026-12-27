@@ -194,5 +194,127 @@
       }
     ],
     "order": 2
+  },
+  {
+    "id": "strachan",
+    "brand": "strachan",
+    "ranges": [
+      {
+        "name": "Superfine",
+        "game": "Snooker",
+        "note": "Le jeu des professionnels, en club ou à la maison : la vitesse, la régularité et le contrôle du drap No. 10 des grands tournois, avec une meilleure résistance à l’usure.",
+        "specs": [
+          {
+            "label": "Tables",
+            "value": "Snooker 10FT et 12FT"
+          },
+          {
+            "label": "Poids",
+            "value": "400 g/m² (25 oz)"
+          },
+          {
+            "label": "Matière",
+            "value": "100 % pure laine vierge"
+          },
+          {
+            "label": "Coloris",
+            "value": "Vert olive traditionnel"
+          },
+          {
+            "label": "Compétition",
+            "value": "Utilisé par l’IBSF, la fédération internationale de snooker"
+          },
+          {
+            "label": "Fabrication",
+            "value": "Angleterre"
+          }
+        ],
+        "image": {
+          "src": "photos/tapis/strachan-superfine.webp",
+          "alt": "Drap de snooker Strachan Superfine vert, avec sa lisière dorée « Made in England »",
+          "width": 1016,
+          "height": 762
+        }
+      }
+    ],
+    "order": 3
+  },
+  {
+    "id": "hainsworth",
+    "brand": "hainsworth",
+    "ranges": [
+      {
+        "name": "Match",
+        "game": "Snooker",
+        "note": "Le drap de tournoi de Hainsworth : tissé serré, à poils courts, pour une bille rapide et bien contrôlée.",
+        "specs": [
+          {
+            "label": "Tables",
+            "value": "Snooker uniquement"
+          },
+          {
+            "label": "Poids",
+            "value": "390 g/m²"
+          },
+          {
+            "label": "Matière",
+            "value": "95 % laine, 5 % nylon"
+          },
+          {
+            "label": "Surface",
+            "value": "Drap à poils courts, très lisse"
+          },
+          {
+            "label": "Compétition",
+            "value": "Utilisé dans de grands tournois de snooker"
+          },
+          {
+            "label": "Fabrication",
+            "value": "Angleterre"
+          }
+        ],
+        "image": {
+          "src": "photos/tapis/hainsworth-match.webp",
+          "alt": "Drap Hainsworth Match vert, plié, avec sa lisière jaune",
+          "width": 1024,
+          "height": 768,
+          "cutout": true
+        }
+      },
+      {
+        "name": "Precision",
+        "game": "Snooker",
+        "note": "Le drap le plus rapide de Hainsworth : léger, à poils très courts, pour les joueurs confirmés qui cherchent la vitesse et la précision.",
+        "specs": [
+          {
+            "label": "Tables",
+            "value": "Snooker uniquement"
+          },
+          {
+            "label": "Poids",
+            "value": "330 g/m²"
+          },
+          {
+            "label": "Matière",
+            "value": "95 % laine, 5 % nylon"
+          },
+          {
+            "label": "Surface",
+            "value": "Drap à poils très courts"
+          },
+          {
+            "label": "Entretien",
+            "value": "Simple, sans chauffage sous la table"
+          }
+        ],
+        "image": {
+          "src": "photos/tapis/hainsworth-precision.webp",
+          "alt": "Drap Hainsworth Precision vert, avec sa lisière jaune à son nom",
+          "width": 1080,
+          "height": 810
+        }
+      }
+    ],
+    "order": 4
   }
 ]
