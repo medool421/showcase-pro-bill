@@ -1,12 +1,13 @@
 ---
 // An installation. Only published once the client has agreed to be named.
 import PhotoFrame, { type Photo } from './PhotoFrame.astro';
+import { SIZES } from '../lib/photo-sizes';
 interface Props { venue: string; clientType?: string; city?: string; year?: number; installed?: string; image?: Photo; href?: string; eager?: boolean }
 const { venue, city, installed, image, href, eager = false } = Astro.props;
 const where = city ?? '';
 ---
 <article class="ub-ref">
-  <PhotoFrame image={image} alt={venue} ratio="3/2" eager={eager} hint="La salle équipée, vue d’ensemble. Avec l’accord du client." />
+  <PhotoFrame image={image} alt={venue} ratio="3/2" eager={eager} sizes={SIZES.half} hint="La salle équipée, vue d’ensemble. Avec l’accord du client." />
   <div class="ub-ref__body">
     {where && <p class="ub-ref__meta"><span>{where}</span></p>}
     <h3 class="ub-ref__venue">{href ? <a href={href} class="ub-card__link">{venue}</a> : venue}</h3>

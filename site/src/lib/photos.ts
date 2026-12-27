@@ -11,7 +11,7 @@ export interface Photo { src: string; alt: string; width: number; height: number
 const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/**/*.{jpg,jpeg,png,webp}', { eager: true });
 
 /** Widths generated for every local photo, capped at the file's own width by Astro. */
-export const PHOTO_WIDTHS = [640, 960, 1280, 1920, 2560];
+export const PHOTO_WIDTHS = [320, 480, 640, 960, 1280, 1920, 2560];
 
 /** The imported file for a "photos/..." src, or undefined for any other src. Throws if a "photos/..." file is missing. */
 export function localImage(src: string | undefined): ImageMetadata | undefined {

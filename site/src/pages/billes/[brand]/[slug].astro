@@ -9,6 +9,7 @@ import Tag from '../../../components/Tag.astro';
 import QuoteForm from '../../../components/QuoteForm.tsx';
 import { DEMO, PHONE, QUOTE_ENDPOINT } from '../../../lib/site';
 import { getBallBrands, ballBrandHref, ballSetHref } from '../../../lib/balls';
+import { SIZES } from '../../../lib/photo-sizes';
 
 export const getStaticPaths = (async () =>
   (await getBallBrands()).flatMap(({ brand, sets }) => sets.map((set) => ({ params: { brand: brand.id, slug: set.id }, props: { set, brand } })))
@@ -17,8 +18,10 @@ export const getStaticPaths = (async () =>
 interface Props { set: CollectionEntry<'balls'>; brand: CollectionEntry<'brands'> }
 const { set, brand } = Astro.props;
 const s = set.data;
+// "au Maroc" when it fits in the 60 characters Google shows.
+const title = [`${s.name} : billes de billard au Maroc`, `${s.name} : billes de billard`].find((t) => t.length <= 60) ?? s.name;
 ---
-<Base title={s.name} description={`${s.name}, jeu de billes de ${s.game.toLowerCase()} ${brand.data.name}. ${s.summary}`} image={s.image}
+<Base title={title} description={`${s.name}, jeu de billes de ${s.game.toLowerCase()} ${brand.data.name}. ${s.summary}`} image={s.image}
   crumbs={[{ label: 'Billes de billard', href: '/billes' }, { label: brand.data.name, href: ballBrandHref(brand.id) }, { label: s.name, href: ballSetHref(set) }]}>
   <article class="billes-page">
     <div class="container product">
@@ -37,7 +40,7 @@ const s = set.data;
       </div>
       <div class="product__body">
         <div class="ball-photo">
-          <PhotoFrame image={s.image} alt={s.name} ratio="4/3" priority sizes="(min-width: 900px) 58vw, 100vw" />
+          <PhotoFrame image={s.image} alt={s.name} ratio="4/3" priority sizes={SIZES.main} />
         </div>
         <div class="product__aside">
           <dl class="ub-specs">

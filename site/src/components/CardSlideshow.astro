@@ -3,9 +3,10 @@
 // text already name the brand and models, so the photos are decorative. With reduced motion only the first one shows.
 import { Image } from 'astro:assets';
 import { localImage, widthsFor, type Photo } from '../lib/photos';
+import { SIZES } from '../lib/photo-sizes';
 interface Props { images: Photo[]; interval?: number }
 const { images, interval = 1000 } = Astro.props;
-const sizes = '(min-width: 1040px) 33vw, (min-width: 640px) 50vw, 100vw';
+const sizes = SIZES.thirdTwoUp;
 ---
 <figure class="ub-photo ub-photo--cutout card-slides" data-card-slides data-interval={interval} aria-hidden="true">
   <div class="ub-photo__frame" style="aspect-ratio: 4 / 3">

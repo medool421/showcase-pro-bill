@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PhotoFrame from '../components/PhotoFrame.astro';
+import { SIZES } from '../lib/photo-sizes';
 import CtaBlock from '../components/CtaBlock.astro';
 import ToProvide from '../components/ToProvide.astro';
 import { quoteHref } from '../lib/site';
@@ -41,7 +42,7 @@ const services = [
 
   <section class="section section--alt" aria-labelledby="atelier-title">
     <div class="container product__body" data-reveal-stagger>
-      <PhotoFrame image={SITE_IMAGES.services} alt="Pose d’une ardoise de billard" ratio="4/3" hint="Une pose en cours : ardoise, mise à niveau, drap tendu." />
+      <PhotoFrame image={SITE_IMAGES.services} alt="Pose d’une ardoise de billard" ratio="4/3" sizes={SIZES.main} hint="Une pose en cours : ardoise, mise à niveau, drap tendu." />
       <div class="product__aside">
         <h2 id="atelier-title" class="heading">Réglée là où elle jouera</h2>
         <p class="lead">Une table se règle sur le sol de la salle où elle sera jouée : c’est pourquoi le montage et la mise à niveau se font sur place.</p>

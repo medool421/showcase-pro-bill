@@ -13,6 +13,7 @@ import {
   type Brand, type Product,
 } from '../lib/catalogue';
 import { DEMO, PHONE, QUOTE_ENDPOINT, SNOOKER_HREF } from '../lib/site';
+import { SIZES } from '../lib/photo-sizes';
 import { tableKind, tableLd } from '../lib/seo';
 
 interface Props { product: Product; brand: Brand }
@@ -67,7 +68,7 @@ const facts = [
             <div class="gallery__track" data-gallery-track>
               {(photos.length ? photos : [undefined]).map((photo, i) => (
                 <div class="gallery__slide" data-gallery-slide>
-                  <PhotoFrame image={photo} alt={name} ratio="4/3" priority={i === 0} sizes="(min-width: 900px) 58vw, 100vw"
+                  <PhotoFrame image={photo} alt={name} ratio="4/3" priority={i === 0} sizes={SIZES.main}
                     hint="La table montée, vue de trois quarts, en lumière de salle."
                     tint={photo?.tint} tintColour={startCloth?.hex} />
                   {photo && (

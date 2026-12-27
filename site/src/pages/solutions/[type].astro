@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Reveal from '../../components/Reveal.astro';
 import PhotoFrame from '../../components/PhotoFrame.astro';
 import ReferenceCard from '../../components/ReferenceCard.astro';
+import { SIZES } from '../../lib/photo-sizes';
 import QuoteForm from '../../components/QuoteForm.tsx';
 import { DEMO, PHONE, QUOTE_ENDPOINT, published } from '../../lib/site';
 import { solutionImage } from '../../lib/site-images';
@@ -40,7 +41,7 @@ const others = all.filter((o) => o.id !== solution.id);
       <p class="lead">{s.intro}</p>
     </div>
     <div class="product__body">
-      <PhotoFrame image={image} alt={`Salle équipée, ${s.clientType.toLowerCase()}`} ratio="3/2" priority
+      <PhotoFrame image={image} alt={`Salle équipée, ${s.clientType.toLowerCase()}`} ratio="3/2" priority sizes={SIZES.main}
         hint="La salle équipée, vue d’ensemble. Avec l’accord du client." />
       <div class="product__aside">
         <h2 class="heading">Ce qui compte</h2>

@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Reveal from '../../components/Reveal.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import { SIZES } from '../../lib/photo-sizes';
 import RoomPlanner from '../../components/RoomPlanner.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
 import { quoteHref } from '../../lib/site';
@@ -26,7 +27,7 @@ const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order
       <h2 id="types-title" class="ub-sr">Par type d’établissement</h2>
       <div class="grid grid--2" data-reveal-stagger>
         {solutions.map((s, i) => (
-          <ProductCard name={s.data.name} href={`/solutions/${s.id}`} summary={s.data.intro} image={solutionImage(s)} ratio="3/2" eager={i < 2}
+          <ProductCard name={s.data.name} href={`/solutions/${s.id}`} summary={s.data.intro} image={solutionImage(s)} ratio="3/2" sizes={SIZES.half} eager={i < 2}
             priceNote={false} moreLabel="Voir la page" hint={`Une salle équipée : ${s.data.clientType.toLowerCase()}, vue d’ensemble.`} />
         ))}
       </div>

@@ -9,7 +9,7 @@ const GROUPS = ['Billard au Maroc', 'Projet et devis', 'Livraison et installatio
 const entries = (await getCollection('faq'))
   .filter((e) => DEMO || (!e.data.pending && e.data.answer))
   .sort((a, b) => a.data.order - b.data.order);
-const groups = GROUPS.map((g) => ({ title: g, id: g.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').trim().replace(/ +/g, '-'), items: entries.filter((e) => e.data.group === g) }))
+const groups = GROUPS.map((g) => ({ title: g, id: 'theme-' + g.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').trim().replace(/ +/g, '-'), items: entries.filter((e) => e.data.group === g) }))
   .filter((g) => g.items.length > 0);
 
 // Structured data for search engines: answered questions only.

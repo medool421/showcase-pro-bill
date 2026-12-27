@@ -32,7 +32,7 @@ const logos = new Map((await getBrandMarks()).map((m) => [m.id, m.logo]));
             <li class="brand" id={b.id}>
               <div class="brand__logo">
                 {logos.get(b.id)?.colour
-                  ? <img src={logos.get(b.id)!.src} alt={logos.get(b.id)!.alt} loading="lazy" decoding="async" />
+                  ? <img src={logos.get(b.id)!.src} alt={logos.get(b.id)!.alt} width={Math.round(240 * logos.get(b.id)!.ratio)} height="240" loading="lazy" decoding="async" />
                   : logos.get(b.id)
                   // One-colour logos are redrawn in the ink colour, as on the home page, so they read in both themes.
                   ? <span class="brand__mark" role="img" aria-label={logos.get(b.id)!.alt}

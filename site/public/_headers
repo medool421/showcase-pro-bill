@@ -1,4 +1,11 @@
 # Extra headers, read by Cloudflare for the static files.
+# Every page: a file is only read as its declared type, other sites cannot show this one inside their own pages, and a
+# link to another site gives it our domain only, not the page's address.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+
 # Files in /_astro/ (styles, scripts, photos) get a new name when they change: browsers can keep them for a year.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

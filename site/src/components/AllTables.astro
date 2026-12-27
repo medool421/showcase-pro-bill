@@ -4,6 +4,7 @@
 // when there is more than one size; on phones, a one/two tables per row toggle. Without JavaScript every table stays listed.
 import ProductCard from './ProductCard.astro';
 import RangePlan from './RangePlan.astro';
+import { SIZES } from '../lib/photo-sizes';
 import { getCatalogue, productHref, feet, TYPE_LABELS, BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, type TableType } from '../lib/catalogue';
 
 interface Props { type: TableType; title: string }
@@ -56,7 +57,7 @@ const plan = type === 'snooker' ? 'snooker' : 'pool';
         badge: p.data.bestSeller ? BEST_SELLER_LABEL : undefined, stock: p.data.outOfStock ? OUT_OF_STOCK_LABEL : undefined };
       return (
         <div data-size={p.data.sizeFeet} style={`view-transition-name: table-${p.id}`}>
-          {p.data.images.length > 0 ? <ProductCard {...props} image={p.data.images[0]} hoverImage={p.data.images[1]} /> : (
+          {p.data.images.length > 0 ? <ProductCard {...props} image={p.data.images[0]} hoverImage={p.data.images[1]} sizes={SIZES.thirdTwoUp} /> : (
             <ProductCard {...props}><RangePlan slot="media" variant={plan} /></ProductCard>
           )}
         </div>
@@ -67,6 +68,7 @@ const plan = type === 'snooker' ? 'snooker' : 'pool';
 
 <script>
   import { onPage } from '../lib/page';
+  import { SIZES } from '../lib/photo-sizes';
 
   // Runs on every page (see lib/page.ts); listeners on window, document and media queries take the page's signal.
   onPage('all-tables', (signal) => {
@@ -114,6 +116,8 @@ const plan = type === 'snooker' ? 'snooker' : 'pool';
       const buttons = [...toggle.querySelectorAll<HTMLButtonElement>('[data-view]')];
       const setView = (view: string) => {
         grid.dataset.view = view;
+        // One table per row: its photo is twice as wide, so the browser may need a larger file.
+        for (const img of grid.querySelectorAll('img')) if (img.srcset) img.sizes = view === '1' ? SIZES.third : SIZES.thirdTwoUp;
         for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.view === view));
       };
       for (const b of buttons) b.addEventListener('click', () => {

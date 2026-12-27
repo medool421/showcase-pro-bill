@@ -108,7 +108,8 @@ Tables, brands, balls, cloths, installations and the pages' own pictures are edi
 - **`/llms.txt`** gives AI assistants the same facts as plain text, in French with an English summary. It rebuilds itself.
 - **`/billard-casablanca`** exists because the company is there. Do not copy it for other cities: Google treats that as spam.
 - **`/dimensions-table-billard`** gives table and room sizes as text. The rooms come from `src/lib/room.ts`, like the planner's; the FAQ and `/billard-casablanca` repeat three of them by hand: change them together.
-- **Old addresses and caching**: `public/_redirects` sends `/billards` to `/billard` for good, and `public/_headers` lets browsers keep the files in `/_astro/` for a year. Cloudflare reads both; `npm run dev` does not.
+- **Old addresses and caching**: `public/_redirects` sends `/billards` to `/billard` for good, and `public/_headers` lets browsers keep the files in `/_astro/` for a year and sends the safety headers. Cloudflare reads both; `npm run dev` does not.
+- **Photo sizes**: `src/lib/photo-sizes.ts` says how wide a photo is in each grid, so a phone downloads a small file. When a grid in `site.css` changes its number of columns, change it there too.
 - **Addresses have no final slash.** `trailingSlash` in `astro.config.mjs` and `html_handling` in `wrangler.jsonc` go together.
 - **Hours** in `company.json` are written twice, for visitors and for search engines: change both. Name, address and phone must read the same as on the company's Google Business Profile.
 
