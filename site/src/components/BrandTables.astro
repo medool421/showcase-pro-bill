@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import CatalogueGroup from './CatalogueGroup.astro';
 import ToProvide from './ToProvide.astro';
 import ExclusiveBadge from './ExclusiveBadge.astro';
+import ViewToggle from './ViewToggle.astro';
 import { BRAND_PATH, brandHref, getCatalogue, type Brand, type TableType } from '../lib/catalogue';
 
 interface Props { brand: Brand; type: TableType }
@@ -15,6 +16,8 @@ const heading = type === 'snooker' ? `Snooker ${name}` : `Billard ${name}`;
 
 const { products, brandOf, groups } = await getCatalogue();
 const mine = groups.filter((g) => g.brand.id === brand.id && g.type === type);
+// Two tables per row on phones to start with; ViewToggle changes it.
+const twoUp = mine.reduce((n, g) => n + g.products.length, 0) > 1;
 const current = products.filter((p) => brandOf(p).id === brand.id && p.data.type === type && !p.data.discontinued);
 const models = current.map((p) => p.data.name);
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
@@ -40,8 +43,9 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
   </div>
 
   <div class="container section section--after-head catalogue">
+    {twoUp && <div class="tables-bar tables-bar--alone"><ViewToggle /></div>}
     <div class="cat-groups">
-      {mine.map((g, i) => <CatalogueGroup group={g} first={i === 0} />)}
+      {mine.map((g, i) => <CatalogueGroup group={g} first={i === 0} twoUp={twoUp} />)}
     </div>
   </div>
 </Base>

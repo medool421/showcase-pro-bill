@@ -7,6 +7,7 @@ import BrandCards from '../../components/BrandCards.astro';
 import ClothCards from '../../components/ClothCards.astro';
 import OnRequestCard from '../../components/OnRequestCard.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
+import ViewToggle from '../../components/ViewToggle.astro';
 import { quoteHref } from '../../lib/site';
 import { getClothBrands, clothBrandHref, clothsByTable } from '../../lib/cloths';
 
@@ -41,6 +42,7 @@ const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(
     {groups.some((g) => g.cloths.length > 0) && (
       <section class="all-tables billes-page" aria-labelledby="all-cloths-title">
         <h2 id="all-cloths-title" class="title">Tous nos tapis</h2>
+        <div class="tables-bar"><ViewToggle /></div>
         {snooker.length > 0 && (
           <div class="cloth-group">
             <h3 class="heading">Tapis de snooker</h3>

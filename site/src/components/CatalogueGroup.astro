@@ -3,10 +3,12 @@
 // shows the drawn table. data-type and data-brand let the catalogue's filters hide the group.
 import ProductCard from './ProductCard.astro';
 import RangePlan from './RangePlan.astro';
+import { SIZES } from '../lib/photo-sizes';
 import { BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, productHref, type Group } from '../lib/catalogue';
 /** first: the first group on the page, whose first row of photos is in the first screen. */
-interface Props { group: Group; first?: boolean }
-const { group, first = false } = Astro.props;
+interface Props { group: Group; first?: boolean; /** Two cards per row on phones to start with; ViewToggle changes it. */ twoUp?: boolean }
+const { group, first = false, twoUp = false } = Astro.props;
+const sizes = twoUp ? SIZES.thirdTwoUp : SIZES.third;
 
 const count = group.products.length;
 ---
@@ -15,12 +17,12 @@ const count = group.products.length;
     <h2 id={`${group.id}-title`} class="title">{group.label}</h2>
     <p class="cat-group__count">{count} {count > 1 ? 'modèles' : 'modèle'}</p>
   </div>
-  <div class="grid grid--3" data-reveal-stagger>
+  <div class="grid grid--3" data-view-grid={twoUp ? '' : undefined} data-view={twoUp ? '2' : undefined} data-reveal-stagger>
     {group.products.map((p, i) => (
       p.data.images.length > 0 ? (
         <ProductCard name={p.data.name} href={productHref(p)} summary={p.data.summary} specs={p.data.keySpecs}
           tone="neutral"
-          image={p.data.images[0]} hoverImage={p.data.images[1]} headingLevel={3} eager={first && i < 3} badge={p.data.bestSeller ? BEST_SELLER_LABEL : undefined}
+          image={p.data.images[0]} hoverImage={p.data.images[1]} headingLevel={3} eager={first && i < 3} sizes={sizes} badge={p.data.bestSeller ? BEST_SELLER_LABEL : undefined}
           stock={p.data.outOfStock ? OUT_OF_STOCK_LABEL : undefined} />
       ) : (
         <ProductCard name={p.data.name} href={productHref(p)} summary={p.data.summary} specs={p.data.keySpecs}

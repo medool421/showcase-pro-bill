@@ -5,6 +5,7 @@ import Base from '../../../layouts/Base.astro';
 import ClothCards from '../../../components/ClothCards.astro';
 import CtaBlock from '../../../components/CtaBlock.astro';
 import ExclusiveBadge from '../../../components/ExclusiveBadge.astro';
+import ViewToggle from '../../../components/ViewToggle.astro';
 import { quoteHref } from '../../../lib/site';
 import { getClothBrands, clothBrandHref, type ClothBrand } from '../../../lib/cloths';
 
@@ -39,7 +40,8 @@ const presentation = description?.match(/^.*?\.(?=\s|$)/)?.[0];
 
   <section class="section section--after-head" aria-label={`Tapis ${name}`}>
     <div class="container">
-      {cloths.length > 0 && <div class="billes-page"><ClothCards groups={[Astro.props.group]} headingLevel={2} eager /></div>}
+      {cloths.length > 1 && <div class="tables-bar tables-bar--alone"><ViewToggle /></div>}
+      {cloths.length > 0 && <div class="billes-page"><ClothCards groups={[Astro.props.group]} headingLevel={2} eager twoUp={cloths.length > 1} /></div>}
       <ul class:list={['offer', cloths.length > 0 && 'cloth-advice']}>
         {cloths.length === 0 && (
           <li>

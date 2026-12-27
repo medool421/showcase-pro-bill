@@ -556,12 +556,6 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   .accessory-cards .ub-card { gap: var(--space-3); }
   .accessory-cards .ub-card__title { font-size: 20px; line-height: 24px; }
   .accessory-cards .ub-card__text { font-size: 14px; line-height: 20px; }
-  /* A cloth on /tapis keeps its photo, name and tables (its first line of specs); the rest is on its page. */
-  .cloth-cards--two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-3); }
-  .cloth-cards--two .ub-card { gap: var(--space-3); }
-  .cloth-cards--two .ub-card__title { font-size: 19px; line-height: 23px; }
-  .cloth-cards--two :is(.ub-card__text, .ub-card__price, .ub-specs__row:not(:first-child)) { display: none; }
-  .cloth-cards--two .ub-specs__row { font-size: 14px; line-height: 20px; }
 }
 
 /* /marques on phones: everything centred (title, logos, badges, texts, closing call to action) */
@@ -627,12 +621,14 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .size-filter fieldset { margin: 0; padding: 0; border: 0; text-align: center; }
 .size-filter .ub-chips__list { justify-content: center; }
 .all-tables [data-size][hidden] { display: none; }
-/* /snooker on phones: two tables per row (default) or one, chosen with the two icon buttons by the size filter. */
+/* Every list of products on phones: two per row (default) or one, chosen with the two icon buttons (ViewToggle). */
 .view-toggle, .filter-btn { display: none; }
 /* The bar holding the Filtrer button and the view toggle exists on phones only; on wider screens the filter is always shown. */
 .tables-bar { display: contents; }
 @media (max-width: 719px) {
   .tables-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block-start: calc(-1 * var(--space-4)); }
+  /* Outside .all-tables, which spaces its own parts. */
+  .tables-bar--alone { margin-block: 0 var(--space-4); }
   .view-toggle:not([hidden]) { display: flex; gap: var(--space-1); margin-inline-start: auto; }
   .filter-btn:not([hidden]) { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--tap); padding-inline: var(--space-3);
     border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: 500 14px/20px var(--font-sans); letter-spacing: .02em; cursor: pointer; }
@@ -647,11 +643,15 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   .view-toggle__btn:hover { color: var(--ink); }
   .view-toggle__btn[aria-pressed="true"] { color: var(--brass-text); border-color: var(--line); }
   .view-toggle__btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
-  .all-tables__grid[data-view="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-3); }
-  .all-tables__grid[data-view="2"] .ub-card { gap: var(--space-3); }
-  .all-tables__grid[data-view="2"] .ub-card__title { font-size: 19px; line-height: 23px; }
-  .all-tables__grid[data-view="2"] :is(.ub-card__text, .ub-specs, .ub-card__price, .best-badge--card) { display: none; }
-  .all-tables__grid[data-view="2"] .ub-card__more { font-size: 13px; }
+  [data-view-grid][data-view="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-3); }
+  [data-view-grid][data-view="2"] .ub-card { gap: var(--space-3); }
+  [data-view-grid][data-view="2"] .ub-card__title { font-size: 19px; line-height: 23px; }
+  [data-view-grid][data-view="2"] :is(.ub-card__text, .ub-card__price, .best-badge--card) { display: none; }
+  [data-view-grid][data-view="2"]:not(.cloth-cards) .ub-specs { display: none; }
+  /* A cloth keeps the tables it fits, its first line of specs. */
+  .cloth-cards[data-view="2"] .ub-specs__row:not(:first-child) { display: none; }
+  .cloth-cards[data-view="2"] .ub-specs__row { font-size: 14px; line-height: 20px; }
+  [data-view-grid][data-view="2"] .ub-card__more { font-size: 13px; }
 }
 ::view-transition-group(*) { animation-duration: 350ms; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 /* Light mode: the outlined brass badge was too pale on the cream surface, so it gets a brass tint, a darker border and bolder text. */
@@ -663,7 +663,7 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 /* With a Best-seller badge too, it goes under it on the left, so the two never overlap on narrow cards. */
 .best-badge--card + .stock-badge--card { inset-block-start: calc(var(--space-3) + 16px + 2 * var(--space-1) + var(--space-2)); inset-inline-end: auto; inset-inline-start: var(--space-3); }
 @media (max-width: 719px) {
-  .all-tables__grid[data-view="2"] .stock-badge--card { inset-block-start: var(--space-2); inset-inline-end: var(--space-2); inset-inline-start: auto; padding: 2px var(--space-2); font-size: 10px; letter-spacing: .08em; }
+  [data-view-grid][data-view="2"] .stock-badge--card { inset-block-start: var(--space-2); inset-inline-end: var(--space-2); inset-inline-start: auto; padding: 2px var(--space-2); font-size: 10px; letter-spacing: .08em; }
 }
 /* Cloth colour preview (clothTint on a product): over the photo, the chosen colour is masked to the cloth and multiplied
    by the cloth's own shading, so the photo's texture and shadows stay and only the colour changes. */
