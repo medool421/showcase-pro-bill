@@ -37,19 +37,19 @@ const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(
   </div>
 
   <div class="container section section--after-head">
-    {cards.length > 0 && <BrandCards cards={cards} prefix="Tapis" moreLabel="Voir la marque" />}
+    {cards.length > 0 && <BrandCards cards={cards} prefix="Tapis" moreLabel="Voir la marque" twoUp />}
     {groups.some((g) => g.cloths.length > 0) && (
       <section class="all-tables billes-page" aria-labelledby="all-cloths-title">
         <h2 id="all-cloths-title" class="title">Tous nos tapis</h2>
         {snooker.length > 0 && (
           <div class="cloth-group">
             <h3 class="heading">Tapis de snooker</h3>
-            <ClothCards groups={snooker} headingLevel={4} />
+            <ClothCards groups={snooker} headingLevel={4} twoUp />
           </div>
         )}
         <div class="cloth-group">
           <h3 class="heading">Tapis de billard</h3>
-          {billard.length > 0 ? <ClothCards groups={billard} headingLevel={4} /> : (
+          {billard.length > 0 ? <ClothCards groups={billard} headingLevel={4} twoUp /> : (
             <div class="grid grid--3">
               <OnRequestCard variant="pool" headingLevel={4} title="Sur demande" href={quoteHref()}
                 text="Dites-nous votre table et la couleur souhaitée : nous vous proposons le tapis adapté." />

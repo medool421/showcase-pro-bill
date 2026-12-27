@@ -544,7 +544,7 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .brand-card__logo { justify-content: center; }
 .brand-card__logo .brand__mark { -webkit-mask-position: center; mask-position: center; }
 .brand-card .exclusive-badge { justify-self: center; justify-content: center; text-align: center; }
-/* Two cards per row on phones (/accessoires), its photo cards and its brands: a tighter card, its last line at the bottom so a row lines up. */
+/* Two cards per row on phones (/accessoires, /tapis), the photo cards and the brands: a tighter card, its last line at the bottom so a row lines up. */
 @media (max-width: 719px) {
   .brand-cards--two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
   .brand-cards--two .brand-card { grid-template-rows: auto auto 1fr auto; gap: var(--space-2); padding: var(--space-4) var(--space-3); }
@@ -556,6 +556,12 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   .accessory-cards .ub-card { gap: var(--space-3); }
   .accessory-cards .ub-card__title { font-size: 20px; line-height: 24px; }
   .accessory-cards .ub-card__text { font-size: 14px; line-height: 20px; }
+  /* A cloth on /tapis keeps its photo, name and tables (its first line of specs); the rest is on its page. */
+  .cloth-cards--two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-3); }
+  .cloth-cards--two .ub-card { gap: var(--space-3); }
+  .cloth-cards--two .ub-card__title { font-size: 19px; line-height: 23px; }
+  .cloth-cards--two :is(.ub-card__text, .ub-card__price, .ub-specs__row:not(:first-child)) { display: none; }
+  .cloth-cards--two .ub-specs__row { font-size: 14px; line-height: 20px; }
 }
 
 /* /marques on phones: everything centred (title, logos, badges, texts, closing call to action) */

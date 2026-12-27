@@ -6,7 +6,7 @@ import ExclusiveBadge from './ExclusiveBadge.astro';
 import { getBrandMarks } from '../lib/brands';
 
 export interface BrandCard { id: string; name: string; exclusive: boolean; models: string[]; href: string }
-interface Props { cards: BrandCard[]; prefix: string; moreLabel: string; headingLevel?: 2 | 3; /** Two cards per row on phones too (/accessoires). */ twoUp?: boolean }
+interface Props { cards: BrandCard[]; prefix: string; moreLabel: string; headingLevel?: 2 | 3; /** Two cards per row on phones too (/accessoires, /tapis). */ twoUp?: boolean }
 const { cards, prefix, moreLabel, headingLevel = 2, twoUp = false } = Astro.props;
 const H = `h${headingLevel}` as 'h2' | 'h3';
 const marks = new Map((await getBrandMarks()).map((m) => [m.id, m]));
