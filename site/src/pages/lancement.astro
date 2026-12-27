@@ -7,6 +7,7 @@ import '../styles/ub.css';
 import '../styles/site.css';
 import { getImage } from 'astro:assets';
 import Icon from '../components/Icon.astro';
+import Fonts from '../components/Fonts.astro';
 import { COMPANY as c, SITE_NAME, telHref, whatsappHref } from '../lib/site';
 import { HERO } from '../lib/site-images';
 import { localImage } from '../lib/photos';
@@ -41,9 +42,7 @@ const days = Array.from({ length: launch.days }, (_, i) => i + 1);
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400..800&display=swap" />
+    <Fonts />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content="fr_FR" />

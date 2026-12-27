@@ -1,0 +1,9 @@
+---
+// The site's typefaces (styles/fonts.css), for the <head>. The two that every page shows on its first screen are asked
+// for at once, before the browser reads the styles; the others load when a page uses them.
+import '../styles/fonts.css';
+import serif from '../assets/fonts/cormorant-garamond-latin.woff2?url';
+import sans from '../assets/fonts/jost-latin.woff2?url';
+---
+<link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />

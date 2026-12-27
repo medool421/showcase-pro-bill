@@ -1,6 +1,6 @@
 // Copies the design system into the site, so ../design-system/project stays the only source of styles.
 //   tokens.json          -> src/styles/tokens.css  (compiled the way the design-system page compiles it)
-//   components/bundle.css -> src/styles/ub.css     (the Google Fonts @import is dropped: Base.astro loads the fonts with a preconnect)
+//   components/bundle.css -> src/styles/ub.css     (the Google Fonts @import is dropped: the site serves the fonts itself, src/styles/fonts.css)
 // Run after any change to the design system: npm run sync:ds
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
