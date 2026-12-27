@@ -21,7 +21,7 @@ export const PHONE = COMPANY.phone;
 
 export const SITE_NAME = 'Pro Billard';
 
-/** links: the entry opens a list of these instead of being a plain link (Accessoires). */
+/** links: the entry also opens a list of these, below its own page (Accessoires). */
 export interface NavItem { label: string; href: string; links?: NavItem[] }
 
 export const SNOOKER_HREF = '/snooker';
@@ -30,8 +30,8 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Billard', href: '/billard' },
   /** /snooker is always built: "sur demande" until a snooker model is published. */
   { label: 'Snooker', href: SNOOKER_HREF },
-  /** A list, not a page: its href only marks the menu as current on the accessory pages. */
-  { label: 'Accessoires', href: '/billes', links: [{ label: 'Billes de billard & snooker', href: '/billes' }, { label: 'Tapis de billard & snooker', href: '/tapis' }] },
+  /** Its own page, and the list of what it holds. */
+  { label: 'Accessoires', href: '/accessoires', links: [{ label: 'Billes de billard & snooker', href: '/billes' }, { label: 'Tapis de billard & snooker', href: '/tapis' }] },
   { label: 'Services', href: '/services' },
   { label: 'Réalisations', href: '/realisations' },
   { label: 'À propos', href: '/a-propos' },

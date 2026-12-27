@@ -12,22 +12,22 @@ const withRefs = await showReferences();
 const { brandsByType } = await getCatalogue();
 const mainNav = MAIN_NAV.filter((it) => it.href !== '/realisations' || withRefs);
 // Billard and Snooker each open a list of their brands (/billard/rasson, /snooker/xingpai); Accessoires opens its own
-// list (Billes de billard, Tapis de billard):
-// a dropdown on desktop, a group in the phone menu. The entry's own word links to its page (/billard, /snooker).
+// list (the balls, the cloths):
+// a dropdown on desktop, a group in the phone menu. The entry's own word links to its page (/billard, /snooker, /accessoires).
 const path = Astro.url.pathname.replace(/\/$/, '');
 const DROPS: Record<string, TableType> = { '/billard': 'pool', [SNOOKER_HREF]: 'snooker' };
 const under = (href: string) => path === href || path.startsWith(href + '/');
-const dropOf = (href: string, own?: { label: string; href: string }[]) => {
-  // An entry with its own list (Accessoires): those links only.
-  if (own) return { id: `nav-${href.replace(/\W/g, '')}`, links: own, isCurrent: own.some((l) => under(l.href)), all: false };
+const dropOf = (label: string, href: string, own?: { label: string; href: string }[]) => {
+  // An entry with its own list (Accessoires).
+  if (own) return { id: `nav-${href.replace(/\W/g, '')}`, links: own, isCurrent: under(href) || own.some((l) => under(l.href)), toggleLabel: `Voir la liste : ${label}` };
   const type = DROPS[href];
   if (!type) return undefined;
   const links = brandsByType[type].map((b) => ({ label: b.data.name, href: brandHref(type, b.id) }));
   // Also current on the brand and product pages below it (/snooker/xingpai/s101).
   const isCurrent = current === href || path.startsWith(BRAND_PATH[type] + '/');
-  return links.length > 0 ? { id: `nav-${type}`, links, isCurrent, all: true } : undefined;
+  return links.length > 0 ? { id: `nav-${type}`, links, isCurrent, toggleLabel: `Marques : ${label}` } : undefined;
 };
-const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href, it.links) }));
+const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.label, it.href, it.links) }));
 ---
 <header class="ub-header" data-site-header transition:animate="none">
   <div class="ub-header__inner">
@@ -38,22 +38,13 @@ const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href, it.links) }));
     <nav class="ub-nav" aria-label="Navigation principale">
       {nav.map((it) => (it.drop ? (
         <div class="nav-drop" data-nav-drop>
-          {it.drop.all ? (
-            <>
-              {/* Billard / Snooker: the word goes to the page (/billard, /snooker), the arrow opens the brand list. */}
-              <a href={it.href} class:list={['ub-nav__link', 'nav-drop__label', { 'is-current': it.drop.isCurrent }]}
-                aria-current={path === it.href ? 'page' : undefined}>{it.label}</a>
-              <button type="button" class:list={['ub-nav__link', 'nav-drop__toggle', 'nav-drop__toggle--icon', { 'is-current': it.drop.isCurrent }]}
-                aria-expanded="false" aria-controls={it.drop.id} aria-label={`Marques : ${it.label}`}>
-                <Icon name="chevron" size={16} />
-              </button>
-            </>
-          ) : (
-            <button type="button" class:list={['ub-nav__link', 'nav-drop__toggle', { 'is-current': it.drop.isCurrent }]}
-              aria-expanded="false" aria-controls={it.drop.id}>
-              {it.label}<Icon name="chevron" size={16} />
-            </button>
-          )}
+          {/* The word goes to the page (/billard, /snooker, /accessoires), the arrow opens the list. */}
+          <a href={it.href} class:list={['ub-nav__link', 'nav-drop__label', { 'is-current': it.drop.isCurrent }]}
+            aria-current={path === it.href ? 'page' : undefined}>{it.label}</a>
+          <button type="button" class:list={['ub-nav__link', 'nav-drop__toggle', 'nav-drop__toggle--icon', { 'is-current': it.drop.isCurrent }]}
+            aria-expanded="false" aria-controls={it.drop.id} aria-label={it.drop.toggleLabel}>
+            <Icon name="chevron" size={16} />
+          </button>
           <div id={it.drop.id} class="nav-drop__panel" hidden>
             {it.drop.links.map((b) => <a href={b.href} class="nav-drop__link" aria-current={path === b.href ? 'page' : undefined}>{b.label}</a>)}
           </div>
@@ -77,9 +68,7 @@ const nav = mainNav.map((it) => ({ ...it, drop: dropOf(it.href, it.links) }));
     <div class="ub-menu__list">
       {nav.map((it) => (it.drop ? (
         <div class="menu-group">
-          {it.drop.all
-            ? <a href={it.href} class="ub-menu__link menu-group__title" aria-current={path === it.href ? 'page' : undefined}>{it.label}</a>
-            : <p class="ub-menu__link menu-group__title">{it.label}</p>}
+          <a href={it.href} class="ub-menu__link menu-group__title" aria-current={path === it.href ? 'page' : undefined}>{it.label}</a>
           {it.drop.links.map((b) => <a href={b.href} class="menu-group__link" aria-current={path === b.href ? 'page' : undefined}>{b.label}</a>)}
         </div>
       ) : (

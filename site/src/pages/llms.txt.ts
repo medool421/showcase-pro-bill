@@ -34,6 +34,7 @@ export const GET: APIRoute = async () => {
     link('Demander un devis', '/devis'), '',
     '## Pages principales', '',
     link('Tables de billard', '/billard'), link('Tables de snooker', '/snooker'), link(`Billard à ${c.city}`, '/billard-casablanca'),
+    link('Accessoires', '/accessoires', 'billes et tapis de billard et de snooker'),
     link('Services', '/services', 'livraison, installation, mise à niveau, remplacement du tapis, entretien'),
     link('Réalisations', '/realisations'), link('Marques', '/marques'), link('Équiper un établissement', '/solutions'), link('Dimensions des tables et des salles', '/dimensions-table-billard'), link('Questions fréquentes', '/faq'), '',
     '## Tables', '', ...products.filter((p) => !p.data.discontinued).map(table), '',

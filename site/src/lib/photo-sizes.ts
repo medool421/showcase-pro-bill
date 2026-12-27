@@ -9,6 +9,8 @@ export const SIZES = {
   thirdTwoUp: '(min-width: 1280px) 400px, (min-width: 1024px) 33vw, 50vw',
   /** .grid--2 */
   half: '(min-width: 1280px) 600px, (min-width: 720px) 50vw, 100vw',
+  /** .grid--2, two cards per row on phones too (/accessoires). */
+  halfTwoUp: '(min-width: 1280px) 600px, 50vw',
   /** The main photo of a table or a ball set. */
   main: '(min-width: 1280px) 720px, (min-width: 900px) 58vw, 100vw',
 } as const;

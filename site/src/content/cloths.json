@@ -316,5 +316,88 @@
       }
     ],
     "order": 4
+  },
+  {
+    "id": "pns",
+    "brand": "pns",
+    "ranges": [
+      {
+        "name": "720",
+        "game": "Snooker",
+        "note": "Un drap professionnel pour les clubs : un bon équilibre entre la vitesse et la durée de vie, avec un tissage dense en fil à trois brins.",
+        "specs": [
+          {
+            "label": "Tables",
+            "value": "Snooker 9FT, 10FT et 12FT"
+          },
+          {
+            "label": "Poids",
+            "value": "980 g/m (34,6 oz)"
+          },
+          {
+            "label": "Matière",
+            "value": "90 % laine, 10 % nylon"
+          },
+          {
+            "label": "Tissage",
+            "value": "Fil à trois brins"
+          },
+          {
+            "label": "Authenticité",
+            "value": "Puce NFC à vérifier avec un téléphone"
+          },
+          {
+            "label": "Fabrication",
+            "value": "Chine"
+          }
+        ],
+        "image": {
+          "src": "photos/tapis/pns-720.webp",
+          "alt": "Drap PNS 720 vert, plié, avec son logo jaune et sa puce NFC",
+          "width": 1600,
+          "height": 1200,
+          "cutout": true
+        }
+      },
+      {
+        "name": "S147",
+        "game": "Snooker",
+        "note": "La version rapide pour le snooker : un drap plus fin, pressé plusieurs fois à la vapeur, pour une bille vive et précise.",
+        "specs": [
+          {
+            "label": "Tables",
+            "value": "Snooker 9FT, 10FT et 12FT"
+          },
+          {
+            "label": "Poids",
+            "value": "700 g/m (24,7 oz)"
+          },
+          {
+            "label": "Matière",
+            "value": "90 % laine, 10 % nylon"
+          },
+          {
+            "label": "Compétition",
+            "value": "Drap officiel du Championnat arabe 2025 et de la Coupe du monde de snooker d’Oman 2025-2027"
+          },
+          {
+            "label": "Authenticité",
+            "value": "Puce NFC à vérifier avec un téléphone"
+          },
+          {
+            "label": "Fabrication",
+            "value": "Chine"
+          }
+        ],
+        "image": {
+          "src": "photos/tapis/pns-s147.webp",
+          "alt": "Drap PNS S147 vert, plié, avec son logo jaune et sa puce NFC",
+          "width": 1600,
+          "height": 1200,
+          "cutout": true
+        }
+      }
+    ],
+    "order": 5
   }
 ]

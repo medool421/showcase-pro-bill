@@ -142,5 +142,19 @@
       "alt": "Dynaspheres"
     },
     "order": 10
+  },
+  {
+    "id": "pns",
+    "name": "PNS",
+    "country": "Chine",
+    "categories": [
+      "Draps de billard"
+    ],
+    "description": "PNS fabrique des draps de billard en Chine, à Changzhou, dans la province du Jiangsu, depuis 1995. Ses draps associent la laine mérinos australienne et une part de nylon, pour une bille rapide et un tapis qui dure. Chaque drap porte une puce NFC : approchez un téléphone pour vérifier qu’il est authentique. La marque propose des draps de snooker, de pool américain, de billard chinois et de pyramide. Chez Pro Billard, les modèles 720 et S147 sont disponibles pour les tables de snooker.",
+    "logo": {
+      "src": "brands/pns.png",
+      "alt": "PNS"
+    },
+    "order": 11
   }
 ]

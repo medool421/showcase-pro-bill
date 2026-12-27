@@ -1,17 +1,18 @@
 ---
-// One card per brand, each to that brand's page: /billard, /snooker and /billes. The heading reads
+// One card per brand, each to that brand's page: /billard, /snooker, /billes, /tapis and /accessoires. The heading reads
 // "<prefix> <brand>" (Billard Rasson, Snooker Xing Pai, Billes Aramith); models lists what the brand offers there.
 import Icon from './Icon.astro';
 import ExclusiveBadge from './ExclusiveBadge.astro';
 import { getBrandMarks } from '../lib/brands';
 
 export interface BrandCard { id: string; name: string; exclusive: boolean; models: string[]; href: string }
-interface Props { cards: BrandCard[]; prefix: string; moreLabel: string }
-const { cards, prefix, moreLabel } = Astro.props;
+interface Props { cards: BrandCard[]; prefix: string; moreLabel: string; headingLevel?: 2 | 3; /** Two cards per row on phones too (/accessoires). */ twoUp?: boolean }
+const { cards, prefix, moreLabel, headingLevel = 2, twoUp = false } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
 const marks = new Map((await getBrandMarks()).map((m) => [m.id, m]));
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
-<ul class="brand-cards" data-reveal-stagger>
+<ul class:list={['brand-cards', twoUp && 'brand-cards--two']} data-reveal-stagger>
   {cards.map((c, i) => {
     const logo = marks.get(c.id)?.logo;
     return (
@@ -24,7 +25,7 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
             : <span class="brand-card__word" aria-hidden="true">{c.name}</span>}
         </div>
         {c.exclusive && <ExclusiveBadge />}
-        <h2 class="heading"><a class="brand-card__link" href={c.href}>{prefix} {c.name}</a></h2>
+        <H class="heading"><a class="brand-card__link" href={c.href}>{prefix} {c.name}</a></H>
         {c.models.length > 0 && <p class="brand-card__models">{list(c.models)}</p>}
         <span class="brand-card__more" aria-hidden="true">{moreLabel}<Icon name="arrow" size={18} /></span>
       </li>

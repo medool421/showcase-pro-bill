@@ -1,0 +1,76 @@
+---
+// The accessories' front door: one photo card each for the balls (/billes) and the cloths (/tapis), then the brands of
+// each. Photos, brands and names come from the CMS, so a new ball set or cloth shows here by itself.
+import Base from '../layouts/Base.astro';
+import BrandCards from '../components/BrandCards.astro';
+import CardSlideshow from '../components/CardSlideshow.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { SIZES } from '../lib/photo-sizes';
+import { quoteHref } from '../lib/site';
+import { getBallBrands, ballBrandHref } from '../lib/balls';
+import { getClothBrands, clothBrandHref } from '../lib/cloths';
+
+const balls = await getBallBrands();
+const cloths = await getClothBrands();
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+const brandNames = (groups: { brand: { data: { name: string } } }[]) => list(groups.map((g) => g.brand.data.name));
+
+const families = [
+  {
+    id: 'billes', title: 'Billes de billard & snooker', href: '/billes', more: 'Voir les billes',
+    text: `Jeux de billes ${brandNames(balls)}.`,
+    photos: balls.flatMap((g) => g.sets).flatMap((s) => s.data.image ?? []),
+    brandsTitle: 'Nos marques de billes', prefix: 'Billes', brandMore: 'Voir les billes',
+    cards: balls.map(({ brand, sets }) => ({
+      id: brand.id, name: brand.data.name, exclusive: brand.data.exclusive, href: ballBrandHref(brand.id),
+      models: sets.map((s) => s.data.name.split(',')[0]),
+    })),
+  },
+  {
+    id: 'tapis', title: 'Tapis de billard & snooker', href: '/tapis', more: 'Voir les tapis',
+    text: `Draps ${brandNames(cloths)}, pour une table neuve ou un remplacement.`,
+    photos: cloths.flatMap((g) => g.cloths).flatMap((c) => c.image ?? []),
+    brandsTitle: 'Nos marques de tapis', prefix: 'Tapis', brandMore: 'Voir la marque',
+    cards: cloths.map(({ brand, cloths: own }) => ({
+      id: brand.id, name: brand.data.name, exclusive: brand.data.exclusive, href: clothBrandHref(brand.id),
+      models: own.length > 0 ? own.map((c) => c.name) : brand.data.country ? [brand.data.country] : [],
+    })),
+  },
+].filter((f) => f.cards.length > 0);
+---
+<Base title="Accessoires de billard au Maroc" crumbs={[{ label: 'Accessoires', href: '/accessoires' }]}
+  description={`Accessoires de billard et de snooker au Maroc : billes ${brandNames(balls)}, tapis ${brandNames(cloths)}. Prix sur devis chez Pro Billard, à Casablanca.`}>
+  <div class="page-head billes-page">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li aria-current="page">Accessoires</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <h1 class="display">Accessoires</h1>
+        <p class="lead">Les billes et le tapis de votre table, de billard ou de snooker, sur devis.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container section section--after-head">
+    <div class="grid grid--2 billes-page accessory-cards" data-reveal-stagger>
+      {families.map((f) => (
+        <ProductCard name={f.title} href={f.href} summary={f.text} priceNote={false} moreLabel={f.more} headingLevel={2}>
+          <CardSlideshow slot="media" images={f.photos} interval={2500} sizes={SIZES.halfTwoUp} />
+        </ProductCard>
+      ))}
+    </div>
+    {families.map((f) => (
+      <section class="all-tables" aria-labelledby={`marques-${f.id}`}>
+        <h2 id={`marques-${f.id}`} class="title">{f.brandsTitle}</h2>
+        <BrandCards cards={f.cards} prefix={f.prefix} moreLabel={f.brandMore} headingLevel={3} twoUp />
+      </section>
+    ))}
+  </div>
+
+  <CtaBlock title="Besoin de billes ou d’un tapis ?" text="Dites-nous votre table et ce que vous cherchez : un conseiller vous rappelle." href={quoteHref()} />
+</Base>
