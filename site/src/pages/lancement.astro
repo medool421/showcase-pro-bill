@@ -8,6 +8,7 @@ import '../styles/site.css';
 import { getImage } from 'astro:assets';
 import Icon from '../components/Icon.astro';
 import Fonts from '../components/Fonts.astro';
+import GoogleTag from '../components/GoogleTag.astro';
 import { COMPANY as c, SITE_NAME, telHref, whatsappHref } from '../lib/site';
 import { HERO } from '../lib/site-images';
 import { localImage } from '../lib/photos';
@@ -33,6 +34,7 @@ const days = Array.from({ length: launch.days }, (_, i) => i + 1);
 <!doctype html>
 <html lang="fr" dir="ltr" data-theme="dark">
   <head>
+    <GoogleTag />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>

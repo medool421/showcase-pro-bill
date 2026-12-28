@@ -6,6 +6,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Fonts from '../components/Fonts.astro';
+import GoogleTag from '../components/GoogleTag.astro';
 import { ClientRouter, fade } from 'astro:transitions';
 import { getImage } from 'astro:assets';
 import { SITE_NAME } from '../lib/site';
@@ -53,6 +54,7 @@ const structured = canonical
 <!-- Pages change in place (ClientRouter): the old page fades into the new one; the header stays put (SiteHeader). -->
 <html lang="fr" dir="ltr" data-theme="dark" transition:animate={fade({ duration: '0.35s' })}>
   <head>
+    <GoogleTag />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>

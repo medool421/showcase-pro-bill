@@ -1,0 +1,17 @@
+---
+// Google's tag (Tag Manager container, linked to Google Analytics), first thing in the <head> of every public page and
+// of the countdown; never in /admin nor on the customers' quote pages (/d). One per page. Only in the built site, so
+// that working with npm run dev is not counted as visits. When pages change in place (ClientRouter) the tag does not
+// run again: Analytics counts the new page from the browser's history.
+const ID = 'GTM-PZC88BBB';
+---
+{import.meta.env.PROD && (
+  <Fragment>
+    <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${ID}`}></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+  </Fragment>
+)}
