@@ -55,8 +55,8 @@ export const product = defineType({
     defineField({ name: 'coinModes', title: 'Paiement', type: 'array', group: 'more', hidden: noCoin, of: [defineArrayMember({ type: 'string' })], options: { list: [{ title: 'Jeton', value: 'jeton' }, { title: 'Argent', value: 'argent' }] } }),
     defineField({ name: 'quoteNote', title: 'Mention près du bouton « Demander un devis »', type: 'string', group: 'more', placeholder: 'Sur devis, selon la finition et la quantité' }),
     defineField({ name: 'datasheet', title: 'Fiche technique (PDF)', type: 'file', group: 'more', options: { accept: 'application/pdf' } }),
-    // `src` is a cloth layer drawn to fit one exact photo (site/public/tapis/), `photo` that photo's fingerprint. For any
-    // other photo the site makes the layer itself (site/scripts/lib/table-photo.mjs).
+    // `src` is a cloth layer drawn to fit one exact photo (site/public/tapis/), `photo` that photo's fingerprint. Any other
+    // photo uses the one drawn for it in site/scripts/cloth-layers/, or one the site makes (site/scripts/lib/table-photo.mjs).
     defineField({
       name: 'clothTint', title: 'Aperçu des couleurs du tapis', type: 'object', group: 'more', readOnly: true, hidden: ({ value }) => !value,
       description: 'Réglage technique. Pour une nouvelle photo, le site retrouve le tapis tout seul s’il est gris ou de couleur vive (bleu, vert, turquoise) et si le fond est transparent. Avec un tapis noir, ou quand le site n’est pas sûr, la photo s’affiche sans le choix des couleurs.',

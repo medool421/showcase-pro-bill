@@ -5,7 +5,7 @@
 // No project ID in sanity.json: Sanity is not in use, and the site is built from src/content/. With one, anything that
 // goes wrong stops the build: the site online then stays as it was, rather than losing its catalogue.
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { colourLogo, inkLogo } from './lib/brand-logo.mjs';
 import { QUERY, clean } from './lib/cms.mjs';
@@ -15,6 +15,7 @@ const OUT = 'src/content-cms';
 const PHOTOS = 'src/assets/photos/cms';
 const LOGOS = 'src/assets/brands/cms';
 const LAYERS = 'public/tapis/cms';
+const BY_HAND = 'scripts/cloth-layers';
 const MAX_WIDTH = 2560; // the widest photo the site serves (PHOTO_WIDTHS in src/lib/photos.ts)
 
 const settings = JSON.parse(await readFile('sanity.json', 'utf8'));
@@ -121,32 +122,43 @@ async function logo(brand) {
 }
 
 const all = (list, make) => Promise.all((list ?? []).map(make));
+const shortHash = (data) => createHash('sha1').update(data).digest('hex').slice(0, 20);
+/** Writes a cloth layer, named after its own content, and gives its address on the site. */
+async function saveLayer(layer) {
+  const file = `${shortHash(layer)}.webp`;
+  await writeFile(`${LAYERS}/${file}`, layer);
+  return `/tapis/cms/${file}`;
+}
 /** The asset's fingerprint, out of "image-<sha1>-2000x1500-webp". */
 const print = (img) => img?.id?.split('-')[1];
+
+/** Cloth layers drawn by hand over one exact photo, as the site shows it (framed): "<any name>.<the photo's sha1>.webp". */
+const byHand = new Map((await readdir(BY_HAND)).map((file) => [file.split('.').at(-2), `${BY_HAND}/${file}`]));
 
 /**
  * A table's photo. A cut-out table is framed like the others (4:3, same size) unless it already is, or was cropped to
  * show a detail. On a table with the cloth colour preview, the photo also gets its cloth's layer: the one drawn by hand
- * (clothTint.src) for the photo it was made for, else one made here, when the cloth is found for certain.
+ * for that photo (clothTint.src for the main one, else BY_HAND), or one made here, when the cloth is found for certain.
  */
 async function tablePhoto(img, name, clothTint) {
   const plain = await photo(img, name);
-  if (!plain?.cutout) return plain;
   const crop = img.crop && Object.values(img.crop).some((n) => n > 0) ? img.crop : undefined;
+  const own = clothTint && byHand.has(print(img)) ? await readFile(byHand.get(print(img))) : undefined;
+  if (!plain?.cutout) return own && !crop ? { ...plain, tint: await saveLayer(own) } : plain;
   const drawn = clothTint?.src && clothTint.photo === print(img) ? await readFile(`public${clothTint.src}`) : undefined;
   let data = await download(img);
   const how = await framing(data, crop);
   // Already as it should be, with its own layer: nothing to redo (the layer is clothTint.src). A detail keeps its cloth.
   if (!how && (drawn || crop || !clothTint)) return { ...plain, ...(drawn && !crop && { drawn: true }) };
   if (how) data = await frame(data, how, 'photo');
-  const made = clothTint && !drawn ? await clothLayer(data) : undefined;
-  if (!how && !made) return plain;
-  if (made) data = made.photo;
-  const layer = drawn ? await frame(drawn, how, 'layer') : made?.layer;
-  const file = `${createHash('sha1').update(data).digest('hex').slice(0, 20)}.webp`;
+  const made = clothTint ? await clothLayer(data) : undefined;
+  if (!how && !made) return own ? { ...plain, tint: await saveLayer(own) } : plain;
+  if (made) data = made.photo; // without the old colour's edge, whichever layer is used
+  const layer = drawn ? await frame(drawn, how, 'layer') : own ?? made?.layer;
+  const file = `${shortHash(data)}.webp`;
   const { width, height } = await sharp(data).metadata();
-  await Promise.all([writeFile(`${PHOTOS}/${file}`, data), layer && writeFile(`${LAYERS}/${file}`, layer)]);
-  return { src: `photos/cms/${file}`, width, height, cutout: true, alt: plain.alt, ...(layer && { tint: `/tapis/cms/${file}` }), ...(made && { clothColour: made.colour }) };
+  await writeFile(`${PHOTOS}/${file}`, data);
+  return { src: `photos/cms/${file}`, width, height, cutout: true, alt: plain.alt, ...(layer && { tint: await saveLayer(layer) }), ...(made && { clothColour: made.colour }) };
 }
 
 const products = await all(result.products, async ({ datasheet, clothTint, ...p }) => {
