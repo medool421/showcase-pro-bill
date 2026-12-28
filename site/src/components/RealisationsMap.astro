@@ -108,6 +108,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   .realisations__map { position: relative; block-size: 440px; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
   /* MapLibre's own CSS makes its container position: relative; this keeps it filling the box. */
   .realisations__map .realisations__canvas { position: absolute; inset: 0; }
+  /* The box of the drawing and the pins takes the keyboard, so it has the map's size and shows the focus: a line drawn
+     over them, as they would cover its outline (z-index: 0 keeps it all under the map's buttons). */
+  .realisations .maplibregl-canvas-container { position: absolute; inset: 0; z-index: 0; }
+  .realisations .maplibregl-canvas-container:focus-visible { outline: none; }
+  .realisations .maplibregl-canvas-container:focus-visible::after { content: ''; position: absolute; inset: 0; z-index: 3; border: 2px solid var(--focus); border-radius: var(--radius-md); pointer-events: none; }
   /* Without JavaScript (or if the map fails): the installations as a plain list. With it, the list stays for screen
      readers only, and the busy sign covers the box until the map is drawn, then fades out. */
   .realisations__list { position: absolute; inset: var(--space-4); display: grid; align-content: end; gap: var(--space-1); margin: 0; padding: 0; list-style: none; color: var(--ink-muted); font-size: 14px; line-height: 22px; }
@@ -382,6 +387,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     const mapReset = root.querySelector<HTMLButtonElement>('.realisations__reset--map')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     root.classList.add('has-js');
+    // The list of cities now shows: the logos in the first screen load at once (layouts/Base.astro).
+    (window as { loadFirstScreen?: () => void }).loadFirstScreen?.();
 
     // One pin per city: the installations of a city share it, at the first one's location.
     const cities = new Map<string, Place[]>();
@@ -576,11 +583,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       });
       map.touchZoomRotate.disableRotation();
       // The map takes the keyboard (arrows move it, + and - zoom), so it is an application to assistive technology,
-      // not a plain region with a tab stop.
-      const canvas = map.getCanvas();
-      canvas.setAttribute('role', 'application');
-      canvas.setAttribute('aria-roledescription', 'carte');
-      canvas.setAttribute('aria-label', 'Carte du Maroc. Flèches pour déplacer, plus et moins pour zoomer.');
+      // not a plain region with a tab stop. The tab stop is on the box that holds the drawing and the pins, where
+      // MapLibre listens for the keys, rather than on the drawing itself.
+      for (const attr of ['tabindex', 'role', 'aria-label']) map.getCanvas().removeAttribute(attr);
+      const box = map.getCanvasContainer();
+      box.tabIndex = 0;
+      box.setAttribute('role', 'application');
+      box.setAttribute('aria-roledescription', 'carte');
+      box.setAttribute('aria-label', 'Carte du Maroc. Flèches pour déplacer, plus et moins pour zoomer.');
       map.addControl(new ml.NavigationControl({ showCompass: false }), 'bottom-right');
       home = bounds;
 

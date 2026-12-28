@@ -617,7 +617,8 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 /* /snooker: every snooker table below the brand cards, with the size filter (like the Réalisations filter). */
 .all-tables { display: grid; gap: var(--space-8); margin-block-start: var(--space-16); padding-block-start: var(--space-16); border-block-start: 1px solid var(--line); }
 .all-tables > .title { margin: 0; text-align: center; }
-.size-filter { justify-self: center; }
+.size-filter { display: none; }
+.js .size-filter { display: block; justify-self: center; }
 .size-filter fieldset { margin: 0; padding: 0; border: 0; text-align: center; }
 .size-filter .ub-chips__list { justify-content: center; }
 .all-tables [data-size][hidden] { display: none; }
@@ -629,14 +630,14 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   .tables-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block-start: calc(-1 * var(--space-4)); }
   /* Outside .all-tables, which spaces its own parts. */
   .tables-bar--alone { margin-block: 0 var(--space-4); }
-  .view-toggle:not([hidden]) { display: flex; gap: var(--space-1); margin-inline-start: auto; }
-  .filter-btn:not([hidden]) { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--tap); padding-inline: var(--space-3);
+  .js .view-toggle { display: flex; gap: var(--space-1); margin-inline-start: auto; }
+  .js .filter-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--tap); padding-inline: var(--space-3);
     border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: 500 14px/20px var(--font-sans); letter-spacing: .02em; cursor: pointer; }
   .filter-btn:hover, .filter-btn[aria-expanded="true"] { color: var(--brass-text); }
   .filter-btn[aria-expanded="true"] { border-color: var(--brass-text); }
   .filter-btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
   .filter-btn__current { color: var(--brass-text); }
-  .size-filter[data-collapsed] { display: none; }
+  .js .size-filter[data-collapsed] { display: none; }
   .size-filter { margin-block-start: calc(-1 * var(--space-4)); }
   .view-toggle__btn { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--tap); block-size: var(--tap); padding: 0;
     border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); cursor: pointer; }
@@ -673,8 +674,7 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .cloth-tint.is-ready { visibility: visible; }
 .cloth-tint__colour { position: absolute; inset: 0; background: var(--cloth); transition: background-color 300ms ease;
   -webkit-mask: var(--tint-src) center / cover no-repeat; mask: var(--tint-src) center / cover no-repeat; }
-.ub-photo__frame .cloth-tint__shade { position: absolute; inset: 0; mix-blend-mode: multiply; transition: none; }
-.ub-card:hover .ub-photo__frame .cloth-tint__shade { transform: none; }
+.cloth-tint__shade { position: absolute; inset: 0; background: var(--tint-src) center / cover no-repeat; mix-blend-mode: multiply; }
 /* min-inline-size: a fieldset is otherwise never narrower than its content, which made the page wider than a phone. */
 .cloth-picker { min-inline-size: 0; margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
 .cloth-picker legend { padding: 0; margin-block-end: var(--space-2); font: 500 14px/20px var(--font-sans); color: var(--ink-muted); }

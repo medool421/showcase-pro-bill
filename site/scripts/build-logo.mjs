@@ -2,7 +2,7 @@
 // The SVGs there are PNG images in an SVG wrapper (several MB each), too heavy to serve as they are.
 // Run it after replacing any of them: npm run build:logo
 //   brand/logo-dark.svg  (white lettering, for the dark Salle theme) -> public/logo-dark.png
-//   brand/logo-dark.svg                                         -> public/logo-dark-large.webp, for the countdown (/lancement)
+//   brand/logo-dark.svg                                         -> src/assets/logo-dark-large.webp, for the countdown (/lancement)
 //   brand/logo-light.svg (black lettering, for the light Jour theme) -> public/logo-light.png
 //   brand/logo-light.svg                                        -> public/logo-devis.jpg, on white, for the devis
 //   brand/favicon.svg    (the 8-ball and star)                      -> public/favicon-64.png, public/apple-touch-icon.png
@@ -19,7 +19,7 @@ for (const theme of ['dark', 'light']) {
 }
 
 // Shown up to 120px high on the countdown.
-const large = await sharp(await render('brand/logo-dark.svg', 72)).resize({ height: 360 }).webp({ quality: 88, alphaQuality: 95 }).toFile('public/logo-dark-large.webp');
+const large = await sharp(await render('brand/logo-dark.svg', 72)).resize({ height: 360 }).webp({ quality: 88, alphaQuality: 95 }).toFile('src/assets/logo-dark-large.webp');
 console.log(`logo-dark-large.webp ${large.width} × ${large.height}, ${large.size} bytes`);
 
 // Printed about 6 cm wide on the devis, with a little white around it. A JPEG, like the logos added in /admin/reglages.

@@ -5,7 +5,8 @@
 import '../styles/tokens.css';
 import '../styles/ub.css';
 import '../styles/site.css';
-import { getImage } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
+import logo from '../assets/logo-dark-large.webp';
 import Icon from '../components/Icon.astro';
 import Fonts from '../components/Fonts.astro';
 import GoogleTag from '../components/GoogleTag.astro';
@@ -60,7 +61,7 @@ const days = Array.from({ length: launch.days }, (_, i) => i + 1);
   <body>
     <main class="launch" data-launch={launch.at} data-days={launch.days}>
       <header class="launch__top">
-        <img class="launch__logo" src="/logo-dark-large.webp" alt={SITE_NAME} width="549" height="360" />
+        <Image class="launch__logo" src={logo} alt={SITE_NAME} height={120} densities={[1, 2, 3]} quality={88} loading="eager" />
         <p class="launch__slogan">La partie se prépare.</p>
       </header>
 

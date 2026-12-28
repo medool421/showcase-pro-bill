@@ -41,7 +41,7 @@ const presentation = description?.match(/^.*?\.(?=\s|$)/)?.[0];
   <section class="section section--after-head" aria-label={`Tapis ${name}`}>
     <div class="container">
       {cloths.length > 1 && <div class="tables-bar tables-bar--alone"><ViewToggle /></div>}
-      {cloths.length > 0 && <div class="billes-page"><ClothCards groups={[Astro.props.group]} headingLevel={2} eager twoUp={cloths.length > 1} /></div>}
+      {cloths.length > 0 && <div class="billes-page"><ClothCards groups={[Astro.props.group]} headingLevel={2} twoUp={cloths.length > 1} /></div>}
       <ul class:list={['offer', cloths.length > 0 && 'cloth-advice']}>
         {cloths.length === 0 && (
           <li>

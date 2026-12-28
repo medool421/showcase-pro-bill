@@ -112,13 +112,26 @@ const structured = canonical
       import { setUpReveal } from '../lib/reveal';
       onPage('reveal', setUpReveal);
     </script>
-    <!-- Images that are in the first screen on some screens only (a card grid: three across on a computer, one on a
-         phone) are lazy in the HTML and marked data-eager-on-screen. Here, before they would load, the ones that are
-         in the first screen on this screen switch to eager. Lazy to eager costs nothing; the other way round would be
-         too late, as an eager image starts downloading as soon as it is read. -->
+    <!-- Which images are in the first screen depends on the screen (a card grid: three across on a computer, one on a
+         phone), so all but a page's main photo are lazy in the HTML. Here, before they would load, the ones in the
+         first screen switch to eager. The other way round would be too late: an eager image starts downloading as soon
+         as it is read. A table's other photos, side by side with the main one, come too, so a swipe shows them at once.
+         Hidden images (a card's second photo on a touch screen) stay lazy: they may never be needed. The place is
+         summed from offsetTop, which leaves out the shift of the sections that rise into place (data-reveal). Again on
+         every page change (ClientRouter), once the typefaces are there, as the text above may then take less room, and
+         when the Réalisations map shows its list of cities. -->
     <script is:inline>
-      for (const img of document.querySelectorAll('img[data-eager-on-screen]')) {
-        if (img.getBoundingClientRect().top + scrollY < innerHeight) img.loading = 'eager';
+      if (!window.loadFirstScreen) {
+        window.loadFirstScreen = () => {
+          for (const img of document.querySelectorAll('img[loading="lazy"]')) {
+            let top = 0;
+            for (let el = img; el; el = el.offsetParent) top += el.offsetTop;
+            if (img.getClientRects().length && top < innerHeight) img.loading = 'eager';
+          }
+        };
+        document.addEventListener('astro:after-swap', loadFirstScreen);
+        document.fonts.ready.then(loadFirstScreen);
+        loadFirstScreen();
       }
     </script>
   </body>

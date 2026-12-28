@@ -13,13 +13,13 @@ const marks = new Map((await getBrandMarks()).map((m) => [m.id, m]));
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
 <ul class:list={['brand-cards', twoUp && 'brand-cards--two']} data-reveal-stagger>
-  {cards.map((c, i) => {
+  {cards.map((c) => {
     const logo = marks.get(c.id)?.logo;
     return (
       <li class="brand-card">
         <div class="brand-card__logo">
           {logo?.colour
-            ? <img src={logo.src} alt="" width={Math.round(240 * logo.ratio)} height="240" loading="lazy" decoding="async" data-eager-on-screen={i < 3 ? '' : undefined} />
+            ? <img src={logo.src} alt="" width={Math.round(240 * logo.ratio)} height="240" loading="lazy" decoding="async" />
             : logo
             ? <span class="brand__mark" aria-hidden="true" style={`--logo-src: url(${JSON.stringify(logo.src)})`}></span>
             : <span class="brand-card__word" aria-hidden="true">{c.name}</span>}

@@ -1,8 +1,9 @@
 ---
-// Phones only: one product per row, or two (like a shop's grid view). Shown once JavaScript runs. One per page: it
+// Phones only: one product per row, or two (like a shop's grid view). Shown with JavaScript only, from the first paint
+// (the js class on <html>, see layouts/Base.astro), so that it does not push the products down. One per page: it
 // drives every grid marked data-view-grid, whose data-view ("1" or "2") is the view it starts in (styles in site.css).
 ---
-<div class="view-toggle" role="group" aria-label="Affichage des produits" data-view-toggle hidden>
+<div class="view-toggle" role="group" aria-label="Affichage des produits" data-view-toggle>
   <button type="button" class="view-toggle__btn" data-view="1" aria-pressed="false" aria-label="Un produit par ligne">
     <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
   </button>
@@ -20,7 +21,6 @@
     const toggle = document.querySelector<HTMLElement>('[data-view-toggle]');
     const grids = [...document.querySelectorAll<HTMLElement>('[data-view-grid]')];
     if (!toggle || grids.length === 0) return;
-    toggle.hidden = false;
     const buttons = [...toggle.querySelectorAll<HTMLButtonElement>('[data-view]')];
     // The view last asked for: the page may still be animating towards the one before.
     let chosen = grids[0].dataset.view ?? '2';

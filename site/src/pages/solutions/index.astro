@@ -26,8 +26,8 @@ const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order
     <div class="container">
       <h2 id="types-title" class="ub-sr">Par type d’établissement</h2>
       <div class="grid grid--2" data-reveal-stagger>
-        {solutions.map((s, i) => (
-          <ProductCard name={s.data.name} href={`/solutions/${s.id}`} summary={s.data.intro} image={solutionImage(s)} ratio="3/2" sizes={SIZES.half} eager={i < 2}
+        {solutions.map((s) => (
+          <ProductCard name={s.data.name} href={`/solutions/${s.id}`} summary={s.data.intro} image={solutionImage(s)} ratio="3/2" sizes={SIZES.half}
             priceNote={false} moreLabel="Voir la page" hint={`Une salle équipée : ${s.data.clientType.toLowerCase()}, vue d’ensemble.`} />
         ))}
       </div>

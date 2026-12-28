@@ -4,15 +4,15 @@ import ProductCard from './ProductCard.astro';
 import { SIZES } from '../lib/photo-sizes';
 import { clothHref, type ClothBrand } from '../lib/cloths';
 
-interface Props { groups: ClothBrand[]; headingLevel?: 2 | 3 | 4; eager?: boolean; /** Two cards per row on phones to start with, cut down to photo, name and tables; ViewToggle changes it. */ twoUp?: boolean }
-const { groups, headingLevel = 3, eager = false, twoUp = false } = Astro.props;
+interface Props { groups: ClothBrand[]; headingLevel?: 2 | 3 | 4; /** Two cards per row on phones to start with, cut down to photo, name and tables; ViewToggle changes it. */ twoUp?: boolean }
+const { groups, headingLevel = 3, twoUp = false } = Astro.props;
 const items = groups.flatMap(({ brand, cloths }) => cloths.map((cloth) => ({ brand, cloth })));
 ---
 <ul class="grid grid--3 balls-grid cloth-cards" data-view-grid={twoUp ? '' : undefined} data-view={twoUp ? '2' : undefined} data-reveal-stagger>
-  {items.map(({ brand, cloth }, i) => (
+  {items.map(({ brand, cloth }) => (
     <li>
       <ProductCard name={cloth.fullName} href={clothHref(brand.id, cloth)} range={cloth.game} tone="neutral" summary={cloth.note}
-        specs={cloth.specs} image={cloth.image} headingLevel={headingLevel} eager={eager && i < 3} sizes={twoUp ? SIZES.thirdTwoUp : SIZES.third} />
+        specs={cloth.specs} image={cloth.image} headingLevel={headingLevel} sizes={twoUp ? SIZES.thirdTwoUp : SIZES.third} />
     </li>
   ))}
 </ul>
