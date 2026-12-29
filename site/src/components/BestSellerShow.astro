@@ -30,6 +30,11 @@ const SHOW: Record<string, { line: string; words: [string, string]; details: [nu
     words: ['Haut de gamme', 'Match'],
     details: [[0.57, 0.34], [0.57, 0.85]],
   },
+  'xingpai-s101': {
+    line: 'Table officielle du Championnat du monde de snooker, du UK Championship et du Masters.',
+    words: ['Championnat du monde', 'S101'],
+    details: [[0.387, 0.43], [0.415, 0.67]],
+  },
 };
 
 const brands = await getCollection('brands');
