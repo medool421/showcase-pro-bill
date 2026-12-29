@@ -176,7 +176,8 @@ export default function QuoteForm({ title = 'Demander un devis', intro = 'Trois 
           <input id={`${uid}-website`} name="website" tabIndex={-1} autoComplete="off" value={v.website} onChange={(e) => set('website', e.target.value)} />
         </div>
       </div>
-      <p className="quote-privacy">Vos coordonnées servent uniquement à traiter votre demande de devis.</p>
+      {/* The link opens a new tab, so that what is typed in the form is not lost. */}
+      <p className="quote-privacy">Vos coordonnées servent uniquement à traiter votre demande de devis. <a className="ub-link" href="/confidentialite" target="_blank" rel="noopener">Confidentialité<span className="ub-sr"> (nouvel onglet)</span></a></p>
       <div className="ub-form__actions">
         <button type="submit" className={['ub-btn ub-btn--primary ub-btn--lg', sending && 'is-busy'].filter(Boolean).join(' ')}
           aria-busy={sending || undefined} aria-disabled={sending || undefined}>

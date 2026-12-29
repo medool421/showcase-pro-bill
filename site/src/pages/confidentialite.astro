@@ -1,0 +1,68 @@
+---
+// /confidentialite: what the site collects, who receives it, and Google Analytics and its cookies (Google's terms ask
+// every site that uses Analytics for such a page). It must stay true: when the quote form (QuoteForm.tsx, worker/devis.ts),
+// Google's tag (GoogleTag.astro) or a provider (Cloudflare, Brevo) changes, change this page and its date too.
+import Base from '../layouts/Base.astro';
+import { COMPANY, PHONE, SITE_NAME, telHref } from '../lib/site';
+
+const UPDATED = '29 décembre 2026';
+---
+<Base title="Confidentialité et cookies" crumbs={[{ label: 'Confidentialité et cookies', href: '/confidentialite' }]}
+  description={`Les informations que le site de ${SITE_NAME} recueille, à quoi elles servent, qui les reçoit, et les cookies de Google Analytics.`}>
+  <div class="page-head">
+    <div class="container">
+      <div class="page-head__inner">
+        <h1 class="display">Confidentialité et cookies</h1>
+        <p class="lead">Ce que ce site recueille quand vous le visitez ou demandez un devis, à quoi cela sert, et comment nous demander une correction ou une suppression.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section section--alt">
+    <div class="container legal">
+      <section class="split" aria-labelledby="devis-title">
+        <h2 id="devis-title" class="heading">Votre demande de devis</h2>
+        <div class="legal__text">
+          <p>Le formulaire nous transmet le nom de votre établissement, votre nom et votre numéro de téléphone. L’e-mail, la ville et le message sont facultatifs. Nous recevons aussi la page d’où part la demande et, si vous en avez choisi un, le modèle ou le type de table.</p>
+          <p>Ces informations servent uniquement à vous rappeler, à préparer votre devis et à suivre votre projet. Si vous devenez client, vos coordonnées figurent aussi sur vos devis et vos factures.</p>
+          <p>Quand nous vous envoyons un devis par un lien, nous enregistrons la date à laquelle il est ouvert pour la première fois.</p>
+        </div>
+      </section>
+
+      <section class="split" aria-labelledby="acces-title">
+        <h2 id="acces-title" class="heading">Qui reçoit ces informations</h2>
+        <div class="legal__text">
+          <p>L’équipe de {SITE_NAME}, à {COMPANY.city}, et deux prestataires techniques : Cloudflare, qui héberge le site et la liste des demandes, et Brevo, qui achemine nos e-mails.</p>
+          <p>Cloudflare traite aussi l’adresse IP des visiteurs, pour afficher les pages et protéger le site et le formulaire contre les abus.</p>
+          <p>Les liens vers WhatsApp et Google Maps ouvrent d’autres services, qui ont leurs propres règles.</p>
+        </div>
+      </section>
+
+      <section class="split" aria-labelledby="cookies-title">
+        <h2 id="cookies-title" class="heading">Google Analytics et les cookies</h2>
+        <div class="legal__text">
+          <p>Nous utilisons Google Analytics, chargé par Google Tag Manager, pour connaître le nombre de visites et les pages les plus consultées.</p>
+          <p>Google reçoit pour cela l’adresse et le titre des pages vues, le type d’appareil et de navigateur, la langue, la taille de l’écran, une localisation approximative, et des actions comme le défilement d’une page ou le début d’un formulaire. Google explique <a class="ub-link" href="https://policies.google.com/technologies/partner-sites?hl=fr" rel="noopener">comment il utilise ces données</a>.</p>
+          <p>Google Analytics dépose dans votre navigateur des cookies dont le nom commence par «&nbsp;_ga&nbsp;». Ils permettent de distinguer les visiteurs et de reconnaître une même visite. Ils durent deux ans au plus.</p>
+          <p>Pour les refuser, bloquez ou supprimez les cookies dans les réglages de votre navigateur, ou installez le <a class="ub-link" href="https://tools.google.com/dlpage/gaoptout?hl=fr" rel="noopener">module de Google qui désactive Analytics</a>. Le site fonctionne de la même façon sans eux.</p>
+          <p>Votre choix d’affichage, clair ou sombre, est gardé dans votre navigateur. Il ne nous est pas envoyé.</p>
+        </div>
+      </section>
+
+      <section class="split" aria-labelledby="duree-title">
+        <h2 id="duree-title" class="heading">Combien de temps</h2>
+        <div class="legal__text">
+          <p>Nous gardons votre demande tant qu’elle est utile au suivi de votre projet. Vous pouvez nous demander de la supprimer avant. Les factures sont gardées le temps prévu par la loi.</p>
+        </div>
+      </section>
+
+      <section class="split" aria-labelledby="demandes-title">
+        <h2 id="demandes-title" class="heading">Voir, corriger ou supprimer vos informations</h2>
+        <div class="legal__text">
+          <p>Demandez-le-nous à tout moment{PHONE && <>, par téléphone au <a class="ub-link" href={telHref(PHONE)}>{PHONE}</a></>}{COMPANY.email && <>{PHONE ? ' ou' : ','} par e-mail à <a class="ub-link" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></>}.</p>
+          <p>Dernière mise à jour : {UPDATED}.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

@@ -132,7 +132,7 @@ Tables, brands, balls, cloths, installations and the pages' own pictures are edi
 
 ## Pages
 
-Home, Billards (`/billard`, a choice of brand; `/tables` redirects there), one page per brand (`/billard/<brand>`), Snooker (`/snooker`, a choice of brand, then `/snooker/<brand>`; `/tables/snooker` redirects there), Accessoires (`/accessoires`, the balls and the cloths, with their brands), Billes (`/billes`, a choice of brand, then `/billes/<brand>` and `/billes/<brand>/<set>`), Tapis (`/tapis`, a choice of brand, then `/tapis/<brand>` and `/tapis/<brand>/<cloth>`), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, and the 404.
+Home, Billards (`/billard`, a choice of brand; `/tables` redirects there), one page per brand (`/billard/<brand>`), Snooker (`/snooker`, a choice of brand, then `/snooker/<brand>`; `/tables/snooker` redirects there), Accessoires (`/accessoires`, the balls and the cloths, with their brands), Billes (`/billes`, a choice of brand, then `/billes/<brand>` and `/billes/<brand>/<set>`), Tapis (`/tapis`, a choice of brand, then `/tapis/<brand>` and `/tapis/<brand>/<cloth>`), one page per table type (`/tables/pool`), product pages (`/tables/<type>/<model>`), one page per secondary client type (`/solutions/hotels`…, linked from the home chips), Services, Réalisations, À propos, Marques, FAQ, Contact, Demander un devis, Confidentialité et cookies (`/confidentialite`, linked from the footer and the quote form), and the 404.
 
 ## The catalogue
 
@@ -146,6 +146,7 @@ Home, Billards (`/billard`, a choice of brand; `/tables` redirects there), one p
 
 - References in `src/content/references/` are examples (`"sample": true`). Replace them with references the clients have agreed to.
 - Real photographs only. Until a photo exists, the frame shows an empty slot that says what to shoot.
+- `/confidentialite` says what the site collects and who receives it; Google Analytics' terms require such a page. When the quote form, Google's tag or a provider (Cloudflare, Brevo) changes, change that page and its date too.
 - No prices: every model is "sur devis".
 - Never invent a fact (history, address, delivery area, warranty, brand). Leave it out and list it in a `ToProvide` marker; FAQ questions without a confirmed answer are `"pending": true`.
 - Product specs may come from the company or from the manufacturer's official site (the Rasson specs come from rasson.cn, English pool pages). Write them in French in our own words; never copy a dealer's or a forum's figures.
