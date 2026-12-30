@@ -33,6 +33,16 @@ export const offerFields = [
     options: { list: [{ title: 'En stock', value: 'en-stock' }, { title: 'Sur commande', value: 'sur-commande' }, { title: 'Rupture de stock', value: 'rupture' }], layout: 'radio' } }),
 ];
 
+/** The price and the stock of a table (tableOfferFields in site/src/lib/offer-fields.ts). "Rupture de stock" is its own field. */
+const noPrice = ({ document }: any) => !document?.price;
+export const tableOfferFields = [
+  defineField({ name: 'price', title: 'Prix, en DH', type: 'number', description: 'Facultatif. Le vrai prix de vente, taxes comprises, sans espace : 35000. Il s’affiche sur le site et peut s’afficher dans Google. Vide : « Sur devis ».', validation: (r) => r.positive() }),
+  defineField({ name: 'priceFrom', title: 'Afficher « À partir de »', type: 'boolean', initialValue: false, hidden: noPrice, description: 'À cocher si le prix change selon la finition ou les options. Écrivez alors le prix le plus bas.' }),
+  defineField({ name: 'priceNote', title: 'Précision sous le prix', type: 'string', hidden: noPrice, placeholder: 'Livraison et installation non comprises' }),
+  defineField({ name: 'stock', title: 'Disponibilité', type: 'string', hidden: ({ document }) => !!document?.outOfStock, description: 'Facultatif. À tenir à jour. Si la table est épuisée, cochez « Rupture de stock ».',
+    options: { list: [{ title: 'En stock', value: 'en-stock' }, { title: 'Sur commande', value: 'sur-commande' }], layout: 'radio' } }),
+];
+
 /** One line of a datasheet: "Poids" / "225 kg". */
 export const spec = defineArrayMember({
   type: 'object', name: 'spec', title: 'Ligne',

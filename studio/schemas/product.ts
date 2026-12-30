@@ -1,7 +1,7 @@
 // A table. Same fields as the `products` collection in site/src/content.config.ts: change both together, and the query
 // in site/scripts/lib/cms.mjs.
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { brandField, orderField, photos, slugField, spec } from './shared';
+import { brandField, orderField, photos, slugField, spec, tableOfferFields } from './shared';
 
 const COMPARE = [
   ['playingSurface', 'Surface de jeu', 'Ex. 1,98 × 0,99 m'],
@@ -28,6 +28,7 @@ export const product = defineType({
     defineField({ name: 'summary', title: 'Présentation', type: 'text', rows: 3, group: 'main', description: 'Une ou deux phrases.' }),
     defineField({ name: 'type', title: 'Type', type: 'string', group: 'main', options: { list: [{ title: 'Pool', value: 'pool' }, { title: 'Snooker', value: 'snooker' }], layout: 'radio' }, validation: (r) => r.required() }),
     defineField({ name: 'sizeFeet', title: 'Taille (pieds)', type: 'number', group: 'main', description: '7 pour une table 7FT.', validation: (r) => r.required().integer().positive() }),
+    ...tableOfferFields.map((f) => ({ ...f, group: 'main' })),
     defineField({ name: 'bestSeller', title: 'Best-seller', type: 'boolean', group: 'main', initialValue: false, description: 'Affiche le badge. Le grand bandeau de l’accueil est réglé à la main pour certaines tables seulement.' }),
     defineField({ name: 'outOfStock', title: 'Rupture de stock', type: 'boolean', group: 'main', initialValue: false }),
     { ...orderField, group: 'main' },

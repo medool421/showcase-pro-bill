@@ -1,4 +1,4 @@
-// The optional price and stock of a ball set or a cloth, as the content gives them (see offer.ts).
+// The optional price and stock of a table, a ball set or a cloth, as the content gives them (see offer.ts).
 import { z } from 'astro/zod';
 
 export const STOCK = {
@@ -14,4 +14,14 @@ export const offerFields = {
   priceFor: z.string().optional(),
   stock: z.enum(['en-stock', 'sur-commande', 'rupture']).optional(),
 };
-export interface Offer { price?: number; priceFor?: string; stock?: keyof typeof STOCK }
+
+/** A table's: its sold-out state is `outOfStock`, which wins over `stock`. */
+export const tableOfferFields = {
+  price: offerFields.price,
+  /** The price is the lowest one: "À partir de". */
+  priceFrom: z.boolean().default(false),
+  /** What the price holds or not, e.g. "Livraison et installation non comprises". */
+  priceNote: z.string().optional(),
+  stock: z.enum(['en-stock', 'sur-commande']).optional(),
+};
+export interface Offer { price?: number; priceFor?: string; priceFrom?: boolean; priceNote?: string; stock?: keyof typeof STOCK }

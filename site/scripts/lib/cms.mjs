@@ -9,7 +9,7 @@ export const QUERY = `{
     "id": slug.current, name, "brand": brand->slug.current, type, sizeFeet, discontinued, summary, keySpecs[]${SPEC},
     compare { playingSurface, outerSize, slate, cushions, cloth, ballReturn, weight },
     coinMechanism, coinModes, coinKind, specSections[]{ title, rows[]${SPEC} }, images[defined(asset)]${IMAGE},
-    "datasheet": datasheet.asset->{ "href": url, size }, quoteNote, bestSeller, outOfStock,
+    "datasheet": datasheet.asset->{ "href": url, size }, price, priceFrom, priceNote, stock, quoteNote, bestSeller, outOfStock,
     clothTint { src, palette, default, photo }, order
   },
   "brands": *[_type == "brand"] | order(order asc, slug.current asc) {

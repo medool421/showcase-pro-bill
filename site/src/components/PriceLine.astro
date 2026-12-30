@@ -7,7 +7,7 @@ const price = priceText(offer);
 ---
 {(price || offer.stock) && (
   <div class="price-line">
-    {price && <p class="price-line__price">{price}{offer.priceFor && <span class="price-line__note"> {offer.priceFor}</span>}</p>}
+    {price && <p class="price-line__price">{offer.priceFrom && 'À partir de '}{price}{(offer.priceFor ?? offer.priceNote) && <span class="price-line__note"> {offer.priceFor ?? offer.priceNote}</span>}</p>}
     {offer.stock && <p class:list={['price-line__stock', `price-line__stock--${offer.stock}`]}>{STOCK[offer.stock].label}</p>}
   </div>
 )}

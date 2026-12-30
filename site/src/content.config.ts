@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { offerFields } from './lib/offer-fields';
+import { offerFields, tableOfferFields } from './lib/offer-fields';
 
 const DIR = existsSync('src/content-cms/products') ? 'src/content-cms' : 'src/content';
 
@@ -74,7 +74,9 @@ const products = defineCollection({
     specSections: z.array(z.object({ title: z.string(), rows: z.array(spec).min(1) })).default([]),
     images: z.array(tableImage).default([]),
     datasheet: z.object({ href: z.string(), meta: z.string() }).optional(),
-    /** The line next to the quote button. Defaults to "Sur devis, selon la finition et la quantité". */
+    /** Without a price, the table is "Sur devis". */
+    ...tableOfferFields,
+    /** The line next to the quote button. Defaults to "Sur devis, selon la finition et la quantité" without a price, to nothing with one. */
     quoteNote: z.string().optional(),
     /** A "Best-seller" badge on the product's card and page. */
     bestSeller: z.boolean().default(false),

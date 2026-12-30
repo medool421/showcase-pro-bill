@@ -5,6 +5,7 @@
 import Base from '../layouts/Base.astro';
 import Button from './Button.astro';
 import PhotoFrame from './PhotoFrame.astro';
+import PriceLine from './PriceLine.astro';
 import SpecTable from './SpecTable.astro';
 import Tag from './Tag.astro';
 import QuoteForm from './QuoteForm.tsx';
@@ -15,11 +16,15 @@ import {
 import { DEMO, PHONE, QUOTE_ENDPOINT, SNOOKER_HREF } from '../lib/site';
 import { SIZES } from '../lib/photo-sizes';
 import { tableKind, tableLd } from '../lib/seo';
+import { cardPrice, tableOffer } from '../lib/offer';
 
 interface Props { product: Product; brand: Brand }
 const { product, brand } = Astro.props;
 const p = product.data;
 const name = fullName(product, brand);
+const offer = tableOffer(p);
+/** For the description under Google's link: "Prix : 1 200 DH.", "Prix dès 1 200 DH." or "Prix sur devis." */
+const priceSentence = p.price ? `Prix${p.priceFrom ? ' ' : ' : '}${cardPrice(offer)!.replace('Dès', 'dès')}.` : 'Prix sur devis.';
 /** The cloth colours this table's preview offers. */
 const cloths: readonly { id: string; label: string; hex: string }[] = CLOTH_PALETTES[p.clothTint?.palette ?? 'standard'];
 /** Every photo of the table, each with its own cloth layer when it has one. */
@@ -39,8 +44,8 @@ const facts = [
 ].filter((f) => DEMO || f.value || f.missing);
 ---
 <Base title={`${name} : ${tableKind(product)} au Maroc`} image={p.images[0]} jsonLd={[tableLd(product, brand)]}
-  description={p.summary ? `${name}, ${tableKind(product)} au Maroc. ${p.summary}` : `${name}, ${tableKind(product)}, livrée et installée partout au Maroc. Prix sur devis.`}
-  more={['Livraison et installation partout au Maroc.', 'Prix sur devis.']}
+  description={p.summary ? `${name}, ${tableKind(product)} au Maroc. ${p.summary}` : `${name}, ${tableKind(product)}, livrée et installée partout au Maroc. ${priceSentence}`}
+  more={['Livraison et installation partout au Maroc.', priceSentence]}
   crumbs={[
     p.type === 'snooker' ? { label: 'Snooker', href: SNOOKER_HREF } : { label: 'Billard', href: '/billard' },
     { label: brand.data.name, href: brandHref(p.type, brand.id) },
@@ -115,7 +120,9 @@ const facts = [
               <div class="ub-specs__row"><dt>{f.label}</dt>{f.value && f.label === 'Drap' ? <dd><a class="ub-link" href="/tapis">{f.value}</a></dd> : f.value ? <dd>{f.value}</dd> : f.missing ? <dd>{f.missing}</dd> : <dd class="spec-tbc">{TO_CONFIRM}</dd>}</div>
             ))}
           </dl>
-          <p class="ub-card__price">{p.quoteNote ?? DEFAULT_QUOTE_NOTE}</p>
+          {/* "Rupture de stock" is already a badge by the name. */}
+          <PriceLine offer={p.outOfStock ? { ...offer, stock: undefined } : offer} />
+          {(p.quoteNote || !p.price) && <p class="ub-card__price">{p.quoteNote ?? DEFAULT_QUOTE_NOTE}</p>}
           <div class="product__actions">
             <Button variant="primary" href="#devis">Demander un devis</Button>
             {p.datasheet

@@ -37,7 +37,7 @@
     "group": "Billard au Maroc",
     "order": 4,
     "question": "Quel est le prix d’une table de billard au Maroc ?",
-    "answer": "Il dépend du format (7FT, 9FT ou snooker 12FT), du modèle, des finitions, du nombre de tables et de l’installation. C’est pourquoi nous n’affichons pas de prix : chaque demande reçoit un devis détaillé.",
+    "answer": "Il dépend du format (7FT, 9FT ou snooker 12FT), du modèle, des finitions, du nombre de tables et de l’installation. Pour connaître le prix exact de votre projet, demandez un devis détaillé.",
     "link": {
       "label": "Demander un prix",
       "href": "/devis"

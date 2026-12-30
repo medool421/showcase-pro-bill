@@ -3,6 +3,7 @@
 import { getCollection } from 'astro:content';
 import { COMPANY, SITE_NAME, published } from './site';
 import { feet, fullName, productHref, type Brand, type Product } from './catalogue';
+import { offersLd, tableOffer } from './offer';
 
 const SITE = import.meta.env.SITE;
 export const absolute = (path: string) => new URL(path, SITE).href;
@@ -69,11 +70,12 @@ export const breadcrumbLd = (crumbs: Crumb[]): JsonLd => ({
 /** "table de billard 7FT", "table de snooker 12FT" */
 export const tableKind = (p: Product) => `table de ${p.data.type === 'snooker' ? 'snooker' : 'billard'} ${feet(p.data.sizeFeet)}`;
 
-/** A table; the page layout adds its photo. ProductModel (a model and its specs), not Product: Google expects a price on a Product, and every table is "sur devis". */
+/** A table; the page layout adds its photo. A Product with its price, or a ProductModel (a model and its specs) when it is "sur devis": Google expects a price on a Product. */
 export const tableLd = (p: Product, brand: Brand): JsonLd => ({
-  '@type': 'ProductModel', name: fullName(p, brand), url: absolute(productHref(p)), category: tableKind(p),
+  '@type': p.data.price ? 'Product' : 'ProductModel', name: fullName(p, brand), url: absolute(productHref(p)), category: tableKind(p),
   brand: { '@type': 'Brand', name: brand.data.name },
   ...(p.data.summary && { description: p.data.summary }),
+  ...(p.data.price && { offers: offersLd(tableOffer(p.data), productHref(p)) }),
   additionalProperty: Object.entries({
     'Surface de jeu': p.data.compare.playingSurface, Encombrement: p.data.compare.outerSize, Ardoise: p.data.compare.slate,
     Bandes: p.data.compare.cushions, Drap: p.data.compare.cloth,
