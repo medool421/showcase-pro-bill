@@ -3,7 +3,7 @@
   "brand": "elite-pool",
   "type": "pool",
   "sizeFeet": 7,
-  "summary": "La table de pool 7FT de notre marque, fabriquée au Maroc. Surface de jeu en ardoise du Brésil d’une seule pièce, bandes pro, drap rapide et monnayeur à argent ou à jeton.",
+  "summary": "La table de pool 7FT de notre marque, fabriquée au Maroc. Surface de jeu en ardoise du Brésil d’une seule pièce, bandes pro, drap rapide et monnayeur inclus, à argent ou à jeton.",
   "keySpecs": [
     {
       "label": "Ardoise",
@@ -23,13 +23,28 @@
     "cushions": "Caoutchouc pro, fixation 4 points",
     "cloth": "Rapide, qualité pro",
     "ballReturn": "Oui",
-    "weight": "220 kg (217 à 230 kg)"
+    "weight": "220 kg (217 à 230 kg)",
+    "outerSize": "2,113 × 1,197 × 0,835 m",
+    "playingSurface": "1,829 × 0,914 m"
   },
   "coinModes": [
     "argent",
     "jeton"
   ],
   "specSections": [
+    {
+      "title": "Dimensions",
+      "rows": [
+        {
+          "label": "Surface de jeu",
+          "value": "1,829 × 0,914 m"
+        },
+        {
+          "label": "Encombrement (L × l × h)",
+          "value": "2,113 × 1,197 × 0,835 m"
+        }
+      ]
+    },
     {
       "title": "Ardoise et bandes",
       "rows": [
@@ -61,7 +76,7 @@
         },
         {
           "label": "Monnayeur",
-          "value": "Argent ou jeton"
+          "value": "Inclus, argent ou jeton"
         }
       ]
     },
@@ -114,5 +129,6 @@
   "order": 7,
   "clothTint": {
     "default": "vert"
-  }
+  },
+  "coinMechanism": "serie"
 }

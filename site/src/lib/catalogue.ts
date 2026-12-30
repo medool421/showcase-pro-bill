@@ -41,6 +41,8 @@ const COIN_KIND_LABELS = { mecanique: 'mécanique', electronique: 'électronique
 export function coinText(p: Product['data']): string | undefined {
   if (p.coinModes?.length) {
     const text = p.coinModes.map((m) => COIN_MODE_LABELS[m]).join(' ou ');
+    // Fitted on every table of the model: say so, the modes alone could read as an option.
+    if (p.coinMechanism === 'serie') return `Inclus, ${text}`;
     return text[0].toUpperCase() + text.slice(1);
   }
   if (!p.coinMechanism) return undefined;
