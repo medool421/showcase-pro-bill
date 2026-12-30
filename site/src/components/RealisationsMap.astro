@@ -292,7 +292,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     background: color-mix(in srgb, var(--surface) 75%, transparent); color: var(--ink-muted); font-size: 11px; }
   .realisations .maplibregl-ctrl-attrib a { color: var(--ink-muted); }
   .realisations .maplibregl-ctrl-attrib-button { filter: invert(0.9); }
-  .realisations .maplibregl-cooperative-gesture-screen { background: color-mix(in srgb, var(--surface) 75%, transparent); color: var(--ink); font: 400 16px/24px var(--font-sans); }
+  /* MapLibre darkens the map and writes "use two fingers" or "Ctrl + wheel" over it each time the visitor scrolls the page
+     across it (cooperativeGestures, below). We keep the easy scrolling, without that message. */
+  .realisations .maplibregl-cooperative-gesture-screen { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .realisations-pin::before, .realisations-pin__count, .realisations__loading, .realisations__city-row, .realisations__city-row > svg, .realisations__club { transition: none; }
@@ -569,15 +571,15 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       if (signal.aborted) return;
       // Morocco, from Tanger to Lagouira, with a margin.
       const bounds: [[number, number], [number, number]] = [[-17.3, 20.7], [-0.9, 36.0]];
+      // As far as the map goes: it never shows anything beyond.
+      const [west, south, east, north] = [-21, 18.5, 3, 38.5];
       map = new ml.Map({
         container, style: style as any, bounds, fitBoundsOptions: { padding: 24 },
-        maxBounds: [[-21, 18.5], [3, 38.5]], minZoom: 3.5, maxZoom: 15,
+        maxBounds: [[west, south], [east, north]], minZoom: 3.5, maxZoom: 15,
+        // cooperativeGestures: one finger scrolls the page, two move and zoom the map. The wheel: see wheelZooms.
         attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, touchPitch: false,
         locale: {
           'NavigationControl.ZoomIn': 'Zoomer', 'NavigationControl.ZoomOut': 'Dézoomer',
-          'CooperativeGesturesHandler.WindowsHelpText': 'Ctrl + molette pour zoomer sur la carte',
-          'CooperativeGesturesHandler.MacHelpText': '⌘ + molette pour zoomer sur la carte',
-          'CooperativeGesturesHandler.MobileHelpText': 'Deux doigts pour déplacer la carte',
           'AttributionControl.ToggleAttribution': 'Sources de la carte', 'Map.Title': 'Carte',
         },
       });
@@ -593,6 +595,35 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       box.setAttribute('aria-label', 'Carte du Maroc. Flèches pour déplacer, plus et moins pour zoomer.');
       map.addControl(new ml.NavigationControl({ showCompass: false }), 'bottom-right');
       home = bounds;
+      // The zoom that shows the whole country, or the nearest to it that the map allows in a wide, low box.
+      const wholeZoom = () => Math.max(map.cameraForBounds(home, { padding: 24 }).zoom,
+        map.cameraForBounds([[west, 28], [east, 28.01]]).zoom, map.cameraForBounds([[-9, south], [-8.99, north]]).zoom);
+
+      // The wheel zooms the map when the visitor means it, without Ctrl: the page stands still, and the mouse has moved
+      // since it did. A map that merely passes under the mouse as the page scrolls lets it scroll on, and so does a map
+      // that already shows the whole country when the wheel asks for more. Ctrl + wheel always zooms.
+      const STILL = 250, MOVED = 10; // ms, px
+      type Spot = { x: number; y: number };
+      // Since the page last moved: when that was, where the mouse was then, and how far it has gone from there.
+      let mouse: Spot | null = null, from: Spot | null = null, gone = 0, pageMoved = -Infinity;
+      const see = (e: MouseEvent) => {
+        mouse = { x: e.screenX, y: e.screenY };
+        from ??= mouse;
+        gone = Math.max(gone, Math.hypot(mouse.x - from.x, mouse.y - from.y));
+      };
+      const pageMoves = () => { from = mouse; gone = 0; pageMoved = performance.now(); };
+      addEventListener('pointermove', see, { passive: true, signal });
+      addEventListener('scroll', pageMoves, { passive: true, signal });
+      const isWhole = () => map.getZoom() <= wholeZoom() + 0.05;
+      const wheelZooms = (e: WheelEvent) => {
+        see(e);
+        const zooms = gone > MOVED && performance.now() - pageMoved > STILL && e.cancelable && !(e.deltaY > 0 && isWhole());
+        if (!zooms) pageMoves(); // the page has the wheel until it stops
+        return zooms;
+      };
+      const gestures = map.cooperativeGestures, withKey = gestures.isBypassed.bind(gestures);
+      gestures.isBypassed = (e: WheelEvent) => withKey(e) || wheelZooms(e);
+      map.scrollZoom.setWheelZoomRate(1 / 200); // each notch counts about double: from the country to a city in 17 notches, not 36
 
       for (const [city, group] of cities) {
         const p = group[0];
@@ -636,7 +667,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       const SPACE = 26;
       const showPins = () => {
         const near = map.getZoom() >= CLUB_ZOOM;
-        mapBox.classList.toggle('is-zoomed', map.getZoom() > map.cameraForBounds(home, { padding: 24 }).zoom + 0.5);
+        mapBox.classList.toggle('is-zoomed', map.getZoom() > wholeZoom() + 0.5);
         const focused = document.activeElement;
         pins.forEach((pin) => pin.classList.toggle('is-off', near));
         clubPins.forEach((c) => c.el.classList.toggle('is-off', !near));
@@ -687,8 +718,10 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
           if (!placed) name.dataset.side = 'right';
         }
       };
-      map.on('moveend', () => {
+      map.on('moveend', (e: any) => {
         showPins(); placeNames();
+        // The wheel zooms around the mouse: back at the whole country, it may sit to one side. It returns to its place.
+        if (!chosen && e.originalEvent?.type === 'wheel' && isWhole()) map.fitBounds(home, { padding: 24, duration: reduce ? 0 : 300 });
         // Zooming out of a chosen city by hand (the minus button, two fingers, the wheel) goes all the way back at once.
         if (!chosen) return;
         const zoom = map.getZoom();
