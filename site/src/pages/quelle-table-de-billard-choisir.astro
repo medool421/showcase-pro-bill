@@ -1,0 +1,73 @@
+---
+// /quelle-table-de-billard-choisir: the games side by side (English pool, American pool, Chinese 8-ball, snooker), then
+// the table by kind of place. The brands of each game are the catalogue's.
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import { quoteHref } from '../lib/site';
+import '../styles/guide.css';
+
+const games = [
+  { name: 'Pool anglais', size: '7FT', balls: '7 rouges, 7 jaunes, la noire et la blanche', pockets: 'Étroites et arrondies', place: 'Cafés, hôtels, salles de jeux, clubs', tables: [['Rasson', '/billard/rasson'], ['Supreme', '/billard/supreme']] },
+  { name: 'Pool américain', size: '9FT', balls: '15 billes numérotées et la blanche', pockets: 'Larges', place: 'Clubs, compétition', tables: [['Rasson OX II', '/billard/rasson/ox-ii']] },
+  { name: 'Billard chinois (heyball)', size: '9FT', balls: '15 billes numérotées et la blanche', pockets: 'Étroites et arrondies, comme au snooker', place: 'Clubs', tables: [['Joy', '/billard/joy']] },
+  { name: 'Snooker', size: '10FT ou 12FT', balls: '15 rouges, 6 couleurs et la blanche', pockets: 'Étroites et arrondies', place: 'Clubs, académies', tables: [['Rasson', '/snooker/rasson'], ['Xing Pai', '/snooker/xingpai']] },
+];
+---
+<Base title="Pool, snooker, billard chinois : quelle table choisir ?" crumbs={[{ label: 'Quelle table choisir', href: '/quelle-table-de-billard-choisir' }]}
+  description="Pool anglais 7FT, pool américain 9FT, billard chinois ou snooker 12FT : les différences entre les jeux, et la table à choisir pour un café, un hôtel ou un club.">
+  <div class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li aria-current="page">Quelle table choisir</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <h1 class="display">Quelle table de billard choisir ?</h1>
+        <p class="lead">Pour un café ou un hôtel, le pool anglais 7FT est le plus simple à placer. Pour un club, le choix dépend du jeu de vos clients : pool américain, billard chinois ou snooker.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-labelledby="jeux-title">
+    <div class="container size-guide">
+      <h2 id="jeux-title" class="title">Les différences entre les jeux</h2>
+      <div class="size-guide__scroll" tabindex="0" role="region" aria-labelledby="jeux-title">
+        <table class="ub-spec__table">
+          <thead><tr><th scope="col">Jeu</th><th scope="col">Format</th><th scope="col">Billes</th><th scope="col">Poches</th><th scope="col">Pour</th><th scope="col">Nos tables</th></tr></thead>
+          <tbody>
+            {games.map((g) => <tr><th scope="row">{g.name}</th><td>{g.size}</td><td>{g.balls}</td><td>{g.pockets}</td><td>{g.place}</td><td>{g.tables.map(([label, href], i) => <>{i > 0 && ', '}<a class="ub-link" href={href}>{label}</a></>)}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p>Toutes nos tables ont un plateau en ardoise, dans tous les formats.</p>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="lieu-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="lieu-title" class="title">Selon votre établissement</h2></div>
+      <ul class="offer">
+        <li><h3 class="heading">Un café</h3><p>Le pool anglais 7FT prend le moins de place et se comprend vite. Une ou deux tables suffisent pour commencer.</p><a class="ub-link" href="/solutions/cafes">Le billard dans un café</a></li>
+        <li><h3 class="heading">Un hôtel</h3><p>Un pool 7FT convient à tous les clients, débutants compris. Choisissez le tapis et la finition selon le décor.</p><a class="ub-link" href="/solutions/hotels">Le billard dans un hôtel</a></li>
+        <li><h3 class="heading">Une salle de jeux</h3><p>Plusieurs pools 7FT identiques, faits pour servir toute la journée.</p><a class="ub-link" href="/solutions/salles-de-jeux">Équiper une salle de jeux</a></li>
+        <li><h3 class="heading">Un club ou une académie</h3><p>Des tables de tournoi dans les jeux que vos joueurs pratiquent : pool 7FT ou 9FT, billard chinois et snooker 12FT.</p><a class="ub-link" href="/solutions/clubs">Équiper un club</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="questions-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="questions-title" class="title">Trois points à vérifier avant d’acheter</h2></div>
+      <ul class="offer">
+        <li><h3 class="heading">La place</h3><p>Il faut pouvoir jouer tout autour de la table : c’est la taille de la salle qui décide du format.</p><a class="ub-link" href="/dimensions-table-billard">Dimensions des tables et des salles</a></li>
+        <li><h3 class="heading">L’usage</h3><p>Toutes nos tables sont en ardoise. Pour une table qui sert toute la journée, regardez aussi le châssis et le tapis.</p><a class="ub-link" href="/tapis">Voir les tapis</a></li>
+        <li><h3 class="heading">Le budget</h3><p>Le format, l’ardoise et le modèle comptent le plus, puis viennent les accessoires et l’installation.</p><a class="ub-link" href="/prix-table-billard-maroc">Comprendre le prix d’une table</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <CtaBlock title="Vous hésitez entre deux tables ?" text="Décrivez votre salle en trois champs : un conseiller vous rappelle pour vous aider à choisir." href={quoteHref()}
+    secondary={{ label: 'Questions fréquentes', href: '/faq' }} />
+</Base>

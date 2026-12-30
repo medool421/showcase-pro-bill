@@ -25,6 +25,14 @@ export const photos = (description: string) => defineField({
   of: [defineArrayMember({ type: 'image', options: { hotspot: true, accept: 'image/jpeg,image/png,image/webp' }, fields: [altField] })],
 });
 
+/** The price and the stock of a ball set or a cloth (site/src/lib/offer-fields.ts). Without a price the site says "Sur devis". */
+export const offerFields = [
+  defineField({ name: 'price', title: 'Prix TTC, en DH', type: 'number', description: 'Le vrai prix de vente, sans espace : 1200. Il s’affiche sur le site et dans Google. Vide : « Sur devis ».', validation: (r) => r.positive() }),
+  defineField({ name: 'priceFor', title: 'Ce prix est pour', type: 'string', description: 'Pour un tapis, écrivez « pour une table 7FT ». Vide pour un jeu de billes.' }),
+  defineField({ name: 'stock', title: 'Disponibilité', type: 'string', description: 'À tenir à jour : Google peut retirer l’affichage si ce n’est pas vrai.',
+    options: { list: [{ title: 'En stock', value: 'en-stock' }, { title: 'Sur commande', value: 'sur-commande' }, { title: 'Rupture de stock', value: 'rupture' }], layout: 'radio' } }),
+];
+
 /** One line of a datasheet: "Poids" / "225 kg". */
 export const spec = defineArrayMember({
   type: 'object', name: 'spec', title: 'Ligne',

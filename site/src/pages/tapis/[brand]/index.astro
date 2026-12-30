@@ -6,6 +6,7 @@ import ClothCards from '../../../components/ClothCards.astro';
 import CtaBlock from '../../../components/CtaBlock.astro';
 import ExclusiveBadge from '../../../components/ExclusiveBadge.astro';
 import ViewToggle from '../../../components/ViewToggle.astro';
+import { fromPrice } from '../../../lib/offer';
 import { quoteHref } from '../../../lib/site';
 import { getClothBrands, clothBrandHref, type ClothBrand } from '../../../lib/cloths';
 
@@ -15,11 +16,14 @@ export const getStaticPaths = (async () =>
 interface Props { group: ClothBrand }
 const { brand, description, cloths } = Astro.props.group;
 const name = brand.data.name;
+/** What the brand's cloths are for, as people search for it. */
+const snooker = cloths.filter((c) => c.game === 'Snooker').length;
+const games = !snooker ? 'billard' : snooker === cloths.length ? 'snooker' : 'billard et snooker';
 /** The first sentence of the brand's presentation. */
 const presentation = description?.match(/^.*?\.(?=\s|$)/)?.[0];
 ---
-<Base title={`Tapis de billard ${name} au Maroc`} crumbs={[{ label: 'Tapis de billard', href: '/tapis' }, { label: name, href: clothBrandHref(brand.id) }]}
-  description={`Tapis (draps) de billard ${name} au Maroc, pour une table neuve ou un remplacement. Prix sur devis chez Pro Billard, à Casablanca.`}
+<Base title={`Tapis de ${games} ${name} au Maroc`} crumbs={[{ label: 'Tapis de billard', href: '/tapis' }, { label: name, href: clothBrandHref(brand.id) }]}
+  description={`Tapis (draps) de ${games} ${name} au Maroc, pour une table neuve ou un remplacement. Prix ${fromPrice(cloths)} chez Pro Billard, à Casablanca.`}
   more={presentation ? [presentation] : []}>
   <div class="page-head">
     <div class="container">

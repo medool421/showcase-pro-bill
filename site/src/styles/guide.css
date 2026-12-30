@@ -1,0 +1,9 @@
+/* The guides (/dimensions-table-billard, /prix-table-billard-maroc, /quelle-table-de-billard-choisir): text and tables. */
+.size-guide { display: grid; gap: var(--space-6); }
+.size-guide p { max-width: var(--measure); color: var(--ink-muted); }
+/* Wide tables do not fit a phone: the table scrolls sideways in its own box, never the page. */
+.size-guide__scroll { overflow-x: auto; }
+.size-guide__scroll table { min-width: 860px; }
+.ub-spec__table thead th { font-weight: 500; color: var(--ink); }
+.size-guide__scroll th, .size-guide__scroll td { padding-inline-end: var(--space-6); }
+.size-guide__scroll th[scope="row"] { width: auto; }

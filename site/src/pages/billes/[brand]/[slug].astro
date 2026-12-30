@@ -4,11 +4,13 @@ import type { GetStaticPaths } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import Button from '../../../components/Button.astro';
+import PriceLine from '../../../components/PriceLine.astro';
 import PhotoFrame from '../../../components/PhotoFrame.astro';
 import Tag from '../../../components/Tag.astro';
 import QuoteForm from '../../../components/QuoteForm.tsx';
 import { DEMO, PHONE, QUOTE_ENDPOINT } from '../../../lib/site';
 import { getBallBrands, ballBrandHref, ballSetHref } from '../../../lib/balls';
+import { offerLd } from '../../../lib/offer';
 import { SIZES } from '../../../lib/photo-sizes';
 
 export const getStaticPaths = (async () =>
@@ -22,6 +24,7 @@ const s = set.data;
 const title = [`${s.name} : billes de billard au Maroc`, `${s.name} : billes de billard`].find((t) => t.length <= 60) ?? s.name;
 ---
 <Base title={title} description={`${s.name}, jeu de billes de ${s.game.toLowerCase()} ${brand.data.name}. ${s.summary}`} image={s.image}
+  jsonLd={offerLd(s, { name: s.name, description: s.summary, brand: brand.data.name, href: ballSetHref(set) })}
   crumbs={[{ label: 'Billes de billard', href: '/billes' }, { label: brand.data.name, href: ballBrandHref(brand.id) }, { label: s.name, href: ballSetHref(set) }]}>
   <article class="billes-page">
     <div class="container product">
@@ -43,6 +46,7 @@ const title = [`${s.name} : billes de billard au Maroc`, `${s.name} : billes de 
           <PhotoFrame image={s.image} alt={s.name} ratio="4/3" priority sizes={SIZES.main} />
         </div>
         <div class="product__aside">
+          <PriceLine offer={s} />
           <dl class="ub-specs">
             {s.specs.map((f) => <div class="ub-specs__row"><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
           </dl>

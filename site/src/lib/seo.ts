@@ -20,7 +20,7 @@ export function fill(text: string, sentences: string[], max = 165) {
   return sentences.reduce((d, s) => (d.endsWith('.') && !d.includes(s) && d.length + 1 + s.length <= max ? `${d} ${s}` : d), clip(text, max));
 }
 
-const BUSINESS_ID = absolute('/#entreprise');
+export const BUSINESS_ID = absolute('/#entreprise');
 export type JsonLd = Record<string, unknown>;
 export interface Crumb { label: string; href: string }
 

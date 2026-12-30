@@ -4,10 +4,12 @@
 import type { GetStaticPaths } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import Button from '../../../components/Button.astro';
+import PriceLine from '../../../components/PriceLine.astro';
 import PhotoFrame from '../../../components/PhotoFrame.astro';
 import Tag from '../../../components/Tag.astro';
 import QuoteForm from '../../../components/QuoteForm.tsx';
 import { DEMO, PHONE, QUOTE_ENDPOINT } from '../../../lib/site';
+import { offerLd } from '../../../lib/offer';
 import { SIZES } from '../../../lib/photo-sizes';
 import { getClothBrands, clothBrandHref, clothHref, type Cloth, type ClothBrand } from '../../../lib/cloths';
 
@@ -18,10 +20,12 @@ export const getStaticPaths = (async () =>
 interface Props { cloth: Cloth; brand: ClothBrand['brand'] }
 const { cloth, brand } = Astro.props;
 const name = cloth.fullName;
-// "au Maroc" when it fits in the 60 characters Google shows.
-const title = [`Tapis ${name} au Maroc`, `Tapis ${name}`].find((t) => t.length <= 60) ?? name;
+const game = (cloth.game ?? 'billard').toLowerCase();
+// The game and "au Maroc" when they fit in the 60 characters Google shows.
+const title = [`${name} : tapis de ${game} au Maroc`, `Tapis ${name} au Maroc`, `Tapis ${name}`].find((t) => t.length <= 60) ?? name;
 ---
-<Base title={title} description={`${name}, tapis (drap) de ${(cloth.game ?? 'billard').toLowerCase()}. ${cloth.note ?? ''}`.trim()} image={cloth.image}
+<Base title={title} description={`${name}, tapis (drap) de ${game} au Maroc. ${cloth.note ?? ''}`.trim()} image={cloth.image}
+  jsonLd={offerLd(cloth, { name: `Tapis ${name}`, description: cloth.note, brand: brand.data.name, href: clothHref(brand.id, cloth) })}
   crumbs={[{ label: 'Tapis de billard', href: '/tapis' }, { label: brand.data.name, href: clothBrandHref(brand.id) }, { label: name, href: clothHref(brand.id, cloth) }]}>
   <article class="billes-page">
     <div class="container product">
@@ -43,6 +47,7 @@ const title = [`Tapis ${name} au Maroc`, `Tapis ${name}`].find((t) => t.length <
           <PhotoFrame image={cloth.image} alt={name} ratio="4/3" priority sizes={SIZES.main} />
         </div>
         <div class="product__aside">
+          <PriceLine offer={cloth} />
           {cloth.specs.length > 0 && (
             <dl class="ub-specs">
               {cloth.specs.map((f) => <div class="ub-specs__row"><dt>{f.label}</dt><dd>{f.value}</dd></div>)}

@@ -8,6 +8,7 @@ import ClothCards from '../../components/ClothCards.astro';
 import OnRequestCard from '../../components/OnRequestCard.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
 import ViewToggle from '../../components/ViewToggle.astro';
+import { fromPrice } from '../../lib/offer';
 import { quoteHref } from '../../lib/site';
 import { getClothBrands, clothBrandHref, clothsByTable } from '../../lib/cloths';
 
@@ -21,7 +22,7 @@ const names = cards.map((c) => c.name);
 const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '';
 ---
 <Base title="Tapis de billard au Maroc" crumbs={[{ label: 'Tapis de billard', href: '/tapis' }]}
-  description={`Tapis (draps) de billard au choix pour votre table${list ? ' : ' + list : ''}. Remplacement du tapis par Pro Billard, à Casablanca. Prix sur devis.`}>
+  description={`Tapis (draps) de billard au choix pour votre table${list ? ' : ' + list : ''}. Remplacement du tapis par Pro Billard, à Casablanca. Prix ${fromPrice(groups.flatMap((g) => g.cloths))}.`}>
   <div class="page-head">
     <div class="container">
       <nav class="crumbs" aria-label="Fil d’Ariane">

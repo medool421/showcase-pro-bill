@@ -654,7 +654,9 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   [data-view-grid][data-view="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-3); }
   [data-view-grid][data-view="2"] .ub-card { gap: var(--space-3); }
   [data-view-grid][data-view="2"] .ub-card__title { font-size: 19px; line-height: 23px; }
-  [data-view-grid][data-view="2"] :is(.ub-card__text, .ub-card__price, .best-badge--card) { display: none; }
+  [data-view-grid][data-view="2"] :is(.ub-card__text, .ub-card__price:not(.ub-card__price--amount), .best-badge--card) { display: none; }
+  /* A real price stays, above the link: there is no room beside it. */
+  [data-view-grid][data-view="2"] .ub-card__foot:has(.ub-card__price--amount) { flex-direction: column; align-items: inherit; gap: var(--space-2); }
   [data-view-grid][data-view="2"]:not(.cloth-cards) .ub-specs { display: none; }
   /* A cloth keeps the tables it fits, its first line of specs. */
   .cloth-cards[data-view="2"] .ub-specs__row:not(:first-child) { display: none; }

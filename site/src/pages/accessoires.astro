@@ -7,12 +7,14 @@ import CardSlideshow from '../components/CardSlideshow.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { SIZES } from '../lib/photo-sizes';
+import { fromPrice } from '../lib/offer';
 import { quoteHref } from '../lib/site';
 import { getBallBrands, ballBrandHref } from '../lib/balls';
 import { getClothBrands, clothBrandHref } from '../lib/cloths';
 
 const balls = await getBallBrands();
 const cloths = await getClothBrands();
+const from = fromPrice([...balls.flatMap((g) => g.sets).map((s) => s.data), ...cloths.flatMap((g) => g.cloths)]);
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 const brandNames = (groups: { brand: { data: { name: string } } }[]) => list(groups.map((g) => g.brand.data.name));
 
@@ -40,7 +42,7 @@ const families = [
 ].filter((f) => f.cards.length > 0);
 ---
 <Base title="Accessoires de billard au Maroc" crumbs={[{ label: 'Accessoires', href: '/accessoires' }]}
-  description={`Accessoires de billard et de snooker au Maroc : billes ${brandNames(balls)}, tapis ${brandNames(cloths)}. Prix sur devis chez Pro Billard, à Casablanca.`}>
+  description={`Accessoires de billard et de snooker au Maroc : billes ${brandNames(balls)}, tapis ${brandNames(cloths)}. Prix ${from} chez Pro Billard, à Casablanca.`}>
   <div class="page-head billes-page">
     <div class="container">
       <nav class="crumbs" aria-label="Fil d’Ariane">
@@ -51,7 +53,7 @@ const families = [
       </nav>
       <div class="page-head__inner">
         <h1 class="display">Accessoires</h1>
-        <p class="lead">Les billes et le tapis de votre table, de billard ou de snooker, sur devis.</p>
+        <p class="lead">Les billes et le tapis de votre table, de billard ou de snooker, {from}.</p>
       </div>
     </div>
   </div>

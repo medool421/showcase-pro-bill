@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { offerFields } from './lib/offer-fields';
 
 const DIR = existsSync('src/content-cms/products') ? 'src/content-cms' : 'src/content';
 
@@ -198,6 +199,7 @@ const cloths = defineCollection({
         name: z.string(),
         hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Une couleur #rrggbb').optional(),
       })).default([]),
+      ...offerFields,
     })).default([]),
     order: z.number().int().default(0),
   }),
@@ -215,6 +217,7 @@ const balls = defineCollection({
     /** The game the set is for, e.g. "Pool anglais". */
     game: z.string(),
     summary: z.string(),
+    ...offerFields,
     specs: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
     image: z.object({ src: z.string(), alt: z.string(), width: z.number(), height: z.number(), cutout: z.boolean().optional() }).optional(),
     order: z.number().int().default(0),

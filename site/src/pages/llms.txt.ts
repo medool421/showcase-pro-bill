@@ -36,7 +36,7 @@ export const GET: APIRoute = async () => {
     link('Tables de billard', '/billard'), link('Tables de snooker', '/snooker'), link(`Billard à ${c.city}`, '/billard-casablanca'),
     link('Accessoires', '/accessoires', 'billes et tapis de billard et de snooker'),
     link('Services', '/services', 'livraison, installation, mise à niveau, remplacement du tapis, entretien'),
-    link('Réalisations', '/realisations'), link('Marques', '/marques'), link('Équiper un établissement', '/solutions'), link('Dimensions des tables et des salles', '/dimensions-table-billard'), link('Questions fréquentes', '/faq'), '',
+    link('Réalisations', '/realisations'), link('Marques', '/marques'), link('Équiper un établissement', '/solutions'), link('Quelle table de billard choisir', '/quelle-table-de-billard-choisir'), link('Prix d’une table de billard au Maroc', '/prix-table-billard-maroc'), link('Dimensions des tables et des salles', '/dimensions-table-billard'), link('Questions fréquentes', '/faq'), '',
     '## Tables', '', ...products.filter((p) => !p.data.discontinued).map(table), '',
     ...(references.length ? ['## Clubs équipés au Maroc', '',
       ...cities.map((city) => `- ${city} : ${references.filter((r) => r.data.city === city).map((r) => r.data.venue).join(', ')}`), ''] : []),

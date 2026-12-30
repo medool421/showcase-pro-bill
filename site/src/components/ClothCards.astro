@@ -1,6 +1,7 @@
 ---
 // Cloths as cards, each to its own page: every cloth on /tapis, a brand's own on /tapis/<brand>. Like the ball sets.
 import ProductCard from './ProductCard.astro';
+import { cardPrice } from '../lib/offer';
 import { SIZES } from '../lib/photo-sizes';
 import { clothHref, type ClothBrand } from '../lib/cloths';
 
@@ -12,7 +13,7 @@ const items = groups.flatMap(({ brand, cloths }) => cloths.map((cloth) => ({ bra
   {items.map(({ brand, cloth }) => (
     <li>
       <ProductCard name={cloth.fullName} href={clothHref(brand.id, cloth)} range={cloth.game} tone="neutral" summary={cloth.note}
-        specs={cloth.specs} image={cloth.image} headingLevel={headingLevel} sizes={twoUp ? SIZES.thirdTwoUp : SIZES.third} />
+        specs={cloth.specs} priceNote={cardPrice(cloth)} image={cloth.image} headingLevel={headingLevel} sizes={twoUp ? SIZES.thirdTwoUp : SIZES.third} />
     </li>
   ))}
 </ul>

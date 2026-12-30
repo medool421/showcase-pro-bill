@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import { quoteHref } from '../lib/site';
 import { CUES, FORMATS, computePlan, metres, roomSize, squareMetres, type CueId } from '../lib/room';
+import '../styles/guide.css';
 
 /** "1,83 × 0,91 m" */
 const surface = (l: number, w: number) => `${(l / 100).toFixed(2).replace('.', ',')} × ${metres(w)}`;
@@ -82,7 +83,7 @@ const s7 = room(seven.l, seven.w), s9 = room(254, 127), s12 = room(snooker.l, sn
 
   <section class="section section--alt" aria-labelledby="choisir-title">
     <div class="container split">
-      <div class="split__head"><h2 id="choisir-title" class="title">Quel format choisir ?</h2></div>
+      <div class="split__head"><h2 id="choisir-title" class="title">Quel format choisir ?</h2><p><a class="ub-link" href="/quelle-table-de-billard-choisir">Comparer les jeux et les tables</a></p></div>
       <ul class="offer">
         <li><h3 class="heading">Pool 7FT</h3><p>Le format le plus compact, pour un café, un hôtel ou une salle de jeux.</p><a class="ub-link" href="/billard">Voir les tables de billard</a></li>
         <li><h3 class="heading">Pool américain et billard chinois 9FT</h3><p>Il demande plus de place et s’adresse surtout aux clubs. Le pool américain se joue sur la Rasson OX II, le billard chinois sur les tables Joy.</p><a class="ub-link" href="/billard/rasson/ox-ii">Voir la Rasson OX II</a></li>
@@ -93,14 +94,3 @@ const s7 = room(seven.l, seven.w), s9 = room(254, 127), s12 = room(snooker.l, sn
 
   <CtaBlock title="Votre salle est-elle assez grande ?" text="Donnez-nous ses dimensions : un conseiller vous rappelle avec les formats possibles." href={quoteHref()} />
 </Base>
-
-<style>
-  .size-guide { display: grid; gap: var(--space-6); }
-  .size-guide p { max-width: var(--measure); color: var(--ink-muted); }
-  /* Six columns do not fit a phone: the table scrolls sideways in its own box, never the page. */
-  .size-guide__scroll { overflow-x: auto; }
-  .size-guide__scroll table { min-width: 860px; }
-  thead th { font-weight: 500; color: var(--ink); }
-  .size-guide__scroll th, .size-guide__scroll td { padding-inline-end: var(--space-6); }
-  .size-guide__scroll th[scope="row"] { width: auto; }
-</style>

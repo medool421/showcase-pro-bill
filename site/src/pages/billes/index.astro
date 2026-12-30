@@ -4,6 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import BrandCards from '../../components/BrandCards.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import { cardPrice, fromPrice } from '../../lib/offer';
 import ViewToggle from '../../components/ViewToggle.astro';
 import { SIZES } from '../../lib/photo-sizes';
 import { getBallBrands, ballBrandHref, ballSetHref } from '../../lib/balls';
@@ -20,15 +21,16 @@ const sets = groups.flatMap(({ brand, sets }) => sets.map((set) => ({
 })));
 // Two sets per row on phones to start with; ViewToggle changes it.
 const twoUp = sets.length > 1;
+const from = fromPrice(sets.map((s) => s.set.data));
 ---
 <Base title="Billes de billard au Maroc" crumbs={[{ label: 'Billes de billard', href: '/billes' }]}
-  description={`Jeux de billes de billard au Maroc${cards.length ? ', par marque : ' + list(cards.map((c) => c.name)) : ''}. Prix sur devis chez Pro Billard, à Casablanca.`}
+  description={`Jeux de billes de billard au Maroc${cards.length ? ', par marque : ' + list(cards.map((c) => c.name)) : ''}. Prix ${from} chez Pro Billard, à Casablanca.`}
   more={['Choisissez une marque pour voir ses jeux.']}>
   <div class="page-head billes-page">
     <div class="container">
       <div class="page-head__inner">
         <h1 class="display">Billes de billard</h1>
-        <p class="lead">Des jeux de billes {list(cards.map((c) => c.name))}, sur devis. Choisissez une marque pour voir ses jeux.</p>
+        <p class="lead">Des jeux de billes {list(cards.map((c) => c.name))}, {from}. Choisissez une marque pour voir ses jeux.</p>
       </div>
     </div>
   </div>
@@ -44,7 +46,7 @@ const twoUp = sets.length > 1;
             <ul class="grid grid--3 balls-grid" data-view-grid={twoUp ? '' : undefined} data-view={twoUp ? '2' : undefined} data-reveal-stagger>
               {sets.map(({ set, name }) => (
                 <li>
-                  <ProductCard name={name} href={ballSetHref(set)} range={set.data.game} tone="neutral" summary={set.data.summary}
+                  <ProductCard name={name} href={ballSetHref(set)} range={set.data.game} tone="neutral" summary={set.data.summary} priceNote={cardPrice(set.data)}
                     specs={set.data.specs} image={set.data.image} headingLevel={3} sizes={twoUp ? SIZES.thirdTwoUp : SIZES.third} />
                 </li>
               ))}

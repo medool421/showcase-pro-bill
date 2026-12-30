@@ -5,6 +5,7 @@ import Base from '../../../layouts/Base.astro';
 import CtaBlock from '../../../components/CtaBlock.astro';
 import ExclusiveBadge from '../../../components/ExclusiveBadge.astro';
 import ProductCard from '../../../components/ProductCard.astro';
+import { cardPrice, fromPrice } from '../../../lib/offer';
 import ViewToggle from '../../../components/ViewToggle.astro';
 import { SIZES } from '../../../lib/photo-sizes';
 import { quoteHref } from '../../../lib/site';
@@ -23,7 +24,7 @@ const presentation = brand.data.description?.match(/^.*?\.(?=\s|$)/)?.[0];
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
 <Base title={`Billes de billard ${name} au Maroc`} crumbs={[{ label: 'Billes de billard', href: '/billes' }, { label: name, href: ballBrandHref(brand.id) }]}
-  description={`Jeux de billes de billard ${name} au Maroc${sets.length ? ' : ' + list(sets.map((s) => s.data.name)) : ''}. Prix sur devis chez Pro Billard, à Casablanca.`}
+  description={`Jeux de billes de billard ${name} au Maroc${sets.length ? ' : ' + list(sets.map((s) => s.data.name)) : ''}. Prix ${fromPrice(sets.map((s) => s.data))} chez Pro Billard, à Casablanca.`}
   more={presentation ? [presentation] : []}>
   <div class="page-head billes-page">
     <div class="container">
@@ -50,7 +51,7 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
         <ul class="grid grid--3 balls-grid" data-view-grid={twoUp ? '' : undefined} data-view={twoUp ? '2' : undefined} data-reveal-stagger>
           {sets.map((s) => (
             <li id={s.id}>
-              <ProductCard name={s.data.name} href={ballSetHref(s)} range={s.data.game} tone="neutral" summary={s.data.summary}
+              <ProductCard name={s.data.name} href={ballSetHref(s)} range={s.data.game} tone="neutral" summary={s.data.summary} priceNote={cardPrice(s.data)}
                 specs={s.data.specs} image={s.data.image} priceNote={false} headingLevel={2} sizes={twoUp ? SIZES.thirdTwoUp : SIZES.third} />
             </li>
           ))}

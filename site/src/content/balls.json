@@ -5,6 +5,8 @@
     "name": "Aramith Casino, pool anglais",
     "game": "Pool anglais",
     "summary": "Le jeu Casino de pool anglais, dans la gamme Aramith Premier (boîte verte) : le meilleur compromis entre qualité et prix selon Aramith, en résine phénolique Aramith Premier.",
+    "price": 550,
+    "stock": "en-stock",
     "specs": [
       {
         "label": "Jeu",
@@ -42,6 +44,8 @@
     "name": "Super Aramith Pro-Cup, pool anglais",
     "game": "Pool anglais",
     "summary": "« The Official 8 Pool ball set » : le jeu de pool anglais haut de gamme d’Aramith, en résine Super Aramith Pro, avec la blanche à points rouges.",
+    "price": 1200,
+    "stock": "en-stock",
     "specs": [
       {
         "label": "Jeu",

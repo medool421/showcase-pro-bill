@@ -36,7 +36,7 @@ const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
       </dl>
     )}
     <div class="ub-card__foot">
-      {priceNote && <span class="ub-card__price">{priceNote}</span>}
+      {priceNote && <span class:list={['ub-card__price', { 'ub-card__price--amount': /\d/.test(priceNote) }]}>{priceNote}</span>}
       <span class="ub-card__more" aria-hidden="true">{moreLabel}<Icon name="arrow" size={18} /></span>
     </div>
   </div>

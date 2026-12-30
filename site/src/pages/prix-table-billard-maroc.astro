@@ -1,0 +1,78 @@
+---
+// /prix-table-billard-maroc: what makes the price of a table, for people who search for a price. No figure is given:
+// the company answers with a quote. What the quote holds is what the PDF of /admin really shows.
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import { quoteHref } from '../lib/site';
+import '../styles/guide.css';
+
+const factors = [
+  { name: 'Le format', text: '7FT, 9FT, 10FT ou 12FT', effect: 'Une grande table demande plus d’ardoise, un châssis plus solide et un transport plus lourd. Un snooker 12FT coûte donc plus cher qu’un pool 7FT.' },
+  { name: 'L’ardoise', text: '19 mm sur un pool 7FT, 45 à 50 mm sur un snooker 12FT', effect: 'Toutes nos tables sont en ardoise. Une ardoise épaisse et bien plane garde un jeu régulier pendant des années. C’est une grande part du prix.' },
+  { name: 'Le modèle', text: 'Table de club ou table de tournoi', effect: 'Les bandes, le châssis, les réglages et, sur certains snookers, le chauffage de l’ardoise font la différence.' },
+  { name: 'Le tapis', text: 'Drap de billard ou de snooker, selon la marque', effect: 'Un drap de compétition roule plus vite et plus régulièrement qu’un drap standard.' },
+  { name: 'Les accessoires', text: 'Billes, cannes, craies, porte-cannes, housse', effect: 'Vérifiez toujours ce qui est livré avec la table.' },
+  { name: 'La livraison et l’installation', text: 'La ville, l’étage, l’accès à la salle', effect: 'Une table à ardoise se monte et se met de niveau sur place.' },
+];
+---
+<Base title="Prix d’une table de billard au Maroc : le guide" crumbs={[{ label: 'Prix d’une table de billard', href: '/prix-table-billard-maroc' }]}
+  description="Quel est le prix d’une table de billard au Maroc ? Format, ardoise, marque, tapis, installation : ce qui change le prix et comment comparer deux devis.">
+  <div class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li aria-current="page">Prix d’une table de billard</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <h1 class="display">Prix d’une table de billard au Maroc</h1>
+        <p class="lead">Le prix dépend surtout du format, de l’ardoise, du modèle et de ce qui est livré avec la table. Nous n’affichons pas de prix : chaque projet reçoit un devis détaillé.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-labelledby="facteurs-title">
+    <div class="container size-guide">
+      <h2 id="facteurs-title" class="title">Ce qui fait varier le prix</h2>
+      <ul class="offer price-factors">
+        {factors.map((f) => <li><h3 class="heading">{f.name}</h3><p class="price-factors__what">{f.text}</p><p>{f.effect}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="comparer-title">
+    <div class="container split">
+      <div class="split__head">
+        <h2 id="comparer-title" class="title">Comment comparer deux prix ?</h2>
+        <p class="lead">Deux tables du même format peuvent avoir des prix très différents. Posez ces questions avant de choisir.</p>
+      </div>
+      <ul class="offer">
+        <li><h3 class="heading">Quelle est l’épaisseur de l’ardoise ?</h3><p>Chez nous, toutes les tables sont en ardoise. L’épaisseur est indiquée sur la fiche de chaque modèle.</p><a class="ub-link" href="/billard">Voir les tables</a></li>
+        <li><h3 class="heading">Quel est le modèle exact ?</h3><p>La marque ne suffit pas. Demandez le nom du modèle et comparez sa fiche technique.</p><a class="ub-link" href="/marques">Voir nos marques</a></li>
+        <li><h3 class="heading">La table est-elle neuve ?</h3><p>Pour une table d’occasion, regardez l’état de l’ardoise, des bandes et du tapis. Ajoutez le démontage, le transport et la remise à niveau.</p></li>
+        <li><h3 class="heading">L’installation est-elle comprise ?</h3><p>Une table mal réglée joue mal, même si elle est excellente. Demandez qui la monte et qui change le tapis plus tard.</p><a class="ub-link" href="/services">Voir nos services</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="devis-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="devis-title" class="title">Ce que contient notre devis</h2></div>
+      <div class="size-guide">
+        <p>Le devis indique chaque table avec son prix hors taxe, la TVA et le total TTC. Il précise aussi les accessoires fournis, la livraison et l’installation quand elles sont prévues, les conditions de paiement et la durée de validité.</p>
+        <p>Pour le préparer, il nous faut votre ville, le nombre de tables et la taille de la salle. Vous ne savez pas encore quel format choisir ? Un conseiller vous aide au téléphone.</p>
+        <p><a class="ub-link" href="/quelle-table-de-billard-choisir">Quelle table de billard choisir ?</a></p>
+        <p><a class="ub-link" href="/dimensions-table-billard">Dimensions des tables et des salles</a></p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock title="Recevez votre prix" text="Décrivez votre projet en trois champs : un conseiller vous rappelle avec un devis." href={quoteHref()}
+    secondary={{ label: 'Voir les tables', href: '/billard' }} />
+</Base>
+
+<style>
+  @media (min-width: 768px) { .price-factors { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .price-factors .price-factors__what { color: var(--ink); }
+</style>

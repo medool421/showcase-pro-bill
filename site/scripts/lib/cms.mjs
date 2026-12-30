@@ -16,10 +16,10 @@ export const QUERY = `{
     "id": slug.current, name, country, categories, description, exclusive, "logo": logo${IMAGE}, logoColour, order
   },
   "balls": *[_type == "ball"] | order(order asc, slug.current asc) {
-    "id": slug.current, "brand": brand->slug.current, name, game, summary, specs[]${SPEC}, "image": image${IMAGE}, order
+    "id": slug.current, "brand": brand->slug.current, name, game, summary, price, priceFor, stock, specs[]${SPEC}, "image": image${IMAGE}, order
   },
   "cloths": *[_type == "cloth"] | order(order asc) {
-    "id": brand->slug.current, "brand": brand->slug.current, description, ranges[]{ name, game, note, specs[]${SPEC}, "image": image${IMAGE}, colours[]{ name, hex } }, order
+    "id": brand->slug.current, "brand": brand->slug.current, description, ranges[]{ name, game, note, price, priceFor, stock, specs[]${SPEC}, "image": image${IMAGE}, colours[]{ name, hex } }, order
   },
   "references": *[_type == "installation"] | order(order asc, slug.current asc) {
     "id": slug.current, venue, clientType, city, year, installed, location { lat, lng }, instagram, maps,

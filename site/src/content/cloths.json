@@ -7,6 +7,9 @@
         "name": "Competition",
         "game": "Billard",
         "note": "Un drap de billard peigné, sans poils : la bille roule vite et droit, avec des rebonds réguliers.",
+        "price": 750,
+        "priceFor": "pour une table 7FT, pose non comprise",
+        "stock": "en-stock",
         "specs": [
           {
             "label": "Tables",
@@ -67,6 +70,9 @@
         "name": "Ultimate Pool x CPBA Professional 820",
         "game": "Pool anglais",
         "note": "Le drap officiel des tournois professionnels Ultimate Pool, conçu avec CPBA pour le pool anglais : rapide, régulier et durable.",
+        "price": 2000,
+        "priceFor": "pour une table 7FT, pose non comprise",
+        "stock": "en-stock",
         "specs": [
           {
             "label": "Tables",

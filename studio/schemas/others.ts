@@ -1,7 +1,7 @@
 // Brands, balls, cloths and installations. Same fields as their collections in site/src/content.config.ts: change both
 // together, and the query in site/scripts/lib/cms.mjs.
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { brandField, orderField, photo, photos, slugField, spec } from './shared';
+import { brandField, offerFields, orderField, photo, photos, slugField, spec } from './shared';
 
 export const brand = defineType({
   name: 'brand', title: 'Marque', type: 'document',
@@ -27,6 +27,7 @@ export const ball = defineType({
     brandField,
     defineField({ name: 'game', title: 'Jeu', type: 'string', description: 'Ex. : « Pool anglais ».', validation: (r) => r.required() }),
     defineField({ name: 'summary', title: 'Présentation', type: 'text', rows: 3, validation: (r) => r.required() }),
+    ...offerFields,
     photo('image', 'Photo', 'Le mieux : fond transparent (PNG ou WebP).'),
     defineField({ name: 'specs', title: 'Caractéristiques', type: 'array', of: [spec] }),
     orderField,
@@ -47,6 +48,7 @@ export const cloth = defineType({
           defineField({ name: 'name', title: 'Nom', type: 'string', validation: (r) => r.required() }),
           defineField({ name: 'game', title: 'Jeu', type: 'string', description: '« Snooker », « Pool anglais »… ou « Snooker et pool » pour les deux. La page Tapis range le tapis d’après ce mot.' }),
           defineField({ name: 'note', title: 'Présentation', type: 'text', rows: 3, description: 'Une ou deux phrases : pour quel jeu, comment roule la bille.' }),
+          ...offerFields,
           photo('image', 'Photo', 'Le mieux : fond transparent (PNG ou WebP).'),
           defineField({ name: 'specs', title: 'Caractéristiques', type: 'array', of: [spec] }),
           defineField({

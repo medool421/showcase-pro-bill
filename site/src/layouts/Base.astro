@@ -47,7 +47,7 @@ const ownShare = await shareImage(image);
 const share = ownShare ?? homeShare;
 const structured = canonical
   ? jsonLdText([await businessLd(homeShare), websiteLd(), ...(crumbs ? [breadcrumbLd(crumbs)] : []),
-      ...jsonLd.map((item) => (item['@type'] === 'ProductModel' && ownShare ? { ...item, image: ownShare } : item))])
+      ...jsonLd.map((item) => (['ProductModel', 'Product'].includes(String(item['@type'])) && ownShare ? { ...item, image: ownShare } : item))])
   : undefined;
 ---
 <!doctype html>

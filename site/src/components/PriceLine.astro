@@ -1,0 +1,22 @@
+---
+// The price and the stock on a product's page (lib/offer.ts). Nothing without a price nor a stock.
+import { STOCK, priceText, type Offer } from '../lib/offer';
+interface Props { offer: Offer }
+const { offer } = Astro.props;
+const price = priceText(offer);
+---
+{(price || offer.stock) && (
+  <div class="price-line">
+    {price && <p class="price-line__price">{price}{offer.priceFor && <span class="price-line__note"> {offer.priceFor}</span>}</p>}
+    {offer.stock && <p class:list={['price-line__stock', `price-line__stock--${offer.stock}`]}>{STOCK[offer.stock].label}</p>}
+  </div>
+)}
+
+<style>
+  .price-line { display: grid; gap: var(--space-1); }
+  .price-line__price { font-size: 28px; line-height: 36px; color: var(--ink); }
+  .price-line__note { display: block; font-size: 16px; line-height: 24px; color: var(--ink-muted); }
+  .price-line__stock { color: var(--ink-muted); }
+  .price-line__stock--en-stock { color: #1f7a45; font-weight: 500; }
+  :global([data-theme='dark']) .price-line__stock--en-stock { color: #5cc98a; }
+</style>
