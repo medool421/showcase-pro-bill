@@ -26,6 +26,10 @@ export default {
       const countdown = await beforeLaunch(request, env);
       if (countdown) return countdown;
     }
-    return env.ASSETS.fetch(request);
+    const answer = await env.ASSETS.fetch(request);
+    // /billard/ -> /billard: Cloudflare calls this redirect temporary (307), which leaves search engines unsure which of
+    // the two addresses to keep. It is a permanent one.
+    if (answer.status === 307) return new Response(null, { status: 301, headers: answer.headers });
+    return answer;
   },
 };
