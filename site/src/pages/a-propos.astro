@@ -1,75 +1,147 @@
 ---
+// /a-propos: who Pro Billard is, shown rather than told: a room it has equipped, its brands, how a project goes, where it
+// is. Every figure is counted from the content, and the opening photo is a club's own (Réalisations). Nothing the company has
+// not confirmed is written here: what is missing is in ToProvide (demo mode).
 import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
 import Reveal from '../components/Reveal.astro';
 import PhotoFrame from '../components/PhotoFrame.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import ToProvide from '../components/ToProvide.astro';
-import { COMPANY, SITE_NAME, quoteHref } from '../lib/site';
+import { COMPANY, SITE_NAME, quoteHref, telHref } from '../lib/site';
 import { SITE_IMAGES } from '../lib/site-images';
-import { getCatalogue, getRealReferences } from '../lib/catalogue';
+import { SIZES } from '../lib/photo-sizes';
+import { brandHref, getCatalogue, getRealReferences } from '../lib/catalogue';
+import { getBrandMarks } from '../lib/brands';
+import '../styles/about.css';
 
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
-const { brands, brandsByType } = await getCatalogue();
-const exclusive = list(brands.filter((b) => b.data.exclusive).map((b) => b.data.name));
+const { brands, products } = await getCatalogue();
+const exclusiveBrands = brands.filter((b) => b.data.exclusive);
+const exclusive = list(exclusiveBrands.map((b) => b.data.name));
+const own = brands.find((b) => b.data.own);
+/** The exclusive brands are shown by their logos, our own brand by its table. */
+const exclusiveLogos = (await getBrandMarks()).flatMap((m) => (exclusiveBrands.some((b) => b.id === m.id) && m.logo ? m.logo : []));
 const references = await getRealReferences();
 const cities = [...new Set(references.map((r) => r.data.city))].sort((a, b) => a.localeCompare(b, 'fr'));
+const tablePhoto = (test: (p: (typeof products)[number]) => boolean) => products.find((p) => p.data.images[0] && test(p))?.data.images[0];
 
-const offer = [
-  { title: 'Tables de billard', text: `Des tables de pool ${list(brandsByType.pool.map((b) => b.data.name))}, et des tables de snooker ${list(brandsByType.snooker.map((b) => b.data.name))}.${exclusive ? ` Nous sommes le distributeur officiel et exclusif de ${exclusive} au Maroc.` : ''}`, href: '/billard', link: 'Voir le catalogue' },
-  { title: 'Livraison, installation et entretien', text: 'Chaque table est livrée, montée et réglée sur place, partout au Maroc. Nous remplaçons aussi les tapis et remettons les tables de niveau.', href: '/services', link: 'Voir les services' },
-  ...(cities.length > 1 ? [{ title: `${references.length} clubs équipés`, text: `Nos tables sont en service dans des clubs et des académies à ${list(cities)}.`, href: '/realisations', link: 'Voir les réalisations' }] : []),
+// The opening photo: the one chosen in Sanity (Images du site), or an equipped club: a wide photo on a computer, an
+// upright one on a phone.
+const shots = references.flatMap((r) => r.data.images.map((image) => ({ image, club: r })));
+const wide = shots.find((s) => s.club.id.startsWith('crucible-academy') && s.image.width > s.image.height) ?? shots.find((s) => s.image.width > s.image.height);
+const upright = shots.find((s) => s.club.id === wide?.club.id && s.image.height > s.image.width);
+const hero = SITE_IMAGES.about ?? wide?.image;
+const heroClub = SITE_IMAGES.about ? undefined : wide?.club;
+const heroPhone = SITE_IMAGES.about ? undefined : upright?.image;
+
+const figures = [
+  ...(references.length > 1 ? [{ value: references.length, label: 'clubs équipés' }] : []),
+  ...(cities.length > 1 ? [{ value: cities.length, label: 'villes du Maroc' }] : []),
+  ...(exclusiveBrands.length > 1 ? [{ value: exclusiveBrands.length, label: 'marques en exclusivité' }] : []),
 ];
-const principles = [
-  { title: 'Pour les professionnels', text: 'Nos conseils s’adressent aux établissements : hôtels, salles de jeux, cafés et clubs, avec leurs contraintes d’usage et de place.' },
-  { title: 'Sur devis', text: 'Chaque projet est chiffré après un échange sur votre salle, poste par poste : table, accessoires, livraison et installation.' },
-  { title: 'Des preuves', text: 'Les réalisations présentées sont de vraies salles, publiées avec l’accord de leurs exploitants. Les photos sont prises sur place.' },
+
+const stories = [
+  ...(exclusive ? [{
+    id: 'exclusivite', title: `${exclusive.replace('Xing Pai', 'Xing\u00a0Pai')}, en exclusivité`, logos: exclusiveLogos, image: undefined,
+    text: [`${SITE_NAME} est le distributeur officiel et exclusif de ${exclusive} au Maroc.`,
+      'Les tables Rasson sont retenues pour des compétitions comme la Mosconi Cup. Xing Pai est le fournisseur officiel des tables du World Snooker Tour.'],
+    links: [{ label: 'Voir les tables Rasson', href: brandHref('pool', 'rasson') }, { label: 'Voir les tables Xing Pai', href: brandHref('snooker', 'xingpai') }],
+  }] : []),
+  ...(own ? [{
+    id: 'notre-marque', title: `${own.data.name}, notre propre marque`, logos: [], image: tablePhoto((p) => p.data.brand.id === own.id),
+    text: [`Nous avons créé ${own.data.name} pour les clubs, les cafés, les hôtels et les salles de jeux du pays. La table est fabriquée au Maroc, avec une surface de jeu en ardoise du Brésil.`,
+      'Vous parlez directement à la marque, du choix de la table à son installation.'],
+    links: [{ label: `Découvrir ${own.data.name}`, href: brandHref('pool', own.id) }],
+  }] : []),
 ];
+
+const steps = [
+  { title: 'Votre salle', text: 'Vous nous dites la ville, la surface et le nombre de tables. Un conseiller vous rappelle.' },
+  { title: 'Votre devis', text: 'Nous proposons les modèles adaptés et chiffrons la table avec ses accessoires, la livraison et l’installation.' },
+  { title: 'L’installation', text: 'La table est livrée, montée et mise de niveau dans votre salle, partout au Maroc.' },
+  { title: 'L’entretien', text: 'Tapis usé, table déplacée : nous remplaçons le tapis et remettons la table de niveau.' },
+];
+const c = COMPANY;
 ---
 <Base title="À propos : distributeur de tables de billard au Maroc" crumbs={[{ label: 'À propos', href: '/a-propos' }]}
-  description={`${SITE_NAME}, à ${COMPANY.city} : tables de billard professionnelles pour clubs, salles de jeux, hôtels et cafés.${exclusive ? ` Distributeur exclusif de ${exclusive} au Maroc.` : ''}`}>
-  <div class="page-head">
-    <div class="container">
-      <div class="page-head__inner">
-        <h1 class="display">À propos</h1>
-        <p class="lead">{SITE_NAME} fournit des tables de billard professionnelles aux salles de jeux, ainsi qu’aux hôtels, aux cafés et aux clubs, depuis {COMPANY.city}.</p>
+  description={`${SITE_NAME}, à ${c.city} : tables de billard et de snooker pour clubs, salles de jeux, hôtels et cafés.${exclusive ? ` Distributeur exclusif de ${exclusive} au Maroc.` : ''}${references.length > 1 ? ` ${references.length} clubs équipés.` : ''}`}>
+  <div class="about-page">
+  <section class="about-hero" data-theme="dark" aria-labelledby="about-title">
+    <div class="about-hero__inner">
+      {hero && (
+        <div class:list={['about-hero__photo', { 'about-hero__photo--two': heroPhone }]}>
+          <PhotoFrame class="about-hero__wide" image={hero} ratio="3/2" priority={!heroPhone} sizes="(min-width: 900px) 58vw, 100vw" />
+          {heroPhone && <PhotoFrame class="about-hero__upright" image={heroPhone} ratio="1/1" sizes="(min-width: 900px) 1px, 100vw" />}
+        </div>
+      )}
+      <div class="about-hero__text">
+        <h1 id="about-title" class="display">Nous équipons les salles de billard du Maroc</h1>
+        <p class="lead">Depuis {c.city}, {SITE_NAME} fournit, livre et installe des tables de billard et de snooker professionnelles. Toutes sont en ardoise.</p>
+        {heroClub && <p class="about-hero__caption">Photo : {heroClub.data.venue}, {heroClub.data.city}</p>}
       </div>
-    </div>
-  </div>
-
-  <PhotoFrame class="hero__photo" image={SITE_IMAGES.about} ratio="16/9" alt={`L’équipe au travail, ${COMPANY.city}`} priority
-    hint={`L’équipe ou l’atelier au travail, à ${COMPANY.city}. Pas d’image de stock.`} />
-
-  <section class="section" aria-labelledby="offre-title">
-    <div class="container split">
-      <Reveal class="split__head">
-        <h2 id="offre-title" class="title">Ce que nous faisons</h2>
-      </Reveal>
-      <ul class="offer" data-reveal-stagger>
-        {offer.map((o) => (
-          <li>
-            <h3 class="heading">{o.title}</h3>
-            <p>{o.text}</p>
-            <a class="ub-link" href={o.href}>{o.link}</a>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 
-  <section class="section section--alt" aria-labelledby="facon-title">
-    <div class="container">
-      <Reveal class="section__head">
-        <h2 id="facon-title" class="title">Notre façon de travailler</h2>
+  {figures.length > 1 && (
+    <section class="about-figures" aria-label="Pro Billard en chiffres">
+      <ul class="container about-figures__list">
+        {figures.map((f) => <li><span class="about-figures__value">{f.value}</span> <span class="about-figures__label">{f.label}</span></li>)}
+      </ul>
+    </section>
+  )}
+
+  <section class="section" aria-label="Nos marques">
+    <div class="container about-stories">
+      {stories.map((s) => (
+        <article class="about-story" id={s.id} data-reveal>
+          {/* The logos repeat the title just below them: hidden from screen readers. */}
+          {s.logos.length > 0 ? (
+            <div class="about-story__photo about-logos" aria-hidden="true">
+              {s.logos.map((l) => l.colour
+                ? <img class="about-logos__img" src={l.src} alt="" width={Math.round(80 * l.ratio)} height="80" loading="lazy" decoding="async" />
+                : <span class="about-logos__mark" style={`--logo-src: url(${JSON.stringify(l.src)}); --logo-ratio: ${l.ratio.toFixed(3)}`}></span>)}
+            </div>
+          ) : <PhotoFrame class="about-story__photo" image={s.image} ratio="4/3" sizes={SIZES.half} />}
+          <div class="about-story__text">
+            <h2 class="title">{s.title}</h2>
+            {s.text.map((t) => <p>{t}</p>)}
+            <div class="about-story__links">{s.links.map((l) => <a class="ub-link" href={l.href}>{l.label}</a>)}</div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="projet-title">
+    <div class="container split">
+      <Reveal class="split__head">
+        <h2 id="projet-title" class="title">De votre appel à la première partie</h2>
       </Reveal>
-      <div class="grid grid--3 principles" data-reveal-stagger>
-        {principles.map((p) => <div><h3 class="heading">{p.title}</h3><p>{p.text}</p></div>)}
-      </div>
-      <div class="section__foot">
-        <ToProvide items={['L’histoire de l’entreprise : année de création, fondateurs, étapes', 'L’équipe : effectif, métiers (conseil, pose, atelier)', 'L’atelier ou le showroom : adresse, possibilité de visite', 'Des chiffres vérifiables, seulement s’ils sont exacts (salles équipées, années d’expérience)']} />
-      </div>
+      <ol class="about-steps" data-reveal-stagger>
+        {steps.map((s) => <li><h3 class="heading">{s.title}</h3><p>{s.text}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="trouver-title">
+    <div class="container split">
+      <Reveal class="split__head">
+        <h2 id="trouver-title" class="title">Nous trouver à {c.city}</h2>
+        <div class="about-find__actions">
+          {c.mapUrl && <Button variant="ghost" href={c.mapUrl} rel="noopener" icon="arrow">Voir l’itinéraire</Button>}
+        </div>
+      </Reveal>
+      <dl class="ub-specs about-find">
+        {c.address.length > 0 && <div class="ub-specs__row"><dt>Adresse</dt><dd>{c.address.map((l) => <span class="contact__line">{l}</span>)}</dd></div>}
+        {c.confirmed?.hours && <div class="ub-specs__row"><dt>Horaires</dt><dd>{c.hours.map((h) => <span class="contact__line">{h.days} : {h.time}</span>)}</dd></div>}
+        {c.phone && <div class="ub-specs__row"><dt>Téléphone</dt><dd><a class="ub-link" href={telHref(c.phone)}>{c.phone}</a></dd></div>}
+      </dl>
+      <ToProvide items={['L’histoire de l’entreprise : année de création, fondateurs, étapes', 'L’équipe : effectif, métiers (conseil, pose, atelier)', 'L’adresse : est-ce un showroom à visiter ?']} />
     </div>
   </section>
 
   <CtaBlock title="Parlons de votre salle" text="Un conseiller vous rappelle pour préciser votre projet." href={quoteHref()}
     secondary={{ label: 'Nous contacter', href: '/contact' }} />
+  </div>
 </Base>
