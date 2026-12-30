@@ -14,6 +14,7 @@ export const brand = defineType({
     defineField({ name: 'categories', title: 'Ce que la marque fabrique', type: 'array', of: [defineArrayMember({ type: 'string' })], options: { layout: 'tags' }, description: 'Ex. : « Tables de pool ». Écrivez exactement « Billes de billard » pour que la marque apparaisse dans les billes.' }),
     defineField({ name: 'description', title: 'Présentation', type: 'text', rows: 6 }),
     defineField({ name: 'exclusive', title: 'Pro Billard est le distributeur exclusif au Maroc', type: 'boolean', initialValue: false }),
+    defineField({ name: 'own', title: 'C’est notre propre marque', type: 'boolean', initialValue: false, description: 'Affiche « Notre marque, fabriquée au Maroc », et la marque sur la page Billard même sans table publiée.' }),
     orderField,
   ],
   preview: { select: { title: 'name', subtitle: 'country', media: 'logo' } },

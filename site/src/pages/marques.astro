@@ -1,5 +1,6 @@
 ---
 import ExclusiveBadge from '../components/ExclusiveBadge.astro';
+import OwnBrandBadge from '../components/OwnBrandBadge.astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Tag from '../components/Tag.astro';
@@ -44,6 +45,7 @@ const logos = new Map((await getBrandMarks()).map((m) => [m.id, m.logo]));
               <div class="brand__body">
                 {b.data.categories.length > 0 && <Tag tone="neutral">{b.data.categories.map((c, i) => (i ? c.toLowerCase() : c)).join(', ')}</Tag>}
                 {b.data.exclusive && <ExclusiveBadge />}
+                {b.data.own && <OwnBrandBadge />}
                 {b.data.country && <p class="brand__country">{b.data.country}</p>}
                 {b.data.description && <p class="brand__text">{b.data.description}</p>}
               </div>

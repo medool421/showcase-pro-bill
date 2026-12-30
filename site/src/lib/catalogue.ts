@@ -90,10 +90,11 @@ export async function getCatalogue() {
   }
 
   const types = (Object.keys(TYPE_LABELS) as TableType[]).filter((t) => products.some((p) => p.data.type === t));
-  const usedBrands = brands.filter((b) => products.some((p) => p.data.brand.id === b.id));
+  // Pro Billard's own brand is listed with the pool brands even before its first table is published.
+  const usedBrands = brands.filter((b) => b.data.own || products.some((p) => p.data.brand.id === b.id));
   // The brands per type: Billard lists the pool brands, Snooker the snooker brands.
   const brandsByType = Object.fromEntries((Object.keys(TYPE_LABELS) as TableType[]).map((t) =>
-    [t, usedBrands.filter((b) => products.some((p) => p.data.brand.id === b.id && p.data.type === t))])) as Record<TableType, Brand[]>;
+    [t, usedBrands.filter((b) => (t === 'pool' && b.data.own) || products.some((p) => p.data.brand.id === b.id && p.data.type === t))])) as Record<TableType, Brand[]>;
   return { products, brands: usedBrands, brandsByType, brandOf, groups, types };
 }
 

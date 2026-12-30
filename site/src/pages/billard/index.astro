@@ -8,10 +8,11 @@ import { getCatalogue } from '../../lib/catalogue';
 
 const { products, brandsByType } = await getCatalogue();
 const brands = brandsByType.pool;
+const own = brands.find((b) => b.data.own);
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 const cards = brands.map((b) => {
   const models = products.filter((p) => p.data.brand.id === b.id && p.data.type === 'pool' && !p.data.discontinued).map((p) => p.data.name);
-  return { id: b.id, name: b.data.name, exclusive: b.data.exclusive, models, href: `/billard/${b.id}` };
+  return { id: b.id, name: b.data.name, exclusive: b.data.exclusive, own: b.data.own, models, href: `/billard/${b.id}` };
 });
 ---
 <Base title={`Tables de billard au Maroc : ${list(cards.map((c) => c.name))}`} crumbs={[{ label: 'Billard', href: '/billard' }]}
@@ -26,7 +27,7 @@ const cards = brands.map((b) => {
       </nav>
       <div class="page-head__inner">
         <h1 class="display">Tables de billard</h1>
-        <p class="lead">Des tables de pool et de billard chinois {list(cards.map((c) => c.name))}, livrées et installées partout au Maroc. Choisissez une marque pour voir ses tables.</p>
+        <p class="lead">Des tables de pool et de billard chinois {list(cards.map((c) => c.name))}, livrées et installées partout au Maroc.{own && ` ${own.data.name} est notre propre marque, fabriquée au Maroc.`} Choisissez une marque pour voir ses tables.</p>
       </div>
     </div>
   </div>

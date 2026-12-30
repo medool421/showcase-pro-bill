@@ -1,0 +1,118 @@
+{
+  "name": "Pro",
+  "brand": "elite-pool",
+  "type": "pool",
+  "sizeFeet": 7,
+  "summary": "La table de pool 7FT de notre marque, fabriquée au Maroc. Surface de jeu en ardoise du Brésil d’une seule pièce, bandes pro, drap rapide et monnayeur à argent ou à jeton.",
+  "keySpecs": [
+    {
+      "label": "Ardoise",
+      "value": "Brésil, 1 pièce, 19 mm"
+    },
+    {
+      "label": "Poids",
+      "value": "220 kg (217 à 230 kg)"
+    },
+    {
+      "label": "Couleurs",
+      "value": "Noir, chêne, blanc"
+    }
+  ],
+  "compare": {
+    "slate": "Brésil, 1 pièce, 19 mm",
+    "cushions": "Caoutchouc pro, fixation 4 points",
+    "cloth": "Rapide, qualité pro",
+    "ballReturn": "Oui",
+    "weight": "220 kg (217 à 230 kg)"
+  },
+  "coinModes": [
+    "argent",
+    "jeton"
+  ],
+  "specSections": [
+    {
+      "title": "Ardoise et bandes",
+      "rows": [
+        {
+          "label": "Ardoise",
+          "value": "Brésil, 1 pièce, 19 mm"
+        },
+        {
+          "label": "Bandes",
+          "value": "Caoutchouc pro, fixation 4 points"
+        }
+      ]
+    },
+    {
+      "title": "Drap",
+      "rows": [
+        {
+          "label": "Drap",
+          "value": "Rapide, qualité pro"
+        }
+      ]
+    },
+    {
+      "title": "Jeu en salle",
+      "rows": [
+        {
+          "label": "Retour des billes",
+          "value": "Oui"
+        },
+        {
+          "label": "Monnayeur",
+          "value": "Argent ou jeton"
+        }
+      ]
+    },
+    {
+      "title": "Construction et finitions",
+      "rows": [
+        {
+          "label": "Fabrication",
+          "value": "Maroc"
+        },
+        {
+          "label": "Structure",
+          "value": "Bois"
+        },
+        {
+          "label": "Pieds",
+          "value": "Plastique"
+        },
+        {
+          "label": "Couleurs",
+          "value": "Noir, chêne, blanc"
+        },
+        {
+          "label": "Poids",
+          "value": "220 kg (217 à 230 kg)"
+        }
+      ]
+    }
+  ],
+  "images": [
+    {
+      "src": "photos/tables/elite-pool-pro-detouree.webp",
+      "alt": "Table de pool Elite Pool Pro noire avec monnayeur, vue de trois quarts",
+      "width": 1944,
+      "height": 1458,
+      "cutout": true,
+      "tint": "/tapis/elite-pool-pro-detouree.webp",
+      "clothColour": "#3c9d3f"
+    },
+    {
+      "src": "photos/tables/elite-pool-pro-petit-cote.webp",
+      "alt": "Table de pool Elite Pool Pro noire, vue du petit côté",
+      "width": 1692,
+      "height": 1269,
+      "cutout": true,
+      "tint": "/tapis/elite-pool-pro-petit-cote.webp",
+      "clothColour": "#2e9739"
+    }
+  ],
+  "order": 7,
+  "clothTint": {
+    "default": "vert"
+  }
+}

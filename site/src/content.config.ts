@@ -151,6 +151,8 @@ const brands = defineCollection({
     description: z.string().optional(),
     /** Pro Billard is the brand's exclusive dealer in Morocco: a badge says so on its pages and cards. */
     exclusive: z.boolean().default(false),
+    /** Pro Billard's own brand: a badge says so, and it is listed on /billard even before its tables are published. */
+    own: z.boolean().default(false),
     logo: z.object({
       src: z.string().regex(/^brands\/(cms\/)?[\w-]+\.(png|svg)$/, 'Un fichier PNG ou SVG dans src/assets/brands/'),
       alt: z.string(),

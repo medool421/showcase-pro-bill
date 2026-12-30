@@ -1,12 +1,17 @@
 ---
 // One brand's tables of one type, the body of /billard/<brand> (pool) and /snooker/<brand> (snooker). Models the
-// maker no longer builds stay on the cards (tagged) but are left out of the intro.
+// maker no longer builds stay on the cards (tagged) but are left out of the intro. Our own brand (Elite Pool) has its page
+// before its first table is published: a quote request takes the place of the tables.
 import Base from '../layouts/Base.astro';
 import CatalogueGroup from './CatalogueGroup.astro';
 import ToProvide from './ToProvide.astro';
 import ExclusiveBadge from './ExclusiveBadge.astro';
+import OwnBrandBadge from './OwnBrandBadge.astro';
+import CtaBlock from './CtaBlock.astro';
 import ViewToggle from './ViewToggle.astro';
 import { BRAND_PATH, brandHref, getCatalogue, type Brand, type TableType } from '../lib/catalogue';
+import { quoteHref } from '../lib/site';
+import { getBrandMarks } from '../lib/brands';
 
 interface Props { brand: Brand; type: TableType }
 const { brand, type } = Astro.props;
@@ -20,21 +25,25 @@ const mine = groups.filter((g) => g.brand.id === brand.id && g.type === type);
 const twoUp = mine.reduce((n, g) => n + g.products.length, 0) > 1;
 const current = products.filter((p) => brandOf(p).id === brand.id && p.data.type === type && !p.data.discontinued);
 const models = current.map((p) => p.data.name);
+// Our own brand opens its page with its logo.
+const ownLogo = brand.data.own ? (await getBrandMarks()).find((m) => m.id === brand.id)?.logo : undefined;
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
 <Base title={`Tables de ${kind} ${name} au Maroc`}
-  description={`Tables de ${kind} ${name} au Maroc${models.length ? ' : ' + list(models) : ''}. ${brand.data.exclusive ? `Pro Billard, à Casablanca, est le distributeur officiel et exclusif de ${name}. ` : 'Pour clubs, cafés et hôtels. '}Livraison et installation partout au Maroc par Pro Billard. Prix sur devis.`}
+  description={`Tables de ${kind} ${name} au Maroc${models.length ? ' : ' + list(models) : ''}. ${brand.data.exclusive ? `Pro Billard, à Casablanca, est le distributeur officiel et exclusif de ${name}. ` : brand.data.own ? 'La marque de Pro Billard, fabriquée au Maroc, surface en ardoise du Brésil. Pour clubs, cafés et hôtels. ' : 'Pour clubs, cafés et hôtels. '}Livraison et installation partout au Maroc par Pro Billard. Prix sur devis.`}
   crumbs={[{ label: type === 'snooker' ? 'Snooker' : 'Billard', href: BRAND_PATH[type] }, { label: name, href: brandHref(type, brand.id) }]}>
   <div class="page-head">
     <div class="container">
       <div class="page-head__inner">
+        {ownLogo && <div class="brand-page__logo"><span class="brand__mark" aria-hidden="true" style={`--logo-src: url(${JSON.stringify(ownLogo.src)})`}></span></div>}
         {brand.data.exclusive && <ExclusiveBadge />}
+        {brand.data.own && <OwnBrandBadge />}
         <h1 class="display">{heading}</h1>
         {/* The lead presents the brand (its description in brands.json); the line under it names the models. */}
         <p class="lead">{brand.data.description ?? `${name}, des tables de ${kind} pour les salles de jeux.`}</p>
-        <p class="brand-page__models">
-          {models.length > 0 ? `Les modèles ${name} : ${list(models)}. ` : ''}Chaque modèle se décline en plusieurs finitions, le devis précise la vôtre.
-        </p>
+        {mine.length > 0 && <p class="brand-page__models">
+          {models.length > 1 ? `Les modèles ${name} : ${list(models)}. ` : models.length ? `Le modèle : ${name} ${models[0]}. ` : ''}Chaque modèle se décline en plusieurs finitions, le devis précise la vôtre.
+        </p>}
         {!brand.data.description && (
           <ToProvide items={[`Une présentation de ${name} : origine, savoir-faire, compétitions ou références (le site officiel de la marque suffit)`]} />
         )}
@@ -42,10 +51,14 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
     </div>
   </div>
 
-  <div class="container section section--after-head catalogue">
+  {mine.length === 0 && (
+    <CtaBlock title={`Demandez votre table ${name}`} text="Dites-nous où la table sera installée : un conseiller vous rappelle avec les modèles, les finitions et le prix."
+      href={quoteHref(type)} secondary={{ label: 'Voir toutes nos tables', href: BRAND_PATH[type] }} />
+  )}
+  {mine.length > 0 && <div class="container section section--after-head catalogue">
     {twoUp && <div class="tables-bar tables-bar--alone"><ViewToggle /></div>}
     <div class="cat-groups">
       {mine.map((g) => <CatalogueGroup group={g} twoUp={twoUp} />)}
     </div>
-  </div>
+  </div>}
 </Base>

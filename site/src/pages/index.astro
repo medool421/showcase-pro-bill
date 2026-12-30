@@ -31,9 +31,9 @@ const snookerSizes = [...new Set(snookerGroups.map((g) => g.sizeFeet))].sort((a,
 const photosOf = (products: (typeof groups)[number]['products']) =>
   products.filter((p) => !p.data.discontinued && p.data.images[0]).map((p) => p.data.images[0]);
 // Pool gets one card per brand, whatever the sizes (Rasson 7FT and 9FT share one card). Joy stays off the home page;
-// its tables are still in the catalogue.
+// its tables are still in the catalogue. So does a brand whose tables have no photo yet (Elite Pool).
 const HOME_HIDDEN_BRANDS = ['joy'];
-const poolBrands = groups.filter((g) => g.type === 'pool' && !HOME_HIDDEN_BRANDS.includes(g.brand.id)).reduce((acc, g) => {
+const poolBrands = groups.filter((g) => g.type === 'pool' && !HOME_HIDDEN_BRANDS.includes(g.brand.id) && g.products.some((p) => p.data.images.length > 0)).reduce((acc, g) => {
   const card = acc.find((c) => c.brand.id === g.brand.id);
   if (card) card.products.push(...g.products); else acc.push({ brand: g.brand, products: [...g.products] });
   return acc;
@@ -70,7 +70,7 @@ const quoteDark = !showReferences;
     <div class="container">
       <Reveal class="section__head">
         <h2 id="catalogue-title" class="title">Le catalogue</h2>
-        <p class="lead">Des tables de pool Rasson et Supreme, et des tables de snooker Rasson et Xing Pai.</p>
+        <p class="lead">Des tables de pool {list(poolBrands.map((g) => g.brand.data.name))}, et des tables de snooker Rasson et Xing Pai.</p>
       </Reveal>
       <div class="grid grid--3 home-catalogue" data-reveal-stagger>
         {/* Pool cards are titled by brand alone ("Rasson"); any other type keeps its full label ("Snooker 12FT …").

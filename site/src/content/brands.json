@@ -46,6 +46,21 @@
     "order": 3
   },
   {
+    "id": "elite-pool",
+    "name": "Elite Pool",
+    "country": "Maroc",
+    "categories": [
+      "Tables de pool"
+    ],
+    "description": "Elite Pool est notre propre marque de tables de billard. Créée par Pro Billard, à Casablanca, pour les clubs, les cafés, les hôtels et les salles de jeux du pays, elle est fabriquée au Maroc, avec une surface de jeu en ardoise du Brésil et quelques autres pièces importées. Pas d’intermédiaire : vous parlez directement à la marque, du choix de la table jusqu’à son installation chez vous.",
+    "own": true,
+    "logo": {
+      "src": "brands/elite-pool.png",
+      "alt": "Elite Pool"
+    },
+    "order": 4
+  },
+  {
     "id": "joy",
     "name": "Joy",
     "country": "Chine",

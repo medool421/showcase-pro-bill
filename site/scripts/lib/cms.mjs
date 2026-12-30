@@ -13,7 +13,7 @@ export const QUERY = `{
     clothTint { src, palette, default, photo }, order
   },
   "brands": *[_type == "brand"] | order(order asc, slug.current asc) {
-    "id": slug.current, name, country, categories, description, exclusive, "logo": logo${IMAGE}, logoColour, order
+    "id": slug.current, name, country, categories, description, exclusive, own, "logo": logo${IMAGE}, logoColour, order
   },
   "balls": *[_type == "ball"] | order(order asc, slug.current asc) {
     "id": slug.current, "brand": brand->slug.current, name, game, summary, price, priceFor, stock, specs[]${SPEC}, "image": image${IMAGE}, order

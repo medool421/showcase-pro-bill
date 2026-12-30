@@ -3,9 +3,10 @@
 // "<prefix> <brand>" (Billard Rasson, Snooker Xing Pai, Billes Aramith); models lists what the brand offers there.
 import Icon from './Icon.astro';
 import ExclusiveBadge from './ExclusiveBadge.astro';
+import OwnBrandBadge from './OwnBrandBadge.astro';
 import { getBrandMarks } from '../lib/brands';
 
-export interface BrandCard { id: string; name: string; exclusive: boolean; models: string[]; href: string }
+export interface BrandCard { id: string; name: string; exclusive: boolean; /** Pro Billard's own brand. */ own?: boolean; models: string[]; href: string }
 interface Props { cards: BrandCard[]; prefix: string; moreLabel: string; headingLevel?: 2 | 3; /** Two cards per row on phones too (/accessoires, /tapis). */ twoUp?: boolean }
 const { cards, prefix, moreLabel, headingLevel = 2, twoUp = false } = Astro.props;
 const H = `h${headingLevel}` as 'h2' | 'h3';
@@ -25,9 +26,11 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
             : <span class="brand-card__word" aria-hidden="true">{c.name}</span>}
         </div>
         {c.exclusive && <ExclusiveBadge />}
+        {c.own && <OwnBrandBadge />}
         <H class="heading"><a class="brand-card__link" href={c.href}>{prefix} {c.name}</a></H>
-        {c.models.length > 0 && <p class="brand-card__models">{list(c.models)}</p>}
-        <span class="brand-card__more" aria-hidden="true">{moreLabel}<Icon name="arrow" size={18} /></span>
+        {c.own ? <p class="brand-card__models">Créée par Pro Billard, à Casablanca, avec une surface de jeu en ardoise du Brésil</p>
+          : c.models.length > 0 && <p class="brand-card__models">{list(c.models)}</p>}
+        <span class="brand-card__more" aria-hidden="true">{c.own && c.models.length === 0 ? 'Découvrir la marque' : moreLabel}<Icon name="arrow" size={18} /></span>
       </li>
     );
   })}
