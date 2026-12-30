@@ -59,8 +59,27 @@ export const getImage = async (db: Database, id: number) => (await db.prepare('S
 /** `price`: TTC in centimes, null when it is typed on each devis. */
 export interface PriceItem { id: number; name: string; price: number | null; active: number }
 
-export const listPrices = async (db: Database, activeOnly = false) =>
-  (await db.prepare(`SELECT id, name, price, active FROM price_list ${activeOnly ? 'WHERE active = 1' : ''} ORDER BY position, id`).all<PriceItem>()).results;
+/** The accessories the list starts with. Each is added once: its form_id stays, so a renamed or hidden one does not come back. */
+const FIRST_ACCESSORIES = ['Canne de billard', 'Canne de snooker', 'Boîte de craie', 'Porte-cannes', 'Triangle', 'Brosse à tapis', 'Housse de protection'];
+/** The packs it starts with. Their content is only a proposal, to be changed in /admin/reglages. */
+const FIRST_PACKS = [
+  'Pack billard essentiel : 2 × Canne de billard + 1 × Boîte de craie + 1 × Triangle',
+  'Pack billard complet : 4 × Canne de billard + 1 × Boîte de craie + 1 × Triangle + 1 × Porte-cannes + 1 × Brosse à tapis + 1 × Housse de protection',
+  'Pack snooker essentiel : 2 × Canne de snooker + 1 × Boîte de craie + 1 × Triangle',
+  'Pack snooker complet : 4 × Canne de snooker + 1 × Boîte de craie + 1 × Triangle + 1 × Porte-cannes + 1 × Brosse à tapis + 1 × Housse de protection',
+];
+const FIRST_ITEMS = [...FIRST_ACCESSORIES.map((name, i) => ({ name, id: 'accessoire-' + i })), ...FIRST_PACKS.map((name, i) => ({ name, id: 'pack-' + i }))];
+
+export async function listPrices(db: Database, activeOnly = false): Promise<PriceItem[]> {
+  const read = async () => (await db.prepare('SELECT id, name, price, active, form_id FROM price_list ORDER BY position, id').all<PriceItem & { form_id: string | null }>()).results;
+  let all = await read();
+  const has = new Set(all.map((p) => p.form_id)), missing = FIRST_ITEMS.filter((a) => !has.has(a.id));
+  if (missing.length) {
+    await db.batch(missing.map((a) => db.prepare('INSERT OR IGNORE INTO price_list (form_id, name) VALUES (?, ?)').bind(a.id, a.name)));
+    all = await read();
+  }
+  return all.filter((p) => p.active || !activeOnly).map(({ id, name, price, active }) => ({ id, name, price, active }));
+}
 
 export async function savePrices(db: Database, items: PriceItem[]): Promise<void> {
   // One value for the whole list: D1 takes 100 values per query at most.

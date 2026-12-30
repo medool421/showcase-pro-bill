@@ -3,6 +3,7 @@
 
 import { computeTotals, formatAmount, parseAmount, plainAmount, toHt, totalsProblem, type PriceMode, type Remise } from '../src/lib/money';
 import type { DevisDoc } from '../src/lib/devis-doc';
+import { addOne, choicesFor, partsOf, textOf, withPack, type PackChoice, EXTRAS, extrasOf, isLabelOf, isTable, labelWith, type ExtraChoices, type TableExtras } from '../src/lib/table-extras';
 
 // A page brought back by the Back button holds a form number already used: load it again.
 addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
@@ -35,6 +36,10 @@ function draft(form: HTMLFormElement) {
   /** Only on a facture made from an old devis that had one. */
   const remise: Remise = { type: form.dataset.remiseType === 'pct' ? 'pct' : 'dh', value: Number(form.dataset.remise ?? 0) };
   let made = 0;
+  /** The price list's own cloths and balls, and the site's once loaded. */
+  let choices: ExtraChoices = JSON.parse(form.dataset.choices!);
+
+  const packs: PackChoice[] = JSON.parse(form.dataset.packChoices!);
 
   function show() {
     const m = mode();
@@ -73,11 +78,47 @@ function draft(form: HTMLFormElement) {
   /** Sets a line's list on what the line says. A text that is not in the list was written by hand: its field shows. */
   function pickOf(row: HTMLElement, free = false) {
     const pick = $<HTMLSelectElement>('[data-pick]', row)!, label = input(row, 'line_label'), text = label.value.trim();
-    const i = text && !free ? [...pick.options].findIndex((o) => o.value === text) : -1;
+    const i = text && !free ? [...pick.options].findIndex((o) => !!o.value && isLabelOf(text, o.value)) : -1;
     const own = free || (!!text && i < 0);
     pick.hidden = false;
     pick.selectedIndex = own ? [...pick.options].findIndex((o) => 'free' in o.dataset) : Math.max(0, i);
     label.hidden = !own;
+    extrasFields(row, own ? '' : pick.value, text);
+  }
+
+  /** Under a table, the cloths and the balls made for it. One that is not in the list was written by hand: its field shows. */
+  function extrasFields(row: HTMLElement, table: string, text: string) {
+    const shown = isTable(table), chosen = extrasOf(shown ? text : '', table);
+    $('[data-with]', row)!.hidden = !shown;
+    for (const k of EXTRAS) {
+      const select = $<HTMLSelectElement>(`[data-extra="${k}"]`, row)!, names = shown ? choicesFor(table, choices[k]).map((c) => c.name) : [], own = !!chosen[k] && !names.includes(chosen[k]);
+      select.replaceChildren(new Option('Non précisé', ''), ...names.map((n) => new Option(n, n)), new Option('Écrire moi-même…', ''));
+      select.options[select.options.length - 1].dataset.free = '';
+      select.selectedIndex = own ? select.options.length - 1 : names.indexOf(chosen[k]) + 1;
+      ownField(row, k).hidden = !own;
+      ownField(row, k).value = own ? chosen[k] : '';
+    }
+    ownField(row, 'autres').value = chosen.autres;
+    const offered = shown ? choicesFor(table, packs) as PackChoice[] : [];
+    $('[data-packs]', row)!.hidden = !offered.length;
+    $('[data-pack]', row)!.replaceChildren(new Option('Choisir un pack…', ''), ...offered.map((p) => new Option(p.name, p.items)));
+    markPack(row);
+  }
+  /** Shows the pack the table has, if its accessories are exactly those of one. */
+  function markPack(row: HTMLElement) {
+    const select = $<HTMLSelectElement>('[data-pack]', row)!, now = chosenIn(row);
+    select.selectedIndex = Math.max(0, [...select.options].findIndex((o) => !!o.value && textOf(withPack(now, o.value)) === textOf(now)));
+  }
+  const chosenIn = (row: HTMLElement): TableExtras => {
+    const of = (k: (typeof EXTRAS)[number]) => $<HTMLSelectElement>(`[data-extra="${k}"]`, row)!.value || ownField(row, k).value.trim();
+    return { tapis: of('tapis'), billes: of('billes'), autres: ownField(row, 'autres').value.replace(/\s+/g, ' ').trim() };
+  };
+  const ownField = (row: HTMLElement, k: keyof TableExtras) => $<HTMLInputElement>(`[data-extra-own="${k}"]`, row)!;
+
+  /** Writes the table and what it is sold with in the line's text. */
+  function writeExtras(row: HTMLElement) {
+    input(row, 'line_label').value = labelWith($<HTMLSelectElement>('[data-pick]', row)!.value, chosenIn(row));
+    markPack(row);
   }
 
   form.addEventListener('input', show);
@@ -109,6 +150,34 @@ function draft(form: HTMLFormElement) {
     show();
     if (option.value) (price.value ? input(row, 'line_qty') : price).focus();
   });
+  box.addEventListener('change', (e) => {
+    const select = (e.target as Element).closest<HTMLSelectElement>('[data-extra]');
+    if (!select) return;
+    const row = select.closest<HTMLElement>('[data-line]')!, own = ownField(row, select.dataset.extra as (typeof EXTRAS)[number]);
+    own.hidden = !('free' in select.selectedOptions[0].dataset);
+    own.value = '';
+    writeExtras(row);
+    if (!own.hidden) own.focus();
+  });
+  box.addEventListener('change', (e) => {
+    const select = (e.target as Element).closest<HTMLSelectElement>('[data-pack]');
+    if (!select) return;
+    const row = select.closest<HTMLElement>('[data-line]')!;
+    if (select.value) input(row, 'line_label').value = labelWith($<HTMLSelectElement>('[data-pick]', row)!.value, withPack(chosenIn(row), select.value));
+    pickOf(row);
+  });
+  box.addEventListener('change', (e) => {
+    const select = (e.target as Element).closest<HTMLSelectElement>('[data-extra-add]');
+    if (!select?.value) return;
+    const row = select.closest<HTMLElement>('[data-line]')!, others = ownField(row, 'autres');
+    others.value = addOne(others.value, select.value);
+    select.selectedIndex = 0; // ready for another one
+    writeExtras(row);
+  });
+  box.addEventListener('input', (e) => {
+    const own = (e.target as Element).closest('[data-extra-own]');
+    if (own) writeExtras(own.closest<HTMLElement>('[data-line]')!);
+  });
   addButton.addEventListener('click', () => {
     const row = add('', '');
     show();
@@ -123,6 +192,34 @@ function draft(form: HTMLFormElement) {
   form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault(); });
   for (const row of rows()) pickOf(row);
   show();
+  // Without the lists, the cloth and the balls can still be written by hand.
+  fetch('/admin-assets/accessoires.json').then((res) => (res.ok ? (res.json() as Promise<ExtraChoices>) : Promise.reject(new Error('accessoires: ' + res.status)))).then((list) => {
+    for (const k of EXTRAS) choices[k] = [...list[k], ...choices[k].filter((own) => !list[k].some((c) => c.name === own.name))];
+    for (const row of rows()) if (!$('[data-with]', row)!.hidden) pickOf(row);
+  }).catch((e) => console.error(e));
+}
+
+// --- The packs of the settings -------------------------------------------------------------------------------------------
+
+/** The list next to a pack adds an accessory to its content. The site's balls and cloths join it once loaded. */
+function packRows(section: HTMLElement) {
+  const selects = $$<HTMLSelectElement>('[data-pack-add]', section);
+  for (const el of selects) el.hidden = false;
+  section.addEventListener('change', (e) => {
+    const select = (e.target as Element).closest<HTMLSelectElement>('[data-pack-add]');
+    if (!select?.value) return;
+    const items = $<HTMLTextAreaElement>('[data-pack-items]', select.closest('[data-pack-row]')!)!, now = partsOf(items.value), one = partsOf(select.value);
+    // A table has one cloth and one set of balls: a second takes the first's place.
+    items.value = textOf(one.autres ? { ...now, autres: addOne(now.autres, select.value) } : { ...now, tapis: one.tapis || now.tapis, billes: one.billes || now.billes });
+    select.selectedIndex = 0;
+  });
+  fetch('/admin-assets/accessoires.json').then((res) => (res.ok ? (res.json() as Promise<ExtraChoices>) : Promise.reject(new Error('accessoires: ' + res.status)))).then((list) => {
+    for (const select of selects) for (const [k, label] of [['billes', 'Billes'], ['tapis', 'Tapis']] as const) {
+      const group = Object.assign(document.createElement('optgroup'), { label });
+      group.append(...list[k].map((c) => new Option(c.name, `${k} ${c.name}`)));
+      select.append(group);
+    }
+  }).catch((e) => console.error(e));
 }
 
 // --- The PDF -----------------------------------------------------------------------------------------------------------
@@ -259,7 +356,8 @@ function images(section: HTMLElement) {
   }
 }
 
-const form = $<HTMLFormElement>('form[data-draft]'), root = $('[data-devis]'), company = $('[data-company]');
+const form = $<HTMLFormElement>('form[data-draft]'), root = $('[data-devis]'), company = $('[data-company]'), packs = $('#packs');
 if (form) draft(form);
 if (root) void ('draftPdf' in root.dataset ? draftPdf(root) : devis(root));
 if (company) images(company);
+if (packs) packRows(packs);

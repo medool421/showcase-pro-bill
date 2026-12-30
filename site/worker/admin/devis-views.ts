@@ -2,8 +2,10 @@
 // live totals and draws the PDF; it finds its elements by their data- attributes.
 
 import { hasWhatsapp, whatsappHref } from '../../src/lib/phone';
-import { formatAmount, MAX_LINES, plainAmount, SERVICES, splitServices, type Remise, type ServiceKey } from '../../src/lib/money';
+import { formatAmount, MAX_LABEL, MAX_LINES, plainAmount, SERVICES, splitServices, type Remise, type ServiceKey } from '../../src/lib/money';
 import { DEFAULT_COLOR, type DevisDoc } from '../../src/lib/devis-doc';
+import { ACCESSORY_KINDS, accessoryKind, groupsOf, packOf, type AccessoryKind } from '../../src/lib/price-groups';
+import { ownChoice, packChoice } from '../../src/lib/table-extras';
 import { isExpired, linesOf, numberOf, type Company, type Devis, type DevisEvent, type DevisRow, type PriceItem } from '../devis-db';
 import { html, type Html } from '../html';
 import { CITIES, cityIn, OTHER_CITY } from './cities';
@@ -90,29 +92,25 @@ export const typedOf = (d: Devis): Typed => ({
   ...splitLines(d),
 });
 
-/** The makes of snooker tables, in the order of the list. */
-const SNOOKER_BRANDS = ['Rasson', 'Xing Pai'];
+/** The choices of a line. The list shows short names; the devis gets the whole one. An accessory is there only with a price: the others come with a table. */
+const lineOptions = (prices: PriceItem[]) => html`<option value="">Choisir une table…</option>${groupsOf(prices.filter((p) => p.price !== null || !accessoryKind(p.name))).map(({ title, accessory, items }) => html`<optgroup label="${accessory && 'Accessoires : '}${title}">${items.map((p) => html`<option value="${p.name}" data-price="${p.price}">${p.name.replace(/^Table de (?:pool|snooker|billard) /i, '')}${p.price !== null && ` (${dh(p.price).replace('.00', '')})`}</option>`)}</optgroup>`)}<option value="" data-free>Écrire moi-même…</option>`;
 
-/** The price list in groups: the pool tables by size, the snooker tables by make, then the rest. Read from the names ("Table de pool Joy Q8, 9FT"). */
-function groupsOf(prices: PriceItem[]): [string, PriceItem[]][] {
-  const groups = new Map<string, { rank: number; items: PriceItem[] }>();
-  for (const p of prices) {
-    const feet = Number(/(\d+)\s*(?:FT|pieds)\b/i.exec(p.name)?.[1] ?? 0);
-    const brand = SNOOKER_BRANDS.findIndex((b) => p.name.toLowerCase().includes(b.toLowerCase()));
-    const [name, rank] = /snooker/i.test(p.name) ? (brand < 0 ? ['Snooker, autres marques', 1999] : ['Snooker ' + SNOOKER_BRANDS[brand], 1000 + brand]) : feet ? [`Billard ${feet}FT`, feet] : ['Autres articles', 2000];
-    if (!groups.has(name)) groups.set(name, { rank, items: [] });
-    groups.get(name)!.items.push(p);
-  }
-  return [...groups].sort(([, a], [, b]) => a.rank - b.rank).map(([name, g]) => [name, g.items]);
-}
+/** What a table is sold with, under its line: client/devis.ts fills the lists and writes the choices in the line's text (src/lib/table-extras.ts). */
+/** The accessories to pick one by one: all but the cloths and the balls, which have a list of their own. */
+const accessoryOptions = (prices: PriceItem[]) => html`<option value="">Ajouter un accessoire…</option>${groupsOf(prices).filter((g) => g.accessory && g.accessory !== 'tapis' && g.accessory !== 'billes').map((g) => html`<optgroup label="${g.title}">${g.items.map((p) => html`<option>${p.name}</option>`)}</optgroup>`)}`;
 
-/** The choices of a line. The list shows short names; the devis gets the whole one. */
-const lineOptions = (prices: PriceItem[]) => html`<option value="">Choisir une table…</option>${groupsOf(prices).map(([name, items]) => html`<optgroup label="${name}">${items.map((p) => html`<option value="${p.name}" data-price="${p.price}">${p.name.replace(/^Table de (?:pool|snooker|billard) /i, '')}${p.price !== null && ` (${dh(p.price).replace('.00', '')})`}</option>`)}</optgroup>`)}<option value="" data-free>Écrire moi-même…</option>`;
+const extraFields = (i: number | string, accessories: Html) => html`<div class="line__with" data-with hidden>
+<p class="muted small">Vendu avec la table, compris dans son prix (facultatif)</p>
+<div class="line__more" data-packs hidden><label for="pack-${i}">Pack</label><select id="pack-${i}" data-pack></select></div>
+${([['tapis', 'Tapis', 'Écrivez le tapis'], ['billes', 'Billes', 'Écrivez les billes']] as const).map(([k, name, hint]) => html`<div><label for="${k}-${i}">${name}</label><select id="${k}-${i}" data-extra="${k}"></select><input id="${k}-autre-${i}" maxlength="80" placeholder="${hint}" aria-label="${name}, écrire moi-même" data-extra-own="${k}" hidden></div>`)}
+<div class="line__more"><label for="autres-${i}">Autres accessoires</label><select id="ajout-${i}" aria-label="Ajouter un accessoire" data-extra-add>${accessories}</select><textarea id="autres-${i}" rows="1" maxlength="300" placeholder="2 × Canne + 1 × Triangle" data-extra-own="autres"></textarea></div>
+</div>`;
 
 /** client/devis.ts shows the list, and hides the text field unless the line is written by hand. */
-function lineFields(l: Typed['lines'][number], i: number | string, options: Html, error = ''): Html {
+function lineFields(l: Typed['lines'][number], i: number | string, options: Html, accessories: Html, error = ''): Html {
   return html`<div class="line" data-line>
-<div class="line__label"><label for="l-${i}">Désignation</label><select id="s-${i}" aria-label="Désignation" data-pick hidden>${options}</select><input id="l-${i}" name="line_label" value="${l.label}" maxlength="200"></div>
+<div class="line__label"><label for="l-${i}">Désignation</label><select id="s-${i}" aria-label="Désignation" data-pick hidden>${options}</select><input id="l-${i}" name="line_label" value="${l.label}" maxlength="${MAX_LABEL}"></div>
+${extraFields(i, accessories)}
 <div><label for="q-${i}">Quantité</label><input id="q-${i}" name="line_qty" value="${l.qty}" inputmode="numeric" maxlength="3"></div>
 <div><label for="p-${i}">Prix unitaire <span data-mode-name>TTC</span></label><input id="p-${i}" name="line_price" value="${l.price}" inputmode="decimal" maxlength="16"${error && html` aria-invalid="true" aria-describedby="e-line${i}"`}></div>
 <button class="btn btn--small line__remove" type="button" data-remove hidden aria-label="Retirer cette ligne">Retirer</button>
@@ -132,8 +130,11 @@ export function draftForm(f: { own: string; companies: Company[]; prices: PriceI
   const { own, companies, v, errors } = f;
   const lines = v.lines.length ? v.lines : [{ label: '', qty: '1', price: '' }];
   const company = companies.find((c) => String(c.id) === v.company_id) ?? companies[0];
-  const options = lineOptions(f.prices);
-  return html`<form class="new draft" method="post" action="${own}" autocomplete="off" novalidate data-draft${!!f.remise?.value && html` data-remise-type="${f.remise.type}" data-remise="${f.remise.value}"`}>
+  const prices = f.prices.filter((p) => !packOf(p.name)), options = lineOptions(prices), accessories = accessoryOptions(prices);
+  const packs = JSON.stringify(f.prices.map((p) => packOf(p.name)).filter((p) => !!p).map(packChoice));
+  const kindOf = (kind: AccessoryKind) => prices.filter((p) => accessoryKind(p.name) === kind);
+  const ownChoices = JSON.stringify({ tapis: kindOf('tapis').map((p) => ownChoice(p.name)), billes: kindOf('billes').map((p) => ownChoice(p.name)) });
+  return html`<form class="new draft" method="post" action="${own}" autocomplete="off" novalidate data-draft data-choices="${ownChoices}" data-pack-choices="${packs}"${!!f.remise?.value && html` data-remise-type="${f.remise.type}" data-remise="${f.remise.value}"`}>
 ${formId()}
 <div class="stack">
 ${companies.length > 1 && !f.fixedCompany
@@ -155,8 +156,8 @@ ${field(errors, 'client_email', 'E-mail', v.client_email, 160, html`type="email"
 <label class="choice"><input type="radio" name="price_mode" value="ht"${v.price_mode === 'ht' && html` checked`}> Prix HT</label>
 </div>
 <p class="muted small">${f.note}</p>
-<div data-lines data-max="${MAX_LINES}">${lines.map((l, i) => lineFields(l, i, options, errors[`line${i}`]))}</div>
-<template data-line-template>${lineFields({ label: '', qty: '1', price: '' }, 'x', options)}</template>
+<div data-lines data-max="${MAX_LINES}">${lines.map((l, i) => lineFields(l, i, options, accessories, errors[`line${i}`]))}</div>
+<template data-line-template>${lineFields({ label: '', qty: '1', price: '' }, 'x', options, accessories)}</template>
 <div class="adder" data-adder hidden><button class="btn" type="button" data-add>Ajouter une ligne</button></div>
 </fieldset>
 
@@ -317,31 +318,65 @@ export function deleteDraftPage(d: Devis): Html {
 
 // --- Settings ------------------------------------------------------------------------------------------------------
 
-export function settingsPage(companies: Company[], prices: { id: number; name: string; price: string; active: boolean }[], errors: Record<string, string>, added: { name: string; price: string }): Html {
-  return layout('Réglages', html`<h1>Réglages</h1>
-<div class="stack stack--page split">
-<section class="panel"><h2>Sociétés</h2>
-${companies.length ? html`<ul class="plain">${companies.map((c) => html`<li><a href="/admin/reglages/societes/${c.id}">${c.name}</a></li>`)}</ul>` : html`<p class="muted">Ajoutez la société au nom de laquelle vous faites vos devis.</p>`}
-<div class="row"><a class="btn${!companies.length && ' btn--primary'}" href="/admin/reglages/societes/nouvelle">Ajouter une société</a></div>
-</section>
-<section class="panel" id="prix"><h2>Liste de prix</h2>
-<p class="muted">Prix unitaires TTC. Laissez vide pour saisir le prix sur chaque devis. Changer un prix ici ne change aucun devis déjà fait.</p>
-${Object.keys(errors).length > 0 && html`<p class="notice notice--warn" role="alert">La liste n’est pas enregistrée : corrigez les champs indiqués.</p>`}
-<form method="post" action="/admin/reglages/prix" autocomplete="off" novalidate>
-${formId()}
-<ul class="plain prices">${prices.map((p) => html`<li>
+export interface PriceRow { id: number; name: string; price: string; active: boolean }
+/** The rows to add something: a table or a service, and an accessory with its category. */
+export interface AddedPrices { table: { name: string; price: string }; accessory: { name: string; price: string; kind: AccessoryKind }; pack: { title: string; items: string } }
+export const NOTHING_ADDED: AddedPrices = { table: { name: '', price: '' }, accessory: { name: '', price: '', kind: 'cannes' }, pack: { title: '', items: '' } };
+
+export function settingsPage(companies: Company[], prices: PriceRow[], errors: Record<string, string>, added: AddedPrices): Html {
+  const groups = groupsOf(prices.filter((p) => !packOf(p.name)));
+  const options = accessoryOptions(prices.filter((p) => p.active && !packOf(p.name)).map((p) => ({ id: p.id, name: p.name, price: null, active: 1 })));
+  /** A pack's name and content. The list adds to the content (client/devis.ts, which puts the site's balls and cloths in it too). */
+  const packFields = (names: [string, string], p: { title: string; items: string }) => html`<input name="${names[0]}" value="${p.title}" maxlength="60" placeholder="Pack snooker 12FT" aria-label="Nom du pack">
+<textarea name="${names[1]}" rows="3" maxlength="300" placeholder="2 × Canne de snooker + 1 × Triangle" aria-label="Contenu du pack" data-pack-items>${'\n' + p.items}</textarea>
+<select aria-label="Ajouter au pack" data-pack-add hidden>${options}</select>`;
+  const row = (p: PriceRow) => html`<li>
 <input type="hidden" name="id" value="${p.id}">
 <input name="name" value="${p.name}" maxlength="200" aria-label="Désignation">
 <input name="price" value="${p.price}" inputmode="decimal" maxlength="16" placeholder="Prix TTC" aria-label="Prix TTC, ${p.name}"${errors['p' + p.id] && html` aria-invalid="true"`}>
 <label class="choice"><input type="checkbox" name="active" value="${p.id}"${p.active && html` checked`}> Proposer</label>
 ${errors['p' + p.id] && html`<p class="error">${errors['p' + p.id]}</p>`}
-</li>`)}
-<li><input name="new_name" value="${added.name}" maxlength="200" placeholder="Nouvel article : livraison, tapis…" aria-label="Nouvel article">
-<input name="new_price" value="${added.price}" inputmode="decimal" maxlength="16" placeholder="Prix TTC" aria-label="Prix TTC du nouvel article"${errors.added && html` aria-invalid="true"`}>
-${errors.added && html`<p class="error">${errors.added}</p>`}</li></ul>
-<div class="row"><button class="btn btn--primary">Enregistrer la liste</button></div>
-</form></section>
-</div>`, { section: 'reglages' });
+</li>`;
+  const list = (title: string, items: PriceRow[], note: Html | '' = '') => html`<section class="price-group"><h3>${title}</h3>${note}${items.length > 0 && html`<ul class="plain prices">${items.map(row)}</ul>`}</section>`;
+  const adder = (k: 'table' | 'accessory', title: string, hint: string, choice: Html | '' = '') => html`<section class="price-group"><h3>${title}</h3>
+<div class="prices prices--new">${choice}<input name="new_${k}" value="${added[k].name}" maxlength="200" placeholder="${hint}" aria-label="${title}">
+<input name="new_${k}_price" value="${added[k].price}" inputmode="decimal" maxlength="16" placeholder="Prix TTC" aria-label="Prix TTC, ${title.toLowerCase()}"${errors[k] && html` aria-invalid="true"`}>
+${errors[k] && html`<p class="error">${errors[k]}</p>`}</div></section>`;
+  const save = html`<div class="row"><button class="btn btn--primary">Enregistrer la liste</button></div>`;
+  const fromSite: Partial<Record<AccessoryKind, Html>> = {
+    billes: html`<p class="muted small">Les billes du site sont déjà proposées dans les devis. Ajoutez seulement celles qui n’y sont pas.</p>`,
+    tapis: html`<p class="muted small">Les tapis du site sont déjà proposés dans les devis. Ajoutez seulement ceux qui n’y sont pas.</p>`,
+  };
+  const packs = html`<section class="price-group" id="packs"><h3>Packs</h3>
+<p class="muted small">Un pack remplit les accessoires d’une table en une fois. Son nom dit pour quelles tables : « billard », « snooker », et une taille si besoin (7FT). Séparez les articles par un +.</p>
+<ul class="plain packs">${prices.map((p) => ({ ...p, pack: packOf(p.name) })).filter((p) => p.pack).map((p) => html`<li data-pack-row><input type="hidden" name="pack_id" value="${p.id}">
+${packFields(['pack_title', 'pack_items'], p.pack!)}
+<label class="choice"><input type="checkbox" name="active" value="${p.id}"${p.active && html` checked`}> Proposer</label>
+${errors['p' + p.id] && html`<p class="error">${errors['p' + p.id]}</p>`}</li>`)}</ul>
+<h3 class="packs__new">Ajouter un pack</h3>
+<div class="packs__row" data-pack-row>${packFields(['new_pack', 'new_pack_items'], added.pack)}${errors.pack && html`<p class="error">${errors.pack}</p>`}</div></section>`;
+  return layout('Réglages', html`<h1>Réglages</h1>
+<div class="stack stack--page">
+<section class="panel"><h2>Sociétés</h2>
+${companies.length ? html`<ul class="plain">${companies.map((c) => html`<li><a href="/admin/reglages/societes/${c.id}">${c.name}</a></li>`)}</ul>` : html`<p class="muted">Ajoutez la société au nom de laquelle vous faites vos devis.</p>`}
+<div class="row"><a class="btn${!companies.length && ' btn--primary'}" href="/admin/reglages/societes/nouvelle">Ajouter une société</a></div>
+</section>
+<form class="stack stack--page" id="prix" method="post" action="/admin/reglages/prix" autocomplete="off" novalidate>
+${formId()}
+${Object.keys(errors).length > 0 && html`<p class="notice notice--warn" role="alert">La liste n’est pas enregistrée : corrigez les champs indiqués.</p>`}
+<section class="panel"><h2>Liste de prix</h2>
+<p class="muted">Prix unitaires TTC. Laissez vide pour saisir le prix sur chaque devis. Changer un prix ici ne change aucun devis déjà fait.</p>
+${groups.filter((g) => !g.accessory).map((g) => list(g.title, g.items))}
+${adder('table', 'Ajouter une table ou un service', 'Table de pool …, 7FT')}
+${save}</section>
+<section class="panel" id="accessoires"><h2>Accessoires</h2>
+<p class="muted">Proposés sous chaque table du devis, compris dans son prix. Remplissez un prix seulement si vous vendez aussi l’accessoire seul.</p>
+${packs}
+${ACCESSORY_KINDS.map((k) => ({ ...k, items: groups.find((g) => g.accessory === k.key)?.items ?? [] })).filter((k) => k.items.length || fromSite[k.key]).map((k) => list(k.title, k.items, fromSite[k.key]))}
+${adder('accessory', 'Ajouter un accessoire', 'Canne Predator, gant…', html`<select name="new_kind" aria-label="Catégorie">${ACCESSORY_KINDS.map((k) => html`<option value="${k.key}"${k.key === added.accessory.kind && html` selected`}>${k.title}</option>`)}</select>`)}
+${save}</section>
+</form>
+</div>`, { script: SCRIPT, section: 'reglages' });
 }
 
 export type CompanyTyped = Record<'name' | 'address' | 'city' | 'phone' | 'email' | 'rc' | 'patente' | 'tax_id' | 'cnss' | 'ice' | 'bank' | 'rib' | 'color' | 'validity_days' | 'terms' | 'first_number', string>;

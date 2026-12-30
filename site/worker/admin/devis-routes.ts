@@ -1,8 +1,9 @@
 // The admin's addresses for the devis and the settings: /admin/devis…, /admin/reglages…, /admin/images/… The sign-in, the
 // Origin check and the headers are handled before, in index.ts.
 
-import { deliveryTo, MAX_LINES, MAX_PRICE, MAX_QTY, parseAmount, plainAmount, SERVICES, totalsProblem, type LineInput } from '../../src/lib/money';
+import { deliveryTo, MAX_LABEL, MAX_LINES, MAX_PRICE, MAX_QTY, parseAmount, plainAmount, SERVICES, totalsProblem, type LineInput } from '../../src/lib/money';
 import { printable, unprintable } from '../../src/lib/devis-doc';
+import { ACCESSORY_KINDS, nameIn, packName } from '../../src/lib/price-groups';
 import { sendEmail, type BrevoEnv } from '../brevo';
 import {
   addPrice, claimEmail, companyOf, createDraft, deleteDraft, DETAILS, devisHistory, docOf, emailDone, getCompany, getDevis, getImage, getPdf, hasPdf, listCompanies, listDevis,
@@ -14,7 +15,7 @@ import { factureOfDevis } from '../factures-db';
 import type { Html } from '../html';
 import { getLead, type Database } from '../leads';
 import { cityNamed, OTHER_CITY } from './cities';
-import { checkPage, companyPage, companyTyped, deleteDraftPage, devisListPage, devisPage, draftPage, emailPage, EMPTY_COMPANY, settingsPage, typedOf, type CompanyTyped, type DraftErrors, type Typed } from './devis-views';
+import { checkPage, companyPage, companyTyped, deleteDraftPage, devisListPage, devisPage, draftPage, emailPage, EMPTY_COMPANY, settingsPage, typedOf, NOTHING_ADDED, type AddedPrices, type CompanyTyped, type DraftErrors, type Typed } from './devis-views';
 import { messagePage } from './views';
 
 /** Decoded size of a stored image or PDF. The page reduces images well below this. */
@@ -206,7 +207,7 @@ export function checkDraft(v: Typed, companies: Company[], minDays = 1): { value
   const lines: LineInput[] = v.lines.map((l, i) => {
     const qty = /^\d{1,3}$/.test(l.qty) ? Number(l.qty) : 0;
     const price = parseAmount(l.price);
-    const problem = !l.label ? 'Indiquez la désignation.' : l.label.length > 200 ? 'Désignation : 200 caractères au plus.' : ONLY_LATIN(l.label)
+    const problem = !l.label ? 'Indiquez la désignation.' : l.label.length > MAX_LABEL ? `Désignation : ${MAX_LABEL} caractères au plus.` : ONLY_LATIN(l.label)
       || (qty < 1 || qty > MAX_QTY ? `La quantité va de 1 à ${MAX_QTY}.` : !l.price ? 'Indiquez le prix, ou 0 si c’est offert.' : price === null || price > MAX_PRICE ? 'Ce prix n’est pas valide. Exemple : 55 000.' : '');
     if (problem) errors[`line${i}`] = problem;
     return { label: l.label, qty, price: price ?? 0 };
@@ -238,7 +239,7 @@ async function settings(c: Context, field: (k: string) => string): Promise<Respo
   if (path === '/admin/reglages') {
     if (!isGet) return goTo(path);
     const [companies, prices] = await Promise.all([listCompanies(db), listPrices(db)]);
-    return page(200, settingsPage(companies, prices.map((p) => ({ ...p, price: p.price === null ? '' : plainAmount(p.price), active: !!p.active })), {}, { name: '', price: '' }));
+    return page(200, settingsPage(companies, prices.map((p) => ({ ...p, price: p.price === null ? '' : plainAmount(p.price), active: !!p.active })), {}, NOTHING_ADDED));
   }
   if (path === '/admin/reglages/prix') {
     if (isGet) return goTo('/admin/reglages');
@@ -252,11 +253,30 @@ async function settings(c: Context, field: (k: string) => string): Promise<Respo
     };
     const rows = form.getAll('id').filter((id) => /^\d{1,12}$/.test(id)).slice(0, 500).map((id, i) => ({ id: Number(id), name: printable(names[i] ?? '').trim(), price: (typed[i] ?? '').trim(), active: active.has(id) }));
     const items: PriceItem[] = rows.map((r) => ({ id: r.id, name: r.name, price: check('p' + r.id, r.name, r.price), active: r.active ? 1 : 0 }));
-    const added = { name: field('new_name'), price: field('new_price') };
-    const addedPrice = added.name || added.price ? check('added', added.name, added.price) : null;
+    const kind = ACCESSORY_KINDS.find((k) => k.key === field('new_kind'))?.key ?? 'autres';
+    // A pack is known by its first word, and its name ends at the colon.
+    const packTitle = (s: string) => { const t = s.replace(/\s*:\s*/g, ' ').trim(); return !t || /^pack(?!\p{L})/iu.test(t) ? t : 'Pack ' + t; };
+    const checkPack = (key: string, title: string, items: string): string => {
+      const problem = !title ? 'Indiquez le nom du pack.' : title.length > 65 ? 'Le nom du pack est trop long.' : !items ? 'Indiquez le contenu du pack.' : items.length > 300 ? 'Contenu : 300 caractères au plus.' : ONLY_LATIN(title + items);
+      if (problem) errors[key] = problem;
+      return packName(title, items);
+    };
+    const oneLine = (s: string) => printable(s).replace(/\s+/g, ' ').trim();
+    const packTitles = form.getAll('pack_title'), packItems = form.getAll('pack_items');
+    for (const [i, id] of form.getAll('pack_id').slice(0, 100).entries()) {
+      if (!/^\d{1,12}$/.test(id)) continue;
+      const name = checkPack('p' + id, packTitle(oneLine(packTitles[i] ?? '')), oneLine(packItems[i] ?? ''));
+      rows.push({ id: Number(id), name, price: '', active: active.has(id) });
+      items.push({ id: Number(id), name, price: null, active: active.has(id) ? 1 : 0 });
+    }
+    const pack = { title: packTitle(oneLine(field('new_pack'))), items: oneLine(field('new_pack_items')) };
+    const newPack = pack.title || pack.items ? checkPack('pack', pack.title, pack.items) : '';
+    const added: AddedPrices = { pack, table: { name: field('new_table'), price: field('new_table_price') }, accessory: { name: nameIn(kind, field('new_accessory')), price: field('new_accessory_price'), kind } };
+    const more = (['table', 'accessory'] as const).filter((k) => added[k].name || added[k].price).map((k) => ({ k, name: added[k].name, price: check(k, added[k].name, added[k].price) }));
     if (Object.keys(errors).length) return page(422, settingsPage(await listCompanies(db), rows, errors, added));
     if (items.length) await savePrices(db, items);
-    if (added.name) await addPrice(db, formId, added.name, addedPrice);
+    for (const a of more) await addPrice(db, `${formId}-${a.k}`, a.name, a.price);
+    if (newPack) await addPrice(db, formId + '-pack', newPack, null);
     return goTo('/admin/reglages#prix');
   }
 

@@ -31,6 +31,8 @@ export const TVA_PERCENT = 20;
 export const MAX_PRICE = 1_000_000_000; // 10 000 000 DH
 export const MAX_QTY = 999;
 export const MAX_LINES = 60;
+/** Longest text of a line, in characters: a table and everything it is sold with. */
+export const MAX_LABEL = 400;
 
 /** TTC to HT at 20 %, to the nearest centime. */
 export const toHt = (ttc: number) => Math.round((ttc * 5) / 6);

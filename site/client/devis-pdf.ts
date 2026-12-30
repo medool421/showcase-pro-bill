@@ -4,6 +4,7 @@
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
 import { formatAmount } from '../src/lib/money';
 import { MARK_NAME, printable, type DevisDoc } from '../src/lib/devis-doc';
+import { listOf, splitLabel } from '../src/lib/table-extras';
 
 const W = 595.28, H = 841.89;
 const LEFT = 45, RIGHT = W - 45, WIDTH = RIGHT - LEFT;
@@ -127,16 +128,18 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
     y += 25;
   };
   tableHead();
-  doc.totals.lines.forEach((l, i) => {
-    const label = wrap(l.label, regular, 9.5, COL.labelEnd - LEFT - 12);
-    const height = 17 + label.length * 12;
+  const lines = doc.totals.lines.map((l) => ({ ...l, ...splitLabel(l.label) }));
+  lines.forEach((l, i) => {
+    const label = wrap(l.table, regular, 9.5, COL.labelEnd - LEFT - 12);
+    const height = 17 + label.length * 12 + (l.extras ? 12 : 0);
     if (need(height)) tableHead();
     label.forEach((s, k) => text(s, LEFT + 12, y + 11 + k * 12, { font: regular, size: 9.5 }));
+    if (l.extras) text('Accessoires compris, voir la page Accessoires', LEFT + 12, y + 11 + label.length * 12, { font: italic, size: 8, color: GREY });
     text(l.qty ? String(l.qty).padStart(2, '0') : '-', COL.qty - (l.qty ? 4 : 7.5), y + 11, { font: regular, size: 9.5, align: 'right' });
     text(amount(l.unitHt), COL.unit, y + 11, { font: regular, size: 9.5, align: 'right' });
     text(amount(l.totalHt), COL.total, y + 11, { font: bold, size: 9.5, align: 'right' });
     y += height;
-    const last = i === doc.totals.lines.length - 1;
+    const last = i === lines.length - 1;
     rule(LEFT, RIGHT, y, last ? main : RULE, last ? 1.2 : 0.75);
   });
 
@@ -190,6 +193,36 @@ export async function drawDevis(doc: DevisDoc, images: { logo?: Uint8Array | nul
   text('LA DIRECTION', RIGHT, signTop, { font: bold, size: 9, color: main, align: 'right' });
   rule(RIGHT - 110, RIGHT, signTop + 14, GOLD);
   if (cachet) picture(cachet, RIGHT, signTop + 20, 155, 78, true);
+
+  // --- What the tables are sold with, on a page of its own
+  const equipped = lines.filter((l) => l.extras);
+  if (equipped.length) {
+    addPage();
+    y += 6;
+    text('ACCESSOIRES', LEFT, y, { font: bold, size: 18, color: main });
+    rule(LEFT, LEFT + 60, y + 21, GOLD, 1.5);
+    text('Fournis avec les tables et compris dans leur prix.', LEFT, y + 31, { font: italic, size: 9.5, color: GREY });
+    y += 58;
+    for (const l of equipped) {
+      const { tapis, billes, autres } = l.extras!;
+      const items = ([['TAPIS', [tapis]], ['BILLES', [billes]], ['AUTRES', listOf(autres)]] as [string, string[]][])
+        .map(([name, all]) => ({ name, text: all.filter(Boolean).flatMap((s) => wrap(s, regular, 10, WIDTH - 124)) })).filter((r) => r.text.length);
+      const name = wrap(l.table + (l.qty > 1 ? ` (quantité : ${l.qty})` : ''), bold, 10.5, WIDTH - 24);
+      const head = 14 + name.length * 13;
+      need(head + items.reduce((n, r) => n + 12 + r.text.length * 14, 0));
+      rect(LEFT, y, WIDTH, head, PANEL);
+      rect(LEFT, y, 3, head, main);
+      name.forEach((s, k) => text(s, LEFT + 12, y + 8 + k * 13, { font: bold, size: 10.5 }));
+      y += head;
+      for (const r of items) {
+        text(r.name, LEFT + 12, y + 8, { font: bold, size: 8, color: GREY });
+        r.text.forEach((s, k) => text(s, LEFT + 112, y + 7 + k * 14, { font: regular, size: 10 }));
+        y += 12 + r.text.length * 14;
+        rule(LEFT, RIGHT, y, RULE);
+      }
+      y += 18;
+    }
+  }
 
   // --- On every page: footer, page number, draft mark
   const legal = [c.rc && 'RC N° ' + c.rc, c.patente && 'Patente N° ' + c.patente, c.tax_id && 'IF N° ' + c.tax_id, c.cnss && 'CNSS N° ' + c.cnss, c.ice && 'ICE : ' + c.ice].filter(Boolean).join('  –  ');
