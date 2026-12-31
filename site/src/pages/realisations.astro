@@ -8,7 +8,7 @@ import { EQUIPPED, published, quoteHref } from '../lib/site';
 
 const references = published(await getCollection('references')).sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order);
 const cities = [...new Set(references.map((r) => r.data.city))].sort((a, b) => a.localeCompare(b, 'fr'));
-const figures = [{ value: EQUIPPED.clubs, over: true, label: 'clubs équipés' }, { value: EQUIPPED.cities, over: true, label: 'villes du Maroc' }];
+const figures = [{ value: EQUIPPED.clubs, over: true, label: 'Clubs équipés' }, { value: EQUIPPED.cities, over: true, label: 'Villes du Maroc' }];
 ---
 <Base title="Clubs de billard équipés au Maroc" crumbs={[{ label: 'Réalisations', href: '/realisations' }]}
   description={`Pro Billard a équipé plus de ${EQUIPPED.clubs} clubs de billard et de snooker dans plus de ${EQUIPPED.cities} villes du Maroc${cities.length > 1 ? `, dont ${cities.slice(0, -1).join(', ')} et ${cities.at(-1)}` : ''}.`}
