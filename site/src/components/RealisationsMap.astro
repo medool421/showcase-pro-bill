@@ -197,6 +197,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     .realisations__club-tables, .realisations__club-links { justify-content: center; }
   }
   @media (min-width: 640px) { .realisations__clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  /* Tablet, or a narrow window: a square, as Morocco is about as tall as it is wide. A wide, low box cut off its north
+     and its south. As large as the column and the screen's height allow, in the middle. */
+  @media (min-width: 540px) and (max-width: 1023px) {
+    .realisations__map { justify-self: center; inline-size: min(100%, 680px, max(82vh, 440px)); block-size: auto; aspect-ratio: 1; }
+  }
   /* PC: Morocco is about as tall as it is wide, so the map gets that shape (the whole country fits, from Tanger to
      Lagouira) and the chosen city's list sits beside it. */
   @media (min-width: 1024px) {
