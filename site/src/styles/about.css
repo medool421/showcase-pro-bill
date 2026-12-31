@@ -11,12 +11,16 @@
 .about-hero__text .lead { color: var(--ink); }
 .about-hero__caption { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 
-/* The figures: one row, even on a phone. */
-.about-figures { border-block: 1px solid var(--line); }
-.about-figures__list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-8); list-style: none; }
-.about-figures__list li { display: grid; gap: var(--space-1); justify-items: center; align-content: start; text-align: center; }
-.about-figures__value { font-family: var(--font-serif); font-size: 56px; line-height: 56px; font-weight: 500; color: var(--brass-text); font-variant-numeric: lining-nums; }
-.about-figures__label { font-size: 15px; line-height: 20px; color: var(--ink-muted); }
+/* The figures (Figures.astro), between two lines, which draw themselves from the middle as the digits roll. */
+.about-figures { position: relative; padding-block: calc(var(--space-8) + 1px); }
+.about-figures::before, .about-figures::after { content: ""; position: absolute; inset-inline: 0; block-size: 1px; background: var(--line); }
+.about-figures::before { inset-block-start: 0; }
+.about-figures::after { inset-block-end: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .about-figures:has([data-figures="wait"])::before, .about-figures:has([data-figures="wait"])::after { transform: scaleX(0); }
+  .about-figures:has([data-figures="in"])::before, .about-figures:has([data-figures="in"])::after { animation: about-line 1.4s var(--ease-settle) backwards; }
+}
+@keyframes about-line { from { transform: scaleX(0); } }
 
 .about-stories { display: grid; gap: var(--space-16); }
 .about-story { display: grid; gap: var(--space-6); }
@@ -56,6 +60,4 @@
   .about-story:nth-child(even) .about-story__photo { order: 2; }
   .about-story__text { justify-items: start; text-align: start; }
   .about-story__links { justify-content: start; }
-  .about-figures__value { font-size: 72px; line-height: 72px; }
-  .about-figures__label { font-size: 17px; line-height: 24px; }
 }

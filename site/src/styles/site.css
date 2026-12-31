@@ -436,11 +436,6 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   .logos--marquee .logos__list[aria-hidden="true"] { display: none; }
 }
 
-/* Opening hours next to the quote form */
-.quote-hours { display: grid; gap: var(--space-2); padding-block-start: var(--space-6); border-block-start: 1px solid var(--line); }
-.quote-hours__title { color: var(--ink); font: 500 15px/24px var(--font-sans); }
-.quote-hours__list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.quote-hours__list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); }
 /* Phones: two logos a row (two rows for three brands), at full size */
 @media (max-width: 599px) {
   .logos__list { column-gap: var(--space-6); }
@@ -605,12 +600,10 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
   .billes-page .ub-form__title, .billes-page .ub-form__intro, .billes-page .quote-model, .billes-page .ub-form__aside { text-align: center; }
 }
 
-/* "Après votre demande" and "Horaires" (home page and /devis) on phones: centred, numbers kept beside each step. */
+/* "Après votre demande" (home page and /devis) on phones: centred, numbers kept beside each step. */
 @media (max-width: 719px) {
   .quote-aside { justify-items: center; margin-inline: auto; text-align: center; }
   .quote-steps { padding-inline-start: 0; list-style-position: inside; }
-  .quote-hours { inline-size: 100%; justify-items: center; }
-  .quote-hours__list li { flex-direction: column; align-items: center; gap: 0; }
 }
 
 /* Phone menu (#site-menu): every section under the finger or the pointer turns brass on a lighter band (hover, and

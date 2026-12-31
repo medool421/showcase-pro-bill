@@ -112,13 +112,13 @@ Tables, brands, balls, cloths, installations and the pages' own pictures are edi
 - **Structured data** (`src/lib/seo.ts`): the company on every page, breadcrumbs, the tables and the FAQ. It comes from `company.json` and the catalogue, and says only what the pages show.
 - **`/llms.txt`** gives AI assistants the same facts as plain text, in French with an English summary. It rebuilds itself.
 - **`/billard-casablanca`** exists because the company is there. Do not copy it for other cities: Google treats that as spam.
-- **`/a-propos`** counts its figures from the content (clubs, cities, exclusive brands). Its opening photo is the one of Sanity's "Images du site", or an equipped club until there is one. Styles in `src/styles/about.css`.
+- **`/a-propos`** shows how many clubs and cities the company has equipped and how many brands it distributes (`equipped` in `src/data/company.json`, its own figures: the Réalisations map and `/marques` show only some of them). Its opening photo is the one of Sanity's "Images du site", or an equipped club until there is one. Styles in `src/styles/about.css`.
 - **Guides for searches**: `/prix-table-billard-maroc` (what makes the price, never a figure; it describes the quote PDF of `/admin`) and `/quelle-table-de-billard-choisir` (the games side by side). They share `src/styles/guide.css` with the page below.
 - **`/dimensions-table-billard`** gives table and room sizes as text. The rooms come from `src/lib/room.ts`, like the planner's; the FAQ and `/billard-casablanca` repeat three of them by hand: change them together.
 - **Old addresses and caching**: `public/_redirects` sends `/billards` to `/billard` for good, and `public/_headers` lets browsers keep the files in `/_astro/` for a year and sends the safety headers. Cloudflare reads both; `npm run dev` does not.
 - **Photo sizes**: `src/lib/photo-sizes.ts` says how wide a photo is in each grid, so a phone downloads a small file. When a grid in `site.css` changes its number of columns, change it there too.
 - **Addresses have no final slash.** `trailingSlash` in `astro.config.mjs` and `html_handling` in `wrangler.jsonc` go together.
-- **Hours** in `company.json` are written twice, for visitors and for search engines: change both. Name, address and phone must read the same as on the company's Google Business Profile.
+- **Hours** in `company.json` are written twice, for visitors and for search engines: change both. `components/Hours.astro` shows the week from `dayOfWeek`, `opens` and `closes` (a day no line names is « Fermé ») and says whether the company is open now, in UTC, Morocco's time since September 2026 (`src/lib/hours.ts`); `days` and `time` are for `/llms.txt`. Name, address and phone must read the same as on the company's Google Business Profile.
 
 ## Where things are
 

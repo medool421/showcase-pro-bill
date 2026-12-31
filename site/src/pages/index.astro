@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import HomeHero from '../components/HomeHero.astro';
+import Hours from '../components/Hours.astro';
 import Reveal from '../components/Reveal.astro';
 import ProductCard from '../components/ProductCard.astro';
 import RangePlan from '../components/RangePlan.astro';
@@ -14,15 +15,11 @@ import LogoCarousel from '../components/LogoCarousel.astro';
 import { getBrandMarks } from '../lib/brands';
 import { getCatalogue, getRealReferences, REFERENCES_THRESHOLD, brandHref } from '../lib/catalogue';
 import { getCollection } from 'astro:content';
-import { COMPANY, DEMO, PHONE, QUOTE_ENDPOINT, published, quoteHref, SNOOKER_HREF } from '../lib/site';
+import { COMPANY, DEMO, EQUIPPED, PHONE, QUOTE_ENDPOINT, published, quoteHref, SNOOKER_HREF } from '../lib/site';
 
 const { groups } = await getCatalogue();
 const brandMarks = await getBrandMarks();
 
-// Opening hours sit next to the quote form. Until company.json confirms them they show marked "À confirmer" in demo
-// mode and are left out of the live site.
-const hoursConfirmed = Boolean(COMPANY.confirmed?.hours);
-const showHours = COMPANY.hours.length > 0 && (hoursConfirmed || DEMO);
 // Snooker gets one card for every brand and size, to its own page.
 const snookerGroups = groups.filter((g) => g.type === 'snooker');
 const snookerBrands = [...new Set(snookerGroups.map((g) => g.brand.data.name))];
@@ -103,7 +100,7 @@ const quoteDark = !showReferences;
       <div class="container">
         <Reveal class="section__head">
           <h2 id="realisations-title" class="title">Réalisations</h2>
-          <p class="lead">Les clubs et salles équipés par Pro Billard partout au Maroc. Choisissez une ville sur la carte ou dans la liste pour les découvrir.</p>
+          <p class="lead">Pro Billard a équipé plus de {EQUIPPED.clubs} clubs et salles dans plus de {EQUIPPED.cities} villes du Maroc, et déjà livré {EQUIPPED.abroad}. Choisissez une ville sur la carte ou dans la liste pour découvrir quelques clubs du Maroc.</p>
         </Reveal>
         <RealisationsMap references={references} allHref="/realisations" />
       </div>
@@ -121,15 +118,7 @@ const quoteDark = !showReferences;
             <li>Nous vous proposons les modèles adaptés et un devis détaillé.</li>
             <li>Livraison et installation sur place, à la date convenue.</li>
           </ol>
-          {showHours && (
-            <div class="quote-hours">
-              <h3 class="quote-hours__title">Horaires</h3>
-              <ul class="quote-hours__list">
-                {COMPANY.hours.map((h) => <li><span>{h.days}</span> <span>{h.time}</span></li>)}
-              </ul>
-              {!hoursConfirmed && <p class="spec-tbc">À confirmer</p>}
-            </div>
-          )}
+          <Hours />
         </aside>
       </div>
     </div>

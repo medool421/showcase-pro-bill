@@ -65,7 +65,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 
   <div class="realisations__panel" data-panel>
     <div class="realisations__cities" data-cities>
-      <H class="heading">Nos clubs par ville</H>
+      <H class="heading">Quelques-uns de nos clubs, par ville</H>
       <ul class="realisations__city-list">
         {byCity.map((c) => {
           const logos = c.items.flatMap((p) => p.logo ? [p.logo] : []).slice(0, LOGOS);
@@ -98,7 +98,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     <p class="ub-sr" aria-live="polite" data-live></p>
   </div>
 
-  {allHref && <div class="realisations__all"><Button variant="secondary" href={allHref}>Voir toutes les réalisations</Button></div>}
+  {allHref && <div class="realisations__all"><Button variant="secondary" href={allHref}>Voir nos réalisations</Button></div>}
 </div>
 
 <style is:global>

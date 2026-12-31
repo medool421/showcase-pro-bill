@@ -3,19 +3,22 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import RealisationsMap from '../components/RealisationsMap.astro';
 import CtaBlock from '../components/CtaBlock.astro';
-import { published, quoteHref } from '../lib/site';
+import Figures from '../components/Figures.astro';
+import { EQUIPPED, published, quoteHref } from '../lib/site';
 
 const references = published(await getCollection('references')).sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order);
 const cities = [...new Set(references.map((r) => r.data.city))].sort((a, b) => a.localeCompare(b, 'fr'));
+const figures = [{ value: EQUIPPED.clubs, over: true, label: 'clubs équipés' }, { value: EQUIPPED.cities, over: true, label: 'villes du Maroc' }];
 ---
 <Base title="Clubs de billard équipés au Maroc" crumbs={[{ label: 'Réalisations', href: '/realisations' }]}
-  description={`Les clubs de billard et de snooker équipés par Pro Billard au Maroc${cities.length > 1 ? ` : ${cities.slice(0, -1).join(', ')} et ${cities.at(-1)}` : ''}.`}
-  more={['Choisissez une ville pour les découvrir.']}>
-  <div class="page-head">
+  description={`Pro Billard a équipé plus de ${EQUIPPED.clubs} clubs de billard et de snooker dans plus de ${EQUIPPED.cities} villes du Maroc${cities.length > 1 ? `, dont ${cities.slice(0, -1).join(', ')} et ${cities.at(-1)}` : ''}.`}
+  more={['Quelques-uns sur la carte.']}>
+  <div class="page-head realisations-head">
     <div class="container">
       <div class="page-head__inner">
         <h1 class="display">Clubs de billard équipés au Maroc</h1>
-        <p class="lead">Les clubs et salles équipés par Pro Billard partout au Maroc. Choisissez une ville sur la carte ou dans la liste pour les découvrir.</p>
+        <p class="lead">Pro Billard a équipé plus de {EQUIPPED.clubs} clubs et salles dans plus de {EQUIPPED.cities} villes du Maroc, et déjà livré {EQUIPPED.abroad}. Choisissez une ville sur la carte ou dans la liste pour découvrir quelques clubs du Maroc.</p>
+        <Figures items={figures} class="figures--head" />
       </div>
     </div>
   </div>
@@ -33,3 +36,8 @@ const cities = [...new Set(references.map((r) => r.data.city))].sort((a, b) => a
   <CtaBlock title="Votre salle, la prochaine ?" text="Décrivez votre projet : un conseiller vous rappelle." href={quoteHref()}
     secondary={{ label: 'Les tables par établissement', href: '/solutions' }} />
 </Base>
+
+<style>
+  /* On a phone the opening is centred, like the figures under it. */
+  @media (max-width: 899.98px) { .realisations-head .page-head__inner { margin-inline: auto; text-align: center; } }
+</style>

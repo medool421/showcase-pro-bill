@@ -14,10 +14,14 @@ export const COMPANY = company as {
   heroPhoto?: { src: string; srcPortrait?: string; alt: string; width: number; height: number };
   /** Not shown anywhere until confirmed marks them true. */
   yearsExperience?: number | null; deliveryArea?: string | null;
+  /** All it has equipped, a figure given by the company: more than so many clubs, in more than so many cities, and more
+   *  than so many brands distributed. Réalisations and /marques show only some of them, so never count their entries as the total. */
+  equipped: { clubs: number; cities: number; brands: number; abroad: string };
   /** Facts the company has checked. Unconfirmed ones are marked in demo mode and left out of the live home page. */
   confirmed?: { address?: boolean; hours?: boolean; whatsapp?: boolean; yearsExperience?: boolean; deliveryArea?: boolean };
 };
 export const PHONE = COMPANY.phone;
+export const EQUIPPED = COMPANY.equipped;
 
 export const SITE_NAME = 'Pro Billard';
 

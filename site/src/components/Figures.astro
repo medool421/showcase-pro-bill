@@ -1,0 +1,63 @@
+---
+// The company in figures, one row even on a phone, or two rows of two when there are four
+// (À propos, Réalisations). A figure given as `over` reads "+65": more than 65.
+// animate: the digits roll into place when the figures come into view (lib/figures.ts).
+interface Props { items: { value: number; label: string; over?: boolean }[]; label?: string; class?: string; animate?: boolean }
+const { items, label = 'Pro Billard en chiffres', class: extra, animate = false } = Astro.props;
+---
+<ul class:list={['figures', { 'figures--four': items.length === 4 }, extra]} aria-label={label} data-figures={animate ? '' : undefined}>
+  {items.map((f, i) => (
+    <li style={animate ? `--figure: ${i}` : undefined}>
+      <span class="figures__value">{f.over ? <><span class="ub-sr">Plus de </span><span class="figures__plus" aria-hidden="true">+</span></> : ''}<span data-count>{f.value}</span></span>
+      <span class="figures__label">{f.label}</span>
+    </li>
+  ))}
+</ul>
+
+<script>
+  import { onPage } from '../lib/page';
+  import { setUpFigures } from '../lib/figures';
+  onPage('figures', setUpFigures);
+</script>
+
+<style is:global>
+  .figures { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  .figures li { display: grid; gap: var(--space-1); justify-items: center; align-content: start; text-align: center; }
+  .figures__value { font-family: var(--font-serif); font-size: 56px; line-height: 56px; font-weight: 500; color: var(--brass-text); font-variant-numeric: lining-nums; }
+  .figures__label { font-size: 15px; line-height: 20px; color: var(--ink-muted); }
+  @media (max-width: 599.98px) {
+    .figures--four { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-4); }
+  }
+  /* Under a page's opening text. */
+  .figures--head { margin-block-start: var(--space-4); }
+  @media (min-width: 900px) {
+    .figures--head { justify-content: start; grid-auto-columns: max-content; gap: var(--space-12); }
+    .figures--head li { justify-items: start; text-align: start; }
+    .figures__value { font-size: 72px; line-height: 72px; }
+    .figures__label { font-size: 17px; line-height: 24px; }
+  }
+
+  /* The entrance. Each figure starts a little after the one before it (--figure); within one, the units stop last.
+     No kerning, so the digits stand at the same place in the reels and in the plain text. */
+  .figures[data-figures] [data-count] { font-kerning: none; }
+  .figures { --figure-delay: calc(var(--figure, 0) * 140ms); }
+  .figures__digit { position: relative; display: inline-block; }
+  .figures__digit > :first-child { opacity: 0; }
+  /* The window a reel turns in: wider than its digit, as the others may be, with soft edges above and below. */
+  .figures__reel { position: absolute; inset-block: -.06em; inset-inline: -.25em; overflow: hidden; text-align: center;
+    -webkit-mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+  .figures__reel > span { display: block; margin-block: .06em; }
+  .figures__reel > span > span { display: block; block-size: 1em; line-height: 1em; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Hidden until the script takes over; if it never does, shown after 2 s. */
+    html.js .figures[data-figures=""] li { animation: figures-show .3s 2s backwards; }
+    .figures[data-figures="wait"] li { opacity: 0; }
+    .figures[data-figures="in"] .figures__reel > span { animation: figures-roll 1.7s cubic-bezier(.2, .75, .2, 1) var(--figure-delay) both; }
+    .figures[data-figures="in"] .figures__digit:last-child .figures__reel > span { animation-duration: 2.1s; }
+    .figures[data-figures="in"] .figures__value { animation: figures-show .5s ease-out var(--figure-delay) backwards; }
+    .figures[data-figures="in"] .figures__label { animation: reveal-rise .9s var(--ease-settle) calc(var(--figure-delay) + 350ms) backwards; }
+  }
+  @keyframes figures-roll { to { transform: translateY(var(--reel-end)); } }
+  @keyframes figures-show { from { opacity: 0; } }
+  @media print { .figures[data-figures] li { opacity: 1; animation: none; } }
+</style>

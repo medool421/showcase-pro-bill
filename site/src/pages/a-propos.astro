@@ -1,14 +1,16 @@
 ---
 // /a-propos: who Pro Billard is, shown rather than told: a room it has equipped, its brands, how a project goes, where it
-// is. Every figure is counted from the content, and the opening photo is a club's own (Réalisations). Nothing the company has
-// not confirmed is written here: what is missing is in ToProvide (demo mode).
+// is. The clubs, cities and brands are the company's own figures (src/data/company.json), and the opening photo is a
+// club's own (Réalisations). Nothing the company has not confirmed is written here: what is missing is in ToProvide (demo mode).
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
+import Hours from '../components/Hours.astro';
 import Reveal from '../components/Reveal.astro';
 import PhotoFrame from '../components/PhotoFrame.astro';
+import Figures from '../components/Figures.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import ToProvide from '../components/ToProvide.astro';
-import { COMPANY, SITE_NAME, quoteHref, telHref } from '../lib/site';
+import { COMPANY, EQUIPPED, SITE_NAME, quoteHref, telHref } from '../lib/site';
 import { SITE_IMAGES } from '../lib/site-images';
 import { SIZES } from '../lib/photo-sizes';
 import { brandHref, getCatalogue, getRealReferences } from '../lib/catalogue';
@@ -23,7 +25,6 @@ const own = brands.find((b) => b.data.own);
 /** The exclusive brands are shown by their logos, our own brand by its table. */
 const exclusiveLogos = (await getBrandMarks()).flatMap((m) => (exclusiveBrands.some((b) => b.id === m.id) && m.logo ? m.logo : []));
 const references = await getRealReferences();
-const cities = [...new Set(references.map((r) => r.data.city))].sort((a, b) => a.localeCompare(b, 'fr'));
 const tablePhoto = (test: (p: (typeof products)[number]) => boolean) => products.find((p) => p.data.images[0] && test(p))?.data.images[0];
 
 // The opening photo: the one chosen in Sanity (Images du site), or an equipped club: a wide photo on a computer, an
@@ -36,8 +37,9 @@ const heroClub = SITE_IMAGES.about ? undefined : wide?.club;
 const heroPhone = SITE_IMAGES.about ? undefined : upright?.image;
 
 const figures = [
-  ...(references.length > 1 ? [{ value: references.length, label: 'clubs équipés' }] : []),
-  ...(cities.length > 1 ? [{ value: cities.length, label: 'villes du Maroc' }] : []),
+  { value: EQUIPPED.clubs, over: true, label: 'clubs équipés' },
+  { value: EQUIPPED.cities, over: true, label: 'villes du Maroc' },
+  { value: EQUIPPED.brands, over: true, label: 'marques distribuées' },
   ...(exclusiveBrands.length > 1 ? [{ value: exclusiveBrands.length, label: 'marques en exclusivité' }] : []),
 ];
 
@@ -65,7 +67,7 @@ const steps = [
 const c = COMPANY;
 ---
 <Base title="À propos : distributeur de tables de billard au Maroc" crumbs={[{ label: 'À propos', href: '/a-propos' }]}
-  description={`${SITE_NAME}, à ${c.city} : tables de billard et de snooker pour clubs, salles de jeux, hôtels et cafés.${exclusive ? ` Distributeur exclusif de ${exclusive} au Maroc.` : ''}${references.length > 1 ? ` ${references.length} clubs équipés.` : ''}`}>
+  description={`${SITE_NAME}, à ${c.city} : tables de billard et de snooker pour clubs, salles de jeux, hôtels et cafés.${exclusive ? ` Distributeur exclusif de ${exclusive} au Maroc.` : ''} Plus de ${EQUIPPED.clubs} clubs équipés.`}>
   <div class="about-page">
   <section class="about-hero" data-theme="dark" aria-labelledby="about-title">
     <div class="about-hero__inner">
@@ -77,19 +79,15 @@ const c = COMPANY;
       )}
       <div class="about-hero__text">
         <h1 id="about-title" class="display">Nous équipons les salles de billard du Maroc</h1>
-        <p class="lead">Depuis {c.city}, {SITE_NAME} fournit, livre et installe des tables de billard et de snooker professionnelles. Toutes sont en ardoise.</p>
+        <p class="lead">Depuis {c.city}, {SITE_NAME} fournit, livre et installe des tables de billard et de snooker professionnelles. Nous sommes parmi les plus grands fournisseurs de billard d’Afrique, avec des tables déjà livrées {EQUIPPED.abroad}.</p>
         {heroClub && <p class="about-hero__caption">Photo : {heroClub.data.venue}, {heroClub.data.city}</p>}
       </div>
     </div>
   </section>
 
-  {figures.length > 1 && (
-    <section class="about-figures" aria-label="Pro Billard en chiffres">
-      <ul class="container about-figures__list">
-        {figures.map((f) => <li><span class="about-figures__value">{f.value}</span> <span class="about-figures__label">{f.label}</span></li>)}
-      </ul>
-    </section>
-  )}
+  <section class="about-figures" aria-label="Pro Billard en chiffres">
+    <div class="container"><Figures items={figures} label="Chiffres" animate /></div>
+  </section>
 
   <section class="section" aria-label="Nos marques">
     <div class="container about-stories">
@@ -132,11 +130,13 @@ const c = COMPANY;
           {c.mapUrl && <Button variant="ghost" href={c.mapUrl} rel="noopener" icon="arrow">Voir l’itinéraire</Button>}
         </div>
       </Reveal>
-      <dl class="ub-specs about-find">
-        {c.address.length > 0 && <div class="ub-specs__row"><dt>Adresse</dt><dd>{c.address.map((l) => <span class="contact__line">{l}</span>)}</dd></div>}
-        {c.confirmed?.hours && <div class="ub-specs__row"><dt>Horaires</dt><dd>{c.hours.map((h) => <span class="contact__line">{h.days} : {h.time}</span>)}</dd></div>}
-        {c.phone && <div class="ub-specs__row"><dt>Téléphone</dt><dd><a class="ub-link" href={telHref(c.phone)}>{c.phone}</a></dd></div>}
-      </dl>
+      <div class="contact__details">
+        <dl class="ub-specs about-find">
+          {c.address.length > 0 && <div class="ub-specs__row"><dt>Adresse</dt><dd>{c.address.map((l) => <span class="contact__line">{l}</span>)}</dd></div>}
+          {c.phone && <div class="ub-specs__row"><dt>Téléphone</dt><dd><a class="ub-link" href={telHref(c.phone)}>{c.phone}</a></dd></div>}
+        </dl>
+        <Hours />
+      </div>
       <ToProvide items={['L’histoire de l’entreprise : année de création, fondateurs, étapes', 'L’équipe : effectif, métiers (conseil, pose, atelier)', 'L’adresse : est-ce un showroom à visiter ?']} />
     </div>
   </section>

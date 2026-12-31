@@ -5,7 +5,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { fullName, getCatalogue, getRealReferences, productHref, type Product } from '../lib/catalogue';
 import { absolute, tableKind } from '../lib/seo';
-import { COMPANY as c, DEMO, SITE_NAME } from '../lib/site';
+import { COMPANY as c, DEMO, EQUIPPED, SITE_NAME } from '../lib/site';
 
 export const GET: APIRoute = async () => {
   const { products, brands, brandOf } = await getCatalogue();
@@ -39,6 +39,7 @@ export const GET: APIRoute = async () => {
     link('Réalisations', '/realisations'), link('Marques', '/marques'), link('Équiper un établissement', '/solutions'), link('Quelle table de billard choisir', '/quelle-table-de-billard-choisir'), link('Prix d’une table de billard au Maroc', '/prix-table-billard-maroc'), link('Dimensions des tables et des salles', '/dimensions-table-billard'), link('Questions fréquentes', '/faq'), '',
     '## Tables', '', ...products.filter((p) => !p.data.discontinued).map(table), '',
     ...(references.length ? ['## Clubs équipés au Maroc', '',
+      `Plus de ${EQUIPPED.clubs} clubs équipés dans plus de ${EQUIPPED.cities} villes, et des tables déjà livrées ${EQUIPPED.abroad}. Quelques clubs du Maroc :`, '',
       ...cities.map((city) => `- ${city} : ${references.filter((r) => r.data.city === city).map((r) => r.data.venue).join(', ')}`), ''] : []),
     '## Questions fréquentes', '',
     ...faq.flatMap((e) => [`### ${e.data.question}`, '', e.data.answer, '']),

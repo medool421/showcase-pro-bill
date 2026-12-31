@@ -1,0 +1,77 @@
+---
+// The opening hours, one line per day, with "Ouvert, jusqu'à 18 h" or "Fermé, ouvre demain à 9 h" above and today's
+// line brought forward. The pages are static, so the status and today's line are set in the browser (lib/hours.ts);
+// without JavaScript the week alone shows. Until company.json confirms the hours they show in demo mode only.
+import { COMPANY, DEMO } from '../lib/site';
+import { hourLabel, weekOf } from '../lib/hours';
+
+const confirmed = Boolean(COMPANY.confirmed?.hours);
+const week = weekOf(COMPANY.hours);
+const order = [1, 2, 3, 4, 5, 6, 0];
+const show = week.some((d) => d.opens) && (confirmed || DEMO);
+---
+{show && (
+  <div class="hours" data-hours={JSON.stringify(week)}>
+    <h3 class="hours__title">Horaires</h3>
+    <p class="hours__status" data-hours-status></p>
+    <ul class="hours__week">
+      {order.map((i) => {
+        const d = week[i];
+        return (
+          <li data-hours-day={i} class:list={{ 'hours__day--closed': !d.opens }}>
+            <span>{d.name}</span>
+            <span class="hours__time">{d.opens && d.closes ? `${hourLabel(d.opens)} – ${hourLabel(d.closes)}` : 'Fermé'}</span>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="hours__note">Les horaires peuvent changer les jours fériés et pendant le ramadan : appelez avant de venir.</p>
+    {!confirmed && <p class="spec-tbc">À confirmer</p>}
+  </div>
+)}
+
+<script>
+  import { onPage } from '../lib/page';
+  import { statusAt, type Day } from '../lib/hours';
+
+  onPage('hours', (signal) => {
+    const blocks = [...document.querySelectorAll<HTMLElement>('[data-hours]')];
+    if (!blocks.length) return;
+    const update = () => blocks.forEach((block) => {
+      const status = statusAt(JSON.parse(block.dataset.hours!) as Day[], new Date());
+      const line = block.querySelector<HTMLElement>('[data-hours-status]');
+      if (!status || !line) return;
+      if (line.textContent !== status.text) line.textContent = status.text;
+      line.dataset.open = String(status.open);
+      block.querySelectorAll<HTMLElement>('[data-hours-day]').forEach((row) => {
+        if (Number(row.dataset.hoursDay) === status.day) row.setAttribute('aria-current', 'date');
+        else row.removeAttribute('aria-current');
+      });
+    });
+    update();
+    const timer = setInterval(update, 30_000);
+    signal.addEventListener('abort', () => clearInterval(timer));
+    // Back on a tab left open: a phone stops the timer meanwhile.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); }, { signal });
+  });
+</script>
+
+<style>
+  .hours { --hours-open: #3a9d6b; display: grid; gap: var(--space-3); padding-block-start: var(--space-6); border-block-start: 1px solid var(--line); }
+  .hours__title { color: var(--ink); font: 500 15px/24px var(--font-sans); }
+  /* Its height is kept before the script fills it. */
+  .hours__status { display: flex; align-items: center; gap: var(--space-3); min-block-size: 28px; color: var(--ink); font-size: 17px; line-height: 28px; }
+  .hours__status[data-open]::before { content: ''; flex: none; inline-size: 8px; block-size: 8px; margin-inline-start: 4px; border-radius: 50%; background: var(--ink-muted); }
+  .hours__status[data-open="true"]::before { background: var(--hours-open); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hours-open) 25%, transparent); }
+  .hours__week { margin: 0; padding: 0; list-style: none; color: var(--ink-muted); font-size: 17px; line-height: 28px; }
+  .hours__week li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: 6px; border-block-end: 1px solid var(--line); }
+  .hours__week li:last-child { border-block-end: 0; }
+  .hours__time { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hours__day--closed .hours__time { color: inherit; }
+  .hours__week li[aria-current], .hours__week li[aria-current] .hours__time { color: var(--brass-text); font-weight: 500; }
+  .hours__note { color: var(--ink-muted); font-size: 15px; line-height: 24px; }
+  @media (max-width: 719px) {
+    .hours { inline-size: 100%; max-inline-size: 26rem; margin-inline: auto; text-align: center; }
+    .hours__status { justify-content: center; }
+  }
+</style>
