@@ -5,7 +5,7 @@ import type { APIRoute } from 'astro';
 import { getBallBrands, ballSetHref } from '../lib/balls';
 import { clothHref, getClothBrands } from '../lib/cloths';
 import { getFaq } from '../lib/faq';
-import { cardPrice, priceText, tableOffer, type Offer } from '../lib/offer';
+import { cardPrice, noteAfter, priceText, tableOffer, type Offer } from '../lib/offer';
 import { fullName, getCatalogue, getRealReferences, productHref, type Product } from '../lib/catalogue';
 import { getCityPages } from '../lib/cities';
 import { absolute, tableKind } from '../lib/seo';
@@ -23,7 +23,7 @@ export const GET: APIRoute = async () => {
   const names = brands.map((b) => b.data.name).join(', ');
   const cities = [...new Set(references.map((r) => r.data.city))];
   const link = (label: string, path: string, text?: string) => `- [${label}](${absolute(path)})${text ? `: ${text}` : ''}`;
-  const table = (p: Product) => link(fullName(p, brandOf(p)), productHref(p), [p.data.price ? `${tableKind(p)}, ${cardPrice(tableOffer(p.data))}` : tableKind(p), p.data.summary].filter(Boolean).join('. '));
+  const table = (p: Product) => link(fullName(p, brandOf(p)), productHref(p), [p.data.price ? `${tableKind(p)}, ${cardPrice(tableOffer(p.data))}${noteAfter(p.data)}` : tableKind(p), p.data.summary].filter(Boolean).join('. '));
 
   const price = (o: Offer) => (o.price ? [priceText(o), o.priceFor].filter(Boolean).join(' ') : 'sur devis');
   const accessories = [

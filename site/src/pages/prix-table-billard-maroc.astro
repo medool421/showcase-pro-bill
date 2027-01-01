@@ -4,7 +4,7 @@
 import Base from '../layouts/Base.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import { quoteHref } from '../lib/site';
-import { cardPrice, fromPrice, priceText, tableOffer } from '../lib/offer';
+import { cardPrice, fromPrice, noteAfter, priceText, tableOffer } from '../lib/offer';
 import { getPricedTables } from '../lib/catalogue';
 import { getBallBrands, ballSetHref } from '../lib/balls';
 import { clothHref, getClothBrands } from '../lib/cloths';
@@ -51,7 +51,7 @@ const factors = [
         <div class="size-guide">
           <table class="ub-spec__table">
             <thead><tr><th scope="col">Table</th><th scope="col">Prix</th></tr></thead>
-            <tbody>{tables.map((t) => <tr><th scope="row"><a class="ub-link" href={t.href}>{t.name}</a>, {t.kind} {t.size}</th><td>{cardPrice(tableOffer(t.product.data))}{t.product.data.priceNote && `, ${t.product.data.priceNote}`}</td></tr>)}</tbody>
+            <tbody>{tables.map((t) => <tr><th scope="row"><a class="ub-link" href={t.href}>{t.name}</a>, {t.kind} {t.size}</th><td>{cardPrice(tableOffer(t.product.data))}{noteAfter(t.product.data)}</td></tr>)}</tbody>
           </table>
           <p><a class="ub-link" href="/billard">Voir toutes les tables</a></p>
         </div>

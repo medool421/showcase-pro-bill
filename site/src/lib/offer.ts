@@ -12,6 +12,9 @@ export const priceText = ({ price }: Offer) => price && `${price.toLocaleString(
 /** On a card: "550 DH", or "Dès 750 DH" when it is a lowest price, or for one size or use only (the page says which). */
 export const cardPrice = (o: Offer) => (o.price && (o.priceFor || o.priceFrom) ? `Dès ${priceText(o)}` : priceText(o));
 
+/** What a price holds or not, to follow it in a sentence: ", livraison et installation comprises à Casablanca", or nothing. */
+export const noteAfter = ({ priceNote }: Offer) => (priceNote ? `, ${priceNote[0].toLowerCase()}${priceNote.slice(1).replace(/\.$/, '')}` : '');
+
 /** The lowest price of a list, "dès 550 DH", or "sur devis" when none has one. */
 export function fromPrice(offers: Offer[]) {
   const prices = offers.flatMap((o) => o.price ?? []);

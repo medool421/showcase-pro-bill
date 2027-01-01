@@ -23,6 +23,8 @@ const { product, brand } = Astro.props;
 const p = product.data;
 const name = fullName(product, brand);
 const offer = tableOffer(p);
+/** Next to a price, what it holds: "partout au Maroc" there would read as included in it. */
+const deliverySentence = p.price && p.priceNote ? `${p.priceNote.replace(/\.$/, '')}.` : 'Livraison et installation partout au Maroc.';
 /** For the description under Google's link: "Prix : 1 200 DH.", "Prix dès 1 200 DH." or "Prix sur devis." */
 const priceSentence = p.price ? `Prix${p.priceFrom ? ' ' : ' : '}${cardPrice(offer)!.replace('Dès', 'dès')}.` : 'Prix sur devis.';
 /** The cloth colours this table's preview offers. */
@@ -45,7 +47,7 @@ const facts = [
 ---
 <Base title={`${name} : ${tableKind(product)} au Maroc`} image={p.images[0]} jsonLd={[tableLd(product, brand)]}
   description={p.summary ? `${name}, ${tableKind(product)} au Maroc. ${p.summary}` : `${name}, ${tableKind(product)}, livrée et installée partout au Maroc. ${priceSentence}`}
-  more={p.price ? [priceSentence, 'Livraison et installation partout au Maroc.'] : ['Livraison et installation partout au Maroc.', priceSentence]}
+  more={p.price ? [priceSentence, deliverySentence] : [deliverySentence, priceSentence]}
   crumbs={[
     p.type === 'snooker' ? { label: 'Snooker', href: SNOOKER_HREF } : { label: 'Billard', href: '/billard' },
     { label: brand.data.name, href: brandHref(p.type, brand.id) },
