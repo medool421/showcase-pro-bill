@@ -70,22 +70,26 @@ const facts = [
       <div class="product__body">
         <div class="product__media">
           <div class="product__photo" data-gallery>
-            <div class="gallery__track" data-gallery-track>
-              {(photos.length ? photos : [undefined]).map((photo, i) => (
-                <div class="gallery__slide" data-gallery-slide>
-                  <PhotoFrame image={photo} alt={name} ratio="4/3" priority={i === 0} sizes={SIZES.main}
-                    hint="La table montée, vue de trois quarts, en lumière de salle."
-                    tint={photo?.tint} tintColour={startCloth?.hex} />
-                  {photo && (
-                    <button type="button" class="photo-zoom__open" data-zoom-open aria-haspopup="dialog">
-                      <span class="ub-sr">{photos.length > 1 ? `Agrandir la photo ${i + 1}` : 'Agrandir la photo'}</span>
-                      <span class="photo-zoom__chip" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"></path></svg>
-                      </span>
-                    </button>
-                  )}
-                </div>
-              ))}
+            <div class="gallery__view">
+              <div class="gallery__track" data-gallery-track>
+                {(photos.length ? photos : [undefined]).map((photo, i) => (
+                  <div class="gallery__slide" data-gallery-slide>
+                    <PhotoFrame image={photo} alt={name} ratio="4/3" priority={i === 0} sizes={SIZES.main}
+                      hint="La table montée, vue de trois quarts, en lumière de salle."
+                      tint={photo?.tint} tintColour={startCloth?.hex} />
+                    {photo && (
+                      <button type="button" class="photo-zoom__open" data-zoom-open aria-haspopup="dialog">
+                        <span class="ub-sr">{photos.length > 1 ? `Agrandir la photo ${i + 1}` : 'Agrandir la photo'}</span>
+                        <span class="photo-zoom__chip" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"></path></svg>
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {/* On phones: how many photos there are to swipe through. The small photos below say it to screen readers. */}
+              {photos.length > 1 && <span class="gallery__count" data-gallery-count aria-hidden="true">1 / {photos.length}</span>}
             </div>
             {photos.length > 1 && (
               <div class="gallery__thumbs" role="group" aria-label="Photos de la table">
@@ -206,13 +210,57 @@ const facts = [
     const slides = [...document.querySelectorAll<HTMLElement>('[data-gallery-slide]')];
     const thumbs = [...document.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')];
     const current = () => (track ? Math.round(track.scrollLeft / (track.clientWidth || 1)) : 0);
-    const goTo = (i: number) => track?.scrollTo({ left: i * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const goTo = (i: number, behavior: ScrollBehavior = calm ? 'auto' : 'smooth') => track?.scrollTo({ left: i * track.clientWidth, behavior });
     thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => goTo(i)));
     if (track && thumbs.length) {
+      const count = document.querySelector<HTMLElement>('[data-gallery-count]');
       track.addEventListener('scroll', () => {
         const at = current();
+        if (count) count.textContent = `${at + 1} / ${slides.length}`;
         thumbs.forEach((thumb, i) => (i === at ? thumb.setAttribute('aria-current', 'true') : thumb.removeAttribute('aria-current')));
       }, { passive: true });
+
+      // A mouse drags the photos too (a finger scrolls them natively). Past a few pixels it is a drag, not a click on the
+      // zoom button under it; the snapping waits until the photo has settled.
+      let from: { x: number; left: number; at: number } | null = null, dragged = false, settle = 0;
+      track.addEventListener('dragstart', (e) => e.preventDefault());
+      track.addEventListener('pointerdown', (e) => {
+        dragged = false;
+        if (e.pointerType === 'mouse' && e.button === 0) from = { x: e.clientX, left: track.scrollLeft, at: current() };
+      });
+      addEventListener('pointermove', (e) => {
+        if (!from || (!dragged && Math.abs(e.clientX - from.x) < 6)) return;
+        if (!dragged) { dragged = true; clearTimeout(settle); track.style.scrollSnapType = 'none'; }
+        track.scrollLeft = from.left + from.x - e.clientX;
+      }, { signal });
+      const release = (e: PointerEvent) => {
+        if (from && dragged) {
+          const moved = from.x - e.clientX, step = Math.abs(moved) > track.clientWidth * 0.12 ? Math.sign(moved) : 0;
+          goTo(Math.min(slides.length - 1, Math.max(0, from.at + step)));
+          settle = window.setTimeout(() => { track.style.scrollSnapType = ''; }, 600);
+        }
+        from = null;
+      };
+      addEventListener('pointerup', release, { signal });
+      addEventListener('pointercancel', release, { signal });
+      track.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, { capture: true });
+
+      // On a phone, once per visit, the photo slides aside for a moment to show that another one follows.
+      const HINTED = 'pb-gallery-hint';
+      const seen = () => { try { return sessionStorage.getItem(HINTED) !== null; } catch { return true; } };
+      if (!calm && matchMedia('(max-width: 719px)').matches && !seen()) {
+        const done = () => { observer.disconnect(); clearTimeout(timer); track.classList.remove('is-hinting'); try { sessionStorage.setItem(HINTED, '1'); } catch { /* private browsing */ } };
+        let timer = 0;
+        const observer = new IntersectionObserver(([entry]) => {
+          clearTimeout(timer);
+          if (entry.isIntersecting) timer = window.setTimeout(() => { observer.disconnect(); track.classList.add('is-hinting'); }, 900);
+        }, { threshold: 0.7 });
+        observer.observe(track);
+        track.addEventListener('animationend', done, { once: true });
+        track.addEventListener('pointerdown', done, { once: true });
+        signal.addEventListener('abort', () => { observer.disconnect(); clearTimeout(timer); });
+      }
     }
 
     // Cloth colour preview: the chosen swatch recolours the cloth layer over every photo and names the colour. On a photo
@@ -231,13 +279,14 @@ const facts = [
 
     // Photo zoom: the photo opens full screen (with the cloth colour chosen). A tap or click zooms in on that point; the
     // zoomed photo then pans with a finger (the stage scrolls natively) or follows the mouse. Another tap zooms back out.
-    // Escape, the close button or the backdrop close it.
+    // While the whole photo fits, a swipe (or the arrow keys) goes to the next or previous one, and the page's own gallery
+    // follows. Escape, the close button or the backdrop close it.
     const dialog = document.querySelector<HTMLDialogElement>('[data-zoom-dialog]');
     const stage = dialog?.querySelector<HTMLElement>('[data-zoom-stage]');
     const hint = dialog?.querySelector<HTMLElement>('[data-zoom-hint]');
     const openers = document.querySelectorAll<HTMLButtonElement>('[data-zoom-open]');
     if (dialog && stage && openers.length) {
-      let opener = openers[0];
+      let at = 0;
       const ZOOM = 3;
       const touch = matchMedia('(hover: none)').matches;
       const verb = touch ? 'Touchez' : 'Cliquez';
@@ -260,29 +309,78 @@ const facts = [
         const py = y === undefined ? box.height / 2 : y - box.top;
         stage.scrollLeft = frame.offsetLeft + fx * width - px;
         stage.scrollTop = frame.offsetTop + fy * width * 0.75 - py;
-        if (hint) hint.textContent = on ? `${verb} à nouveau pour revenir` : `${verb} la photo pour zoomer`;
+        const place = openers.length > 1 ? `${at + 1} / ${openers.length} · ` : '';
+        if (hint) hint.textContent = place + (on ? `${verb} à nouveau pour revenir` : `${verb} la photo pour zoomer`);
       };
-      for (const button of openers) button.addEventListener('click', () => {
-        const source = button.closest('[data-gallery-slide]')?.querySelector<HTMLElement>('.ub-photo__frame');
-        if (!source) return;
-        opener = button;
-        frame = source.cloneNode(true) as HTMLElement;
-        frame.removeAttribute('style');
-        // The enlarged view loads the photo's largest size.
-        frame.querySelectorAll('img').forEach((img) => { img.sizes = '300vw'; img.loading = 'eager'; });
-        showCloth(frame);
+      /** The enlarged photos made so far; the next and previous ones are made ahead, so that they are loaded when swiped to. */
+      const frames = new Map<number, HTMLElement>();
+      const frameOf = (i: number) => {
+        const source = openers[i]?.closest('[data-gallery-slide]')?.querySelector<HTMLElement>('.ub-photo__frame');
+        if (!source) return null;
+        let copy = frames.get(i);
+        if (!copy) {
+          copy = source.cloneNode(true) as HTMLElement;
+          copy.removeAttribute('style');
+          // The enlarged view loads the photo's largest size.
+          copy.querySelectorAll('img').forEach((img) => { img.sizes = '300vw'; img.loading = 'eager'; });
+          showCloth(copy);
+          frames.set(i, copy);
+        }
+        return copy;
+      };
+      const showPhoto = (i: number) => {
+        const next = frameOf(i);
+        if (!next) return;
+        at = i;
+        frame = next;
+        frame.style.transform = '';
         stage.replaceChildren(frame);
-        dialog.showModal();
         setZoom(false);
+        frameOf(i + 1); frameOf(i - 1);
+      };
+      openers.forEach((button, i) => button.addEventListener('click', () => { dialog.showModal(); showPhoto(i); }));
+
+      /** To the next (1) or previous (-1) photo: this one leaves, the other comes from the other side. */
+      let moving = false;
+      const turn = async (step: number, dx = 0) => {
+        if (!frame || moving) return;
+        const target = at + step, width = stage.clientWidth;
+        const back = !openers[target] || step === 0;
+        moving = true;
+        const leaving = frame;
+        const to = back ? 'translateX(0)' : `translateX(${-step * width}px)`;
+        await leaving.animate([{ transform: `translateX(${dx}px)` }, { transform: to }], { duration: calm ? 0 : 160, easing: back ? 'ease-out' : 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+        leaving.getAnimations().forEach((a) => a.cancel());
+        leaving.style.transform = '';
+        if (!back && dialog.open) {
+          showPhoto(target);
+          if (!calm) frame?.animate([{ transform: `translateX(${step * width}px)` }, { transform: 'translateX(0)' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .3, 1)' });
+        }
+        moving = false;
+      };
+      dialog.addEventListener('keydown', (e) => {
+        if (zoomed || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+        e.preventDefault();
+        turn(e.key === 'ArrowRight' ? 1 : -1);
       });
       // A tap is a press and release in about the same place; a finger that scrolls the photo is not one.
       let down: { x: number; y: number } | null = null;
-      stage.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
-      stage.addEventListener('pointercancel', () => { down = null; });
+      stage.addEventListener('dragstart', (e) => e.preventDefault());
+      stage.addEventListener('pointerdown', (e) => { down = e.isPrimary && !moving ? { x: e.clientX, y: e.clientY } : null; });
+      stage.addEventListener('pointercancel', () => { down = null; if (!zoomed && !moving && frame) frame.style.transform = ''; });
       stage.addEventListener('pointerup', (e) => {
-        if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
+        if (!down) return;
+        const dx = e.clientX - down.x, dy = e.clientY - down.y;
         down = null;
-        setZoom(!zoomed, e.clientX, e.clientY);
+        if (Math.hypot(dx, dy) <= 10) { if (frame) frame.style.transform = ''; setZoom(!zoomed, e.clientX, e.clientY); return; }
+        if (zoomed || openers.length < 2) return;
+        const swiped = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy);
+        turn(swiped ? -Math.sign(dx) : 0, follow(dx));
+      });
+      /** How far the photo follows the finger: all the way, or a little when there is no photo on that side. */
+      const follow = (dx: number) => (openers[at - Math.sign(dx)] ? dx : dx * 0.25);
+      stage.addEventListener('pointermove', (e) => {
+        if (down && !zoomed && !moving && frame && openers.length > 1) frame.style.transform = `translateX(${follow(e.clientX - down.x)}px)`;
       });
       // With a mouse, the zoomed photo follows the pointer: its edges come into view as the pointer nears the stage's.
       stage.addEventListener('pointermove', (e) => {
@@ -293,7 +391,7 @@ const facts = [
       });
       addEventListener('resize', () => { if (dialog.open) setZoom(zoomed); }, { signal });
       dialog.querySelector('[data-zoom-close]')?.addEventListener('click', () => dialog.close());
-      dialog.addEventListener('close', () => { stage.replaceChildren(); frame = null; zoomed = false; opener.focus(); });
+      dialog.addEventListener('close', () => { stage.replaceChildren(); frames.clear(); frame = null; down = null; zoomed = false; goTo(at, 'auto'); openers[at].focus({ preventScroll: true }); });
     }
   });
 </script>

@@ -10,6 +10,8 @@ import company from '../data/company.json';
 export const COMPANY = company as {
   city: string; phone: string; whatsapp: string; email: string; instagram?: string;
   address: string[]; hours: { days: string; time: string; dayOfWeek?: string[]; opens?: string; closes?: string }[]; mapUrl: string;
+  /** Working days on which it is closed (public holidays), YYYY-MM-DD. */
+  closedDates?: string[];
   /** The home hero photo. Without it the hero shows the table drawing. */
   heroPhoto?: { src: string; srcPortrait?: string; alt: string; width: number; height: number };
   /** Not shown anywhere until confirmed marks them true. */

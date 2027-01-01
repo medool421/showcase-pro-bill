@@ -1,9 +1,9 @@
 ---
 // The opening hours, one line per day, with "Ouvert, jusqu'à 18 h" or "Fermé, ouvre demain à 9 h" above and today's
-// line brought forward. The pages are static, so the status and today's line are set in the browser (lib/hours.ts);
+// line brought forward. A day off in the coming week (closedDates in company.json) reads "Fermé, 1er janvier". The pages are static, so the status and today's line are set in the browser (lib/hours.ts);
 // without JavaScript the week alone shows. Until company.json confirms the hours they show in demo mode only.
 import { COMPANY, DEMO } from '../lib/site';
-import { hourLabel, weekOf } from '../lib/hours';
+import { timeLabel, weekOf } from '../lib/hours';
 
 const confirmed = Boolean(COMPANY.confirmed?.hours);
 const week = weekOf(COMPANY.hours);
@@ -11,7 +11,7 @@ const order = [1, 2, 3, 4, 5, 6, 0];
 const show = week.some((d) => d.opens) && (confirmed || DEMO);
 ---
 {show && (
-  <div class="hours" data-hours={JSON.stringify(week)}>
+  <div class="hours" data-hours={JSON.stringify(week)} data-hours-closed={JSON.stringify(COMPANY.closedDates ?? [])}>
     <h3 class="hours__title">Horaires</h3>
     <p class="hours__status" data-hours-status></p>
     <ul class="hours__week">
@@ -20,7 +20,7 @@ const show = week.some((d) => d.opens) && (confirmed || DEMO);
         return (
           <li data-hours-day={i} class:list={{ 'hours__day--closed': !d.opens }}>
             <span>{d.name}</span>
-            <span class="hours__time">{d.opens && d.closes ? `${hourLabel(d.opens)} – ${hourLabel(d.closes)}` : 'Fermé'}</span>
+            <span class="hours__time" data-hours-time>{timeLabel(d)}</span>
           </li>
         );
       })}
@@ -32,13 +32,14 @@ const show = week.some((d) => d.opens) && (confirmed || DEMO);
 
 <script>
   import { onPage } from '../lib/page';
-  import { statusAt, type Day } from '../lib/hours';
+  import { comingDays, statusAt, timeLabel, type Day } from '../lib/hours';
 
   onPage('hours', (signal) => {
     const blocks = [...document.querySelectorAll<HTMLElement>('[data-hours]')];
     if (!blocks.length) return;
     const update = () => blocks.forEach((block) => {
-      const status = statusAt(JSON.parse(block.dataset.hours!) as Day[], new Date());
+      const week = JSON.parse(block.dataset.hours!) as Day[], closedDates = JSON.parse(block.dataset.hoursClosed!) as string[];
+      const now = new Date(), status = statusAt(week, closedDates, now);
       const line = block.querySelector<HTMLElement>('[data-hours-status]');
       if (!status || !line) return;
       if (line.textContent !== status.text) line.textContent = status.text;
@@ -46,6 +47,11 @@ const show = week.some((d) => d.opens) && (confirmed || DEMO);
       block.querySelectorAll<HTMLElement>('[data-hours-day]').forEach((row) => {
         if (Number(row.dataset.hoursDay) === status.day) row.setAttribute('aria-current', 'date');
         else row.removeAttribute('aria-current');
+      });
+      comingDays(week, closedDates, now).forEach((d) => {
+        const row = block.querySelector(`[data-hours-day="${d.day}"]`), time = row?.querySelector('[data-hours-time]');
+        row?.classList.toggle('hours__day--closed', !d.opens);
+        if (time && time.textContent !== timeLabel(d)) time.textContent = timeLabel(d);
       });
     });
     update();

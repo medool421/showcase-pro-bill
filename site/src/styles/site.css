@@ -721,15 +721,31 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 /* Several photos side by side, one in view at a time; the small ones below choose. */
 .gallery__track { display: flex; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .gallery__track::-webkit-scrollbar { display: none; }
+.gallery__view { position: relative; min-width: 0; }
+.gallery__count { display: none; }
+@media (max-width: 719px) {
+  .gallery__count { position: absolute; inset-block-end: var(--space-3); inset-inline-start: var(--space-3); z-index: 1; display: block; padding: 1px var(--space-2); border: 1px solid var(--line-strong); border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--ink); font: 500 11px/16px var(--font-sans); font-variant-numeric: tabular-nums; pointer-events: none; }
+  /* Once per visit: the photo makes room for the next one, then comes back (ProductPage's script). */
+  .gallery__track.is-hinting .gallery__slide { animation: gallery-hint 1.3s var(--ease-settle, ease-in-out); }
+}
+@keyframes gallery-hint { 35%, 55% { transform: translateX(-22%); } }
 .gallery__slide { position: relative; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.gallery__thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
-.gallery__thumb { inline-size: 88px; padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-md); background: none; cursor: pointer; transition: border-color 150ms ease; }
+/* Always on one line: they get narrower to fit a phone, and the line scrolls if there are too many. */
+.gallery__thumbs { display: flex; justify-content: safe center; gap: clamp(6px, 2vw, var(--space-3)); min-width: 0; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+.gallery__thumbs::-webkit-scrollbar { display: none; }
+.gallery__thumb { flex: 0 1 88px; min-inline-size: 48px; padding: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-md); background: none; cursor: pointer; transition: border-color 150ms ease; }
 .gallery__thumb:hover { border-color: var(--line-strong); }
 .gallery__thumb[aria-current] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
 .gallery__thumb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .photo-zoom__open { position: absolute; inset: 0; z-index: 1; display: block; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radius-md); }
 .photo-zoom__open:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .photo-zoom__chip { position: absolute; inset-block-end: var(--space-3); inset-inline-end: var(--space-3); display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--ink); border: 1px solid var(--line-strong); transition: background-color 200ms ease; }
+/* Small on phones: the whole photo is the button, this only shows that it enlarges. */
+@media (max-width: 719px) {
+  .photo-zoom__chip { width: 30px; height: 30px; }
+  .photo-zoom__chip svg { width: 15px; height: 15px; }
+}
 .photo-zoom__open:hover .photo-zoom__chip { background: var(--surface-raised); }
 /* The viewer fills the screen: the stage scrolls, so a zoomed photo pans with a finger (native scrolling) or follows the mouse. */
 .photo-zoom { box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--surface); color: var(--ink); }
@@ -738,6 +754,8 @@ html[data-theme="light"] .theme-switch .ub-icon--sun, html:not([data-theme="ligh
 .photo-zoom__stage { position: relative; display: flex; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; cursor: zoom-in; touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
 .photo-zoom__stage::-webkit-scrollbar { display: none; }
 .photo-zoom__stage.is-zoomed { cursor: zoom-out; }
+/* While the whole photo shows, a swipe is for the script: it changes the photo. */
+.photo-zoom__stage:not(.is-zoomed) { overflow: hidden; touch-action: none; }
 /* margin: auto centres the photo while it fits, and still lets every edge scroll into view once it is larger. */
 .photo-zoom__stage .ub-photo__frame { flex: none; margin: auto; width: var(--zoom-w, 100%); height: auto; aspect-ratio: 4 / 3; border-radius: 0; background: transparent; }
 .photo-zoom__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom)); border-block-start: 1px solid var(--line); }

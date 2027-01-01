@@ -47,9 +47,15 @@ export async function businessLd(image?: string): Promise<JsonLd> {
     },
     ...(c.mapUrl && { hasMap: c.mapUrl }),
     ...(c.confirmed?.hours && {
-      openingHoursSpecification: c.hours.filter((h) => h.opens && h.closes).map((h) => ({
-        '@type': 'OpeningHoursSpecification', dayOfWeek: h.dayOfWeek, opens: h.opens, closes: h.closes,
-      })),
+      openingHoursSpecification: [
+        ...c.hours.filter((h) => h.opens && h.closes).map((h) => ({
+          '@type': 'OpeningHoursSpecification', dayOfWeek: h.dayOfWeek, opens: h.opens, closes: h.closes,
+        })),
+        // Closed all day is written 00:00 to 00:00.
+        ...(c.closedDates ?? []).filter((d) => d >= new Date().toISOString().slice(0, 10)).map((d) => ({
+          '@type': 'OpeningHoursSpecification', validFrom: d, validThrough: d, opens: '00:00', closes: '00:00',
+        })),
+      ],
     }),
     areaServed: { '@type': 'Country', name: 'Maroc' },
     brand: brands.map((b) => ({ '@type': 'Brand', name: b.data.name })),

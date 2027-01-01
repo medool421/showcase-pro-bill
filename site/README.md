@@ -118,7 +118,7 @@ Tables, brands, balls, cloths, installations and the pages' own pictures are edi
 - **Old addresses and caching**: `public/_redirects` sends `/billards` to `/billard` for good, and `public/_headers` lets browsers keep the files in `/_astro/` for a year and sends the safety headers. Cloudflare reads both; `npm run dev` does not.
 - **Photo sizes**: `src/lib/photo-sizes.ts` says how wide a photo is in each grid, so a phone downloads a small file. When a grid in `site.css` changes its number of columns, change it there too.
 - **Addresses have no final slash.** `trailingSlash` in `astro.config.mjs` and `html_handling` in `wrangler.jsonc` go together.
-- **Hours** in `company.json` are written twice, for visitors and for search engines: change both. `components/Hours.astro` shows the week from `dayOfWeek`, `opens` and `closes` (a day no line names is « Fermé ») and says whether the company is open now, in UTC, Morocco's time since September 2026 (`src/lib/hours.ts`); `days` and `time` are for `/llms.txt`. Name, address and phone must read the same as on the company's Google Business Profile.
+- **Hours** in `company.json` are written twice, for visitors and for search engines: change both. `components/Hours.astro` shows the week from `dayOfWeek`, `opens` and `closes` (a day no line names is « Fermé ») and says whether the company is open now, in UTC, Morocco's time since September 2026 (`src/lib/hours.ts`); `closedDates` are the public holidays the company takes off, to complete as it confirms them; `days` and `time` are for `/llms.txt`. Name, address and phone must read the same as on the company's Google Business Profile.
 
 ## Where things are
 
