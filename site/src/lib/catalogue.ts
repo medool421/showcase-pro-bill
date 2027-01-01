@@ -65,7 +65,7 @@ export const COMPARE_ROWS: { key: keyof Product['data']['compare']; label: strin
 /** What demo mode shows for a value the company has not given yet. */
 export const TO_CONFIRM = 'À confirmer';
 
-export const DEFAULT_QUOTE_NOTE = 'Sur devis, selon la finition et la quantité';
+export const DEFAULT_QUOTE_NOTE = 'Sur devis, selon les accessoires fournis';
 
 export interface Group { id: string; type: TableType; sizeFeet: number; brand: Brand; label: string; products: Product[] }
 

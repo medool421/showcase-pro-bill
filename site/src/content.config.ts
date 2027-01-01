@@ -76,7 +76,7 @@ const products = defineCollection({
     datasheet: z.object({ href: z.string(), meta: z.string() }).optional(),
     /** Without a price, the table is "Sur devis". */
     ...tableOfferFields,
-    /** The line next to the quote button. Defaults to "Sur devis, selon la finition et la quantité" without a price, to nothing with one. */
+    /** The line next to the quote button. Defaults to "Sur devis, selon les accessoires fournis" without a price, to nothing with one. */
     quoteNote: z.string().optional(),
     /** A "Best-seller" badge on the product's card and page. */
     bestSeller: z.boolean().default(false),

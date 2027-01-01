@@ -54,7 +54,7 @@ export const product = defineType({
     defineField({ name: 'coinMechanism', title: 'Monnayeur', type: 'string', group: 'more', options: { list: [{ title: 'De série', value: 'serie' }, { title: 'En option', value: 'option' }, { title: 'Non disponible', value: 'non' }], layout: 'radio' } }),
     defineField({ name: 'coinKind', title: 'Type de monnayeur', type: 'string', group: 'more', hidden: noCoin, options: { list: [{ title: 'Mécanique', value: 'mecanique' }, { title: 'Électronique', value: 'electronique' }], layout: 'radio' } }),
     defineField({ name: 'coinModes', title: 'Paiement', type: 'array', group: 'more', hidden: noCoin, of: [defineArrayMember({ type: 'string' })], options: { list: [{ title: 'Jeton', value: 'jeton' }, { title: 'Argent', value: 'argent' }] } }),
-    defineField({ name: 'quoteNote', title: 'Mention près du bouton « Demander un devis »', type: 'string', group: 'more', placeholder: 'Sur devis, selon la finition et la quantité' }),
+    defineField({ name: 'quoteNote', title: 'Mention près du bouton « Demander un devis »', type: 'string', group: 'more', placeholder: 'Sur devis, selon les accessoires fournis' }),
     defineField({ name: 'datasheet', title: 'Fiche technique (PDF)', type: 'file', group: 'more', options: { accept: 'application/pdf' } }),
     // `src` is a cloth layer drawn to fit one exact photo (site/public/tapis/), `photo` that photo's fingerprint. Any other
     // photo uses the one drawn for it in site/scripts/cloth-layers/, or one the site makes (site/scripts/lib/table-photo.mjs).
