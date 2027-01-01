@@ -29,7 +29,7 @@ const copies = Array.from({ length: count }, (_, i) => i > 0);
               ) : b.logo ? (
                 <>
                   <span class:list={['logos__mark', { 'logos__mark--stacked': b.logo.ratio < 2.5 }]} aria-hidden="true"
-                    style={`--logo-src: url(${JSON.stringify(b.logo.src)}); --logo-ratio: ${b.logo.ratio.toFixed(3)}`}></span>
+                    style={`--logo-src: url(${JSON.stringify(b.logo.small)}); --logo-ratio: ${b.logo.ratio.toFixed(3)}`}></span>
                   <span class="ub-sr">{b.logo.alt}</span>
                 </>
               ) : (

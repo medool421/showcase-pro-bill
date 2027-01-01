@@ -61,6 +61,10 @@ img { max-width: 100%; }
 .home-hero__text { grid-row: 1; grid-column: 1; display: grid; justify-items: start; gap: var(--space-4); padding-block-start: var(--space-8); inline-size: 100%; }
 .home-hero picture { display: contents; }
 .home-hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Until the home photo is there (script in HomeHero.astro), the pictures below it are not fetched: a lazy image that is
+   not displayed waits, and so does a mask that is not set. Their frames keep their size, so nothing moves. */
+.photo-first .bs-show__product img, .photo-first .card-slides__slide { display: none; }
+.photo-first .logos__mark, .photo-first .bs-show__logo { background: none; -webkit-mask: none; mask: none; }
 .home-hero__shade { position: absolute; inset: 0; background: linear-gradient(to top, var(--surface) 0, color-mix(in srgb, var(--surface) 84%, transparent) 90px, transparent 180px); }
 
 /* The drawn table, used when there is no photo */
