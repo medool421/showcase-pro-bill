@@ -53,7 +53,7 @@ const others = clubs.filter((r) => r.data.images.length === 0);
       </div>
       <div class="contact__details">
         <dl class="ub-specs contact__list">
-          {c.address.length > 0 && <div class="ub-specs__row"><dt>Adresse</dt><dd>{c.address.map((l) => <span class="contact__line">{l}</span>)}{c.mapUrl && <a class="ub-link contact__line" href={c.mapUrl} rel="noopener">Voir sur la carte</a>}</dd></div>}
+          {c.address.length > 0 && <div class="ub-specs__row"><dt>Adresse</dt><dd>{c.address.map((l) => <span class="contact__line">{l}</span>)}{c.mapUrl && <a class="ub-link contact__line" href={c.mapUrl} target="_blank" rel="noopener">Voir sur la carte<span class="ub-sr"> (nouvelle fenêtre)</span></a>}</dd></div>}
           {c.phone && <div class="ub-specs__row"><dt>Téléphone</dt><dd><a class="ub-link" href={telHref(c.phone)}>{c.phone}</a></dd></div>}
           {c.whatsapp && <div class="ub-specs__row"><dt>WhatsApp</dt><dd><a class="ub-link" href={whatsappHref(c.whatsapp)} rel="noopener">{c.whatsapp}</a></dd></div>}
         </dl>

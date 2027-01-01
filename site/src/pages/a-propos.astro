@@ -127,7 +127,7 @@ const c = COMPANY;
       <Reveal class="split__head">
         <h2 id="trouver-title" class="title">Nous trouver à {c.city}</h2>
         <div class="about-find__actions">
-          {c.mapUrl && <Button variant="ghost" href={c.mapUrl} rel="noopener" icon="arrow">Voir l’itinéraire</Button>}
+          {c.mapUrl && <Button variant="ghost" href={c.mapUrl} target="_blank" rel="noopener" icon="arrow">Voir l’itinéraire<span class="ub-sr"> (nouvelle fenêtre)</span></Button>}
         </div>
       </Reveal>
       <div class="contact__details">

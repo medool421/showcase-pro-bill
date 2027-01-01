@@ -47,7 +47,7 @@ const columns = [
           {COMPANY.instagram && <li><Icon name="instagram" /><a href={COMPANY.instagram} rel="noopener"><span class="ub-sr">Instagram : </span>{INSTAGRAM_NAME}</a></li>}
           {COMPANY.address.length > 0
             ? <li><Icon name="pin" />{COMPANY.mapUrl
-                ? <a href={COMPANY.mapUrl} rel="noopener"><span class="ub-sr">Adresse, sur la carte : </span>{COMPANY.address.join(', ')}</a>
+                ? <a href={COMPANY.mapUrl} target="_blank" rel="noopener"><span class="ub-sr">Adresse, sur la carte (nouvelle fenêtre) : </span>{COMPANY.address.join(', ')}</a>
                 : <span><span class="ub-sr">Adresse : </span>{COMPANY.address.join(', ')}</span>}</li>
             : COMPANY.city && <li><Icon name="pin" /><span>{COMPANY.city}, Maroc</span></li>}
         </ul>

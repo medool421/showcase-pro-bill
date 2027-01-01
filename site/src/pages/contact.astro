@@ -39,7 +39,7 @@ const missing = [
           {c.email && <div class="ub-specs__row"><dt>E-mail</dt><dd><a class="ub-link" href={`mailto:${c.email}`}>{c.email}</a></dd></div>}
           {c.instagram && <div class="ub-specs__row"><dt>Instagram</dt><dd><a class="ub-link" href={c.instagram} rel="noopener">{INSTAGRAM_NAME}</a></dd></div>}
           {c.address.length > 0
-            ? <div class="ub-specs__row"><dt>Adresse</dt><dd>{c.address.map((l) => <span class="contact__line">{l}</span>)}{c.mapUrl && <a class="ub-link contact__line" href={c.mapUrl} rel="noopener">Voir sur la carte</a>}</dd></div>
+            ? <div class="ub-specs__row"><dt>Adresse</dt><dd>{c.address.map((l) => <span class="contact__line">{l}</span>)}{c.mapUrl && <a class="ub-link contact__line" href={c.mapUrl} target="_blank" rel="noopener">Voir sur la carte<span class="ub-sr"> (nouvelle fenêtre)</span></a>}</dd></div>
             : <div class="ub-specs__row"><dt>Ville</dt><dd>{c.city}, Maroc</dd></div>}
           <div class="ub-specs__row"><dt>Zone</dt><dd><a class="ub-link" href="/billard-casablanca">Casablanca</a> et partout au Maroc</dd></div>
         </dl>
