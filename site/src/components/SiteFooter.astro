@@ -20,6 +20,7 @@ const columns = [
     ...(withRefs ? [{ label: 'Réalisations', href: '/realisations' }] : []),
     { label: 'À propos', href: '/a-propos' },
     { label: 'Marques', href: '/marques' },
+    { label: 'Confidentialité', href: '/confidentialite' },
   ] },
   { title: 'Nous joindre', quote: true, links: [
     { label: 'Contact', href: '/contact' },
@@ -82,7 +83,6 @@ const columns = [
         <text x="0" y="75" textLength="657.6" fill="url(#footer-name)">{SITE_NAME.toUpperCase()}</text>
       </svg>
       <p class="site-footer__rights">© {year} {SITE_NAME}. Tous droits réservés.</p>
-      <a class="site-footer__legal" href="/confidentialite">Confidentialité et cookies</a>
     </div>
   </div>
 </footer>

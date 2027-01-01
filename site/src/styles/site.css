@@ -215,12 +215,12 @@ img { max-width: 100%; }
 .site-footer__cols a:not(.ub-btn) { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink); text-decoration: none; }
 .site-footer__cols a:not(.ub-btn):hover { color: var(--brass-text); }
 .site-footer__quote { margin-block-end: var(--space-2); }
-/* The end: the name in large bold capitals, the rights over its faded foot, then the legal link, all centred. */
-.site-footer__bottom { display: grid; justify-items: center; margin-block-start: var(--space-6); padding-block-end: var(--space-8); color: var(--ink-muted); text-align: center; }
+/* The end: the name in large bold capitals, the rights over its faded foot, all centred. */
+.site-footer__bottom { display: grid; justify-items: center; margin-block-start: var(--space-6); padding-block-end: var(--space-12); color: var(--ink-muted); text-align: center; }
 .site-footer__name { display: block; inline-size: 100%; block-size: auto; font: 700 100px/1 var(--font-sans); color: var(--ink); user-select: none; pointer-events: none; }
 .site-footer__rights { position: relative; margin-block-start: clamp(-28px, -2.2cqi, -8px); font-size: clamp(15px, 1.7cqi, 20px); line-height: 1.4; }
-.site-footer__legal { display: inline-flex; align-items: center; min-block-size: var(--tap); color: inherit; font-size: 14px; }
-.site-footer__legal:hover { color: var(--ink); }
+/* Phones: the rights stay above the floating WhatsApp button, which would cover their end. */
+@media (max-width: 719px) { .site-footer__bottom { padding-block-end: 72px; } }
 @media (min-width: 900px) { .site-footer__top { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-16); } }
 
 /* Pages still to build */
