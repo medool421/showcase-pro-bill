@@ -191,11 +191,6 @@ img { max-width: 100%; }
 /* Footer */
 .site-footer { background: var(--surface-alt); border-block-start: 1px solid var(--line); padding-block: var(--space-16) 0; font-size: 15px; line-height: 24px;
   overflow: hidden; container-type: inline-size; }
-/* The wordmark spans the footer's width (font size in container units, so it fits at every width) and only its upper
-   part shows: the negative bottom margin lets the page edge cut through the letters. Colour: the hairline token,
-   one quiet step off the footer in both themes. */
-.site-footer__wordmark { margin: var(--space-12) 0 -0.3em; font: 500 24.2cqi/0.8 var(--font-serif); letter-spacing: -0.02em;
-  color: var(--line); text-align: center; white-space: nowrap; user-select: none; pointer-events: none; }
 .site-footer__top { display: grid; gap: var(--space-12); }
 .site-footer__brand { display: grid; align-content: start; gap: var(--space-4); max-width: 36ch; color: var(--ink-muted); }
 .site-footer__logo { justify-self: start; }
@@ -220,13 +215,12 @@ img { max-width: 100%; }
 .site-footer__cols a:not(.ub-btn) { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink); text-decoration: none; }
 .site-footer__cols a:not(.ub-btn):hover { color: var(--brass-text); }
 .site-footer__quote { margin-block-end: var(--space-2); }
-.site-footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-8); margin-block-start: var(--space-16); padding-block-start: var(--space-6); border-block-start: 1px solid var(--line); color: var(--ink-muted); }
-.site-footer__legal { display: inline-flex; align-items: center; min-block-size: var(--tap); color: inherit; }
+/* The end: the name in large bold capitals, the rights over its faded foot, then the legal link, all centred. */
+.site-footer__bottom { display: grid; justify-items: center; margin-block-start: var(--space-6); padding-block-end: var(--space-8); color: var(--ink-muted); text-align: center; }
+.site-footer__name { display: block; inline-size: 100%; block-size: auto; font: 700 100px/1 var(--font-sans); color: var(--ink); user-select: none; pointer-events: none; }
+.site-footer__rights { position: relative; margin-block-start: clamp(-28px, -2.2cqi, -8px); font-size: clamp(15px, 1.7cqi, 20px); line-height: 1.4; }
+.site-footer__legal { display: inline-flex; align-items: center; min-block-size: var(--tap); color: inherit; font-size: 14px; }
 .site-footer__legal:hover { color: var(--ink); }
-.site-footer__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
-.site-footer__social { display: flex; padding: 0; list-style: none; }
-.site-footer__social a { display: grid; place-items: center; inline-size: var(--tap); block-size: var(--tap); border-radius: var(--radius-sm); color: var(--ink-muted); }
-.site-footer__social a:hover { color: var(--ink); }
 @media (min-width: 900px) { .site-footer__top { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-16); } }
 
 /* Pages still to build */

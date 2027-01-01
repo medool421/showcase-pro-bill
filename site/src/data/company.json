@@ -4,7 +4,7 @@
   "phone": "+212 661 797 280",
   "whatsapp": "+212 661 797 280",
   "email": "contact@probillard.ma",
-  "instagram": "",
+  "instagram": "https://www.instagram.com/pro.billard",
   "address": ["8, rue Jaafar Ibnou Habib", "Bourgogne, Casablanca"],
   "hours": [
     { "days": "Du lundi au vendredi", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "18:00", "time": "9 h – 18 h" },

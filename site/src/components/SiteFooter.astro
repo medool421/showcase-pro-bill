@@ -1,5 +1,5 @@
 ---
-import { SITE_NAME, COMPANY, PHONE, QUOTE_HREF, telHref, whatsappHref } from '../lib/site';
+import { SITE_NAME, COMPANY, INSTAGRAM_NAME, PHONE, QUOTE_HREF, telHref, whatsappHref } from '../lib/site';
 import Icon from './Icon.astro';
 import Button from './Button.astro';
 import { showReferences } from '../lib/catalogue';
@@ -41,7 +41,9 @@ const columns = [
         {/* One line per way to reach us, each behind its icon (the icons are decoration; the hidden words say what each line is). */}
         <ul class="site-footer__contact">
           {PHONE && <li><Icon name="phone" /><a href={telHref(PHONE)}><span class="ub-sr">Téléphone : </span>{PHONE}</a></li>}
+          {COMPANY.whatsapp && <li><Icon name="whatsapp" /><a href={whatsappHref(COMPANY.whatsapp)} rel="noopener">WhatsApp</a></li>}
           {COMPANY.email && <li><Icon name="mail" /><a href={`mailto:${COMPANY.email}`}><span class="ub-sr">E-mail : </span>{COMPANY.email}</a></li>}
+          {COMPANY.instagram && <li><Icon name="instagram" /><a href={COMPANY.instagram} rel="noopener"><span class="ub-sr">Instagram : </span>{INSTAGRAM_NAME}</a></li>}
           {COMPANY.address.length > 0
             ? <li><Icon name="pin" />{COMPANY.mapUrl
                 ? <a href={COMPANY.mapUrl} rel="noopener"><span class="ub-sr">Adresse, sur la carte : </span>{COMPANY.address.join(', ')}</a>
@@ -60,19 +62,27 @@ const columns = [
       </div>
     </div>
     <div class="site-footer__bottom">
-      <p>© {year} {SITE_NAME}. Tous droits réservés.</p>
+      {/* The name in large bold capitals that fade into the footer. An SVG, so the text always fills the width exactly
+          (viewBox and textLength are its size in Jost 700). Behind it, the favicon's star and ball, traced from favicon-64.png,
+          in the same colour and cut out around the letters, so that they stay clear. Decoration only: screen readers skip it, the line over it says the name. */}
+      <svg class="site-footer__name" data-footer-mark viewBox="6 -118 650 196" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="footer-name" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="78">
+            <stop offset="0" stop-color="currentColor" stop-opacity=".2"></stop><stop offset="1" stop-color="currentColor" stop-opacity=".03"></stop>
+          </linearGradient>
+          <linearGradient id="footer-mark" gradientUnits="userSpaceOnUse" x1="0" y1="53" x2="0" y2="453">
+            <stop offset="0" stop-color="currentColor" stop-opacity=".2"></stop><stop offset="1" stop-color="currentColor" stop-opacity=".03"></stop>
+          </linearGradient>
+          <mask id="footer-letters" maskUnits="userSpaceOnUse" x="6" y="-118" width="650" height="196">
+            <rect x="6" y="-118" width="650" height="196" fill="#fff"></rect>
+            <text x="0" y="75" textLength="657.6" fill="#000" stroke="#000" stroke-width="6" stroke-linejoin="round">{SITE_NAME.toUpperCase()}</text>
+          </mask>
+        </defs>
+        <g mask="url(#footer-letters)"><path transform="translate(239.2 -136) scale(.36)" fill="url(#footer-mark)" d="M294 53l48 147h152l-122 90 46 146-119-86-4-31 73 48-28-87 74-54h-91l-28-86-29 86H50L16 201l230-1zM77.8 349.7a103.7 103.7 0 1 1 207.4 0a103.7 103.7 0 1 1 -207.4 -0zM130.7 322.8a54.6 54.6 0 1 0 109.2 0a54.6 54.6 0 1 0 -109.2 -0zM158.9 311.8a23.2 17.4 -15 1 1 44.8 -12a23.2 17.4 -15 1 1 -44.8 12zM165.6 343.6a25.6 19.6 -15 1 1 49.5 -13.3a25.6 19.6 -15 1 1 -49.5 13.3zM171.9 310.5a10.3 9 -15 1 0 19.9 -5.3a10.3 9 -15 1 0 -19.9 5.3zM178.8 338.9a11.8 11 -15 1 0 22.8 -6.1a11.8 11 -15 1 0 -22.8 6.1z"></path></g>
+        <text x="0" y="75" textLength="657.6" fill="url(#footer-name)">{SITE_NAME.toUpperCase()}</text>
+      </svg>
+      <p class="site-footer__rights">© {year} {SITE_NAME}. Tous droits réservés.</p>
       <a class="site-footer__legal" href="/confidentialite">Confidentialité et cookies</a>
-      <div class="site-footer__end">
-        {(COMPANY.instagram || COMPANY.whatsapp) && (
-          <ul class="site-footer__social">
-            {COMPANY.instagram && <li><a href={COMPANY.instagram} rel="noopener" aria-label={`${SITE_NAME} sur Instagram`}><Icon name="instagram" /></a></li>}
-            {COMPANY.whatsapp && <li><a href={whatsappHref(COMPANY.whatsapp)} rel="noopener" aria-label={`Écrire à ${SITE_NAME} sur WhatsApp`}><Icon name="whatsapp" /></a></li>}
-          </ul>
-        )}
-      </div>
     </div>
   </div>
-  {/* Giant wordmark: the name in the display serif across the full width, one shade off the footer, cut by the page's
-      bottom edge. Decoration only (the logo above is the brand mark, and screen readers skip this). */}
-  <p class="site-footer__wordmark" aria-hidden="true">{SITE_NAME}</p>
 </footer>

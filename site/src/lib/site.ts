@@ -24,6 +24,8 @@ export const COMPANY = company as {
 };
 export const PHONE = COMPANY.phone;
 export const EQUIPPED = COMPANY.equipped;
+/** The name of the company's Instagram page, "@pro.billard", from its address. */
+export const INSTAGRAM_NAME = COMPANY.instagram ? `@${COMPANY.instagram.replace(/\/+$/, '').split('/').pop()}` : '';
 
 export const SITE_NAME = 'Pro Billard';
 
