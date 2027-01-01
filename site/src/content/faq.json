@@ -37,10 +37,10 @@
     "group": "Billard au Maroc",
     "order": 4,
     "question": "Quel est le prix d’une table de billard au Maroc ?",
-    "answer": "Il dépend du format (7FT, 9FT ou snooker 12FT), du modèle, des finitions, du nombre de tables et de l’installation. Pour connaître le prix exact de votre projet, demandez un devis détaillé.",
+    "answer": "{exemple-table}Le prix dépend du format (7FT, 9FT ou snooker 12FT), du modèle, des finitions, du nombre de tables et de l’installation. Pour connaître le prix exact de votre projet, demandez un devis détaillé.",
     "link": {
-      "label": "Demander un prix",
-      "href": "/devis"
+      "label": "Comprendre le prix d’une table",
+      "href": "/prix-table-billard-maroc"
     }
   },
   {
@@ -48,7 +48,7 @@
     "group": "Billard au Maroc",
     "order": 5,
     "question": "Quelles marques de billard proposez-vous au Maroc ?",
-    "answer": "Rasson et Supreme pour le pool, Rasson et Xing Pai pour le snooker, Joy pour le billard chinois (heyball). Côté accessoires : les billes Aramith et Dynaspheres, et les draps CPBA, Strachan, Liber Win, Hainsworth et PNS.",
+    "answer": "Rasson, Supreme et Elite Pool, notre propre marque fabriquée au Maroc, pour le pool ; Rasson et Xing Pai pour le snooker ; Joy pour le billard chinois (heyball). Côté accessoires : les billes Aramith et Dynaspheres, et les draps CPBA, Strachan, Liber Win, Hainsworth et PNS.",
     "link": {
       "label": "Découvrir les marques",
       "href": "/marques"
@@ -72,8 +72,8 @@
     "question": "Comment équiper une salle de billard au Maroc ?",
     "answer": "Commencez par la surface : elle fixe le format et le nombre de tables. Nous vous conseillons ensuite sur les modèles et l’implantation, puis nous livrons, montons et réglons les tables sur place.",
     "link": {
-      "label": "Préparer votre salle",
-      "href": "/solutions"
+      "label": "Ouvrir une salle de billard au Maroc",
+      "href": "/ouvrir-salle-de-billard-maroc"
     }
   },
   {
@@ -81,10 +81,21 @@
     "group": "Billard au Maroc",
     "order": 8,
     "question": "Où trouver des billes et des tapis de billard au Maroc ?",
-    "answer": "Pro Billard fournit aussi les accessoires : des billes Aramith et Dynaspheres, et des tapis (draps) de billard CPBA, Strachan, Liber Win, Hainsworth et PNS.",
+    "answer": "Pro Billard fournit aussi les accessoires : des billes Aramith et Dynaspheres, et des tapis (draps) de billard CPBA, Strachan, Liber Win, Hainsworth et PNS. Un jeu de billes est disponible {prix-billes}, un tapis pour une table 7FT {prix-tapis}, pose non comprise.",
     "link": {
       "label": "Voir les billes de billard",
       "href": "/billes"
+    }
+  },
+  {
+    "id": "anglais-americain",
+    "group": "Billard au Maroc",
+    "order": 9,
+    "question": "Quelle différence entre billard anglais et billard américain ?",
+    "answer": "Le billard anglais se joue sur une table 7FT, avec de petites billes rouges et jaunes et des poches étroites. Le billard américain se joue surtout en 9FT, avec des billes numérotées plus grosses et des poches plus larges.",
+    "link": {
+      "label": "Comparer les jeux et les tables",
+      "href": "/quelle-table-de-billard-choisir"
     }
   },
   {
@@ -128,11 +139,18 @@
     "group": "Livraison et installation",
     "order": 3,
     "question": "Livrez-vous partout au Maroc ?",
-    "answer": "Oui, nous livrons et installons nos tables de billard partout au Maroc. Basés à Casablanca, nous avons déjà équipé des clubs dans tout le Maroc, notamment à Casablanca, Marrakech, Agadir et Meknès.",
+    "answer": "Oui, nous livrons et installons nos tables de billard partout au Maroc. Basés à Casablanca, nous avons déjà équipé des clubs dans tout le Maroc, notamment à Casablanca, Marrakech, Agadir, Meknès et Kénitra.",
     "link": {
       "label": "Voir nos réalisations au Maroc",
       "href": "/realisations"
     }
+  },
+  {
+    "id": "etage",
+    "group": "Livraison et installation",
+    "order": 4,
+    "question": "Peut-on installer un billard à l’étage ou en médina ?",
+    "answer": "Souvent oui, mais l’accès se vérifie avant la commande : largeur des portes, escalier, ruelle et résistance du sol. Envoyez-nous des photos, nous vous disons ce qui est possible."
   },
   {
     "id": "entretien",
@@ -155,8 +173,19 @@
     "question": "Quand faut-il changer le tapis (drap) d’un billard ?",
     "answer": "Quand il est usé, troué ou lustré : les billes ralentissent et les rebonds deviennent irréguliers. Une salle très fréquentée le change plus souvent qu’un hôtel.",
     "link": {
-      "label": "Les services",
-      "href": "/services"
+      "label": "Changer le tapis d’un billard",
+      "href": "/changer-tapis-billard"
+    }
+  },
+  {
+    "id": "prix-tapis",
+    "group": "Entretien",
+    "order": 5,
+    "question": "Combien coûte un tapis de billard au Maroc ?",
+    "answer": "Chez Pro Billard, un tapis pour une table 7FT est disponible {prix-tapis}, pose non comprise. Le prix dépend de la marque et de la taille de la table ; la pose est indiquée dans le devis.",
+    "link": {
+      "label": "Prix des tapis et de la pose",
+      "href": "/changer-tapis-billard"
     }
   },
   {

@@ -46,6 +46,7 @@ export async function businessLd(image?: string): Promise<JsonLd> {
       ...(c.address.length > 0 && { streetAddress: c.address.join(', ').replace(`, ${c.city}`, '') }),
     },
     ...(c.mapUrl && { hasMap: c.mapUrl }),
+    ...(c.location && { geo: { '@type': 'GeoCoordinates', latitude: c.location.lat, longitude: c.location.lng } }),
     ...(c.confirmed?.hours && {
       openingHoursSpecification: [
         ...c.hours.filter((h) => h.opens && h.closes).map((h) => ({

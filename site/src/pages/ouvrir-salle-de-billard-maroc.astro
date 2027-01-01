@@ -1,0 +1,114 @@
+---
+// /ouvrir-salle-de-billard-maroc: the guide for someone opening a billiard room in Morocco: the room, the tables, the
+// fitting-out, the papers, the steps. Room sizes come from lib/room.ts, like the planner's. The papers name
+// their source. No budget figure: the company does not want one here.
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import { getCollection } from 'astro:content';
+import { EQUIPPED, quoteHref } from '../lib/site';
+import { computePlan, roomSize, squareMetres, type FormatId } from '../lib/room';
+import { solutionImage } from '../lib/site-images';
+import '../styles/guide.css';
+
+const PATH = '/ouvrir-salle-de-billard-maroc';
+const rooms = (format: FormatId, counts: number[]) => counts.map((count) => ({ name: `${count} ${count > 1 ? 'tables' : 'table'} de ${format === 'snooker' ? 'snooker 12FT' : 'pool 7FT'}`, plan: computePlan({ format, count, cue: 'standard' }) }));
+const sizes = [...rooms('7', [2, 4, 6]), ...rooms('snooker', [1, 2, 4])];
+const hall = (await getCollection('solutions')).find((s) => s.id === 'salles-de-jeux');
+---
+<Base title="Ouvrir une salle de billard au Maroc : le guide" crumbs={[{ label: 'Ouvrir une salle de billard', href: PATH }]} image={hall && solutionImage(hall)}
+  description="Ouvrir une salle de billard au Maroc : surface à prévoir, nombre de tables, pool ou snooker, autorisations, budget et étapes, par un fournisseur de clubs.">
+  <div class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li aria-current="page">Ouvrir une salle de billard</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <h1 class="display">Ouvrir une salle de billard au Maroc</h1>
+        <p class="lead">Commencez par le local : sa surface décide du nombre de tables et du jeu proposé. Viennent ensuite le choix des tables, l’aménagement et les autorisations. Pro Billard a équipé plus de {EQUIPPED.clubs} clubs et salles au Maroc : voici les points à régler, dans l’ordre.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-labelledby="surface-title">
+    <div class="container split">
+      <div class="split__head">
+        <h2 id="surface-title" class="title">Quelle surface pour combien de tables ?</h2>
+        <p class="lead">Ces surfaces comptent seulement l’espace de jeu. Ajoutez le bar, les places assises, les sanitaires et le passage.</p>
+        <p><a class="ub-link" href="/solutions#surface">Calculer pour votre local</a></p>
+      </div>
+      <div class="size-guide">
+        <table class="ub-spec__table">
+          <thead><tr><th scope="col">Tables</th><th scope="col">Espace de jeu minimal</th></tr></thead>
+          <tbody>{sizes.map((s) => <tr><th scope="row">{s.name}</th><td>{roomSize(s.plan)} ({squareMetres(s.plan.area)})</td></tr>)}</tbody>
+        </table>
+        <p>Pour une salle mixte, séparez le pool et le snooker : les deux jeux n’ont ni le même rythme, ni le même bruit. Vérifiez aussi les piliers : un seul pilier mal placé peut coûter une table.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="tables-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="tables-title" class="title">Pool, snooker ou les deux ?</h2></div>
+      <ul class="offer">
+        <li><h3 class="heading">Le billard anglais 7FT, pour remplir la salle</h3><p>Il se comprend vite, les parties sont courtes et la table prend peu de place. Choisissez plusieurs tables du même modèle : les joueurs retrouvent le même jeu partout.</p><a class="ub-link" href="/billard">Voir les tables de billard</a></li>
+        <li><h3 class="heading">Le snooker 12FT, pour les joueurs réguliers</h3><p>Il demande plus de place et attire des joueurs fidèles, qui viennent s’entraîner. Une académie en a besoin ; une salle de quartier peut commencer par le pool.</p><a class="ub-link" href="/snooker">Voir les tables de snooker</a></li>
+        <li><h3 class="heading">Le 9FT, pour se distinguer</h3><p>Billard américain ou billard chinois (heyball) : des formats de compétition, à ajouter quand la salle a déjà ses tables principales.</p><a class="ub-link" href="/quelle-table-de-billard-choisir">Comparer les jeux</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="amenagement-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="amenagement-title" class="title">L’aménagement à prévoir</h2></div>
+      <ul class="offer">
+        <li><h3 class="heading">Le sol</h3><p>Il doit être dur, plat et capable de porter le poids des tables. Un sol qui bouge oblige à refaire la mise à niveau. En étage, faites vérifier la charge admise.</p></li>
+        <li><h3 class="heading">L’accès</h3><p>Mesurez les portes, l’escalier et l’ascenseur avant de commander. L’ardoise d’une table 7FT est en général d’une seule pièce, celle d’un snooker 12FT en cinq pièces.</p></li>
+        <li><h3 class="heading">L’éclairage</h3><p>Chaque table a sa lumière, centrée et sans éblouir le joueur. Fixez la place des tables avant de passer l’électricité.</p></li>
+        <li><h3 class="heading">L’air et l’humidité</h3><p>L’humidité ralentit le tapis et le soleil direct l’abîme. Gardez les tables loin des vitrines et aérez la salle.</p></li>
+        <li><h3 class="heading">Le matériel de jeu</h3><p>Cannes, billes, craies, porte-cannes et housses : vérifiez ce qui est livré avec les tables, et gardez un jeu de billes d’avance.</p><a class="ub-link" href="/accessoires">Voir les accessoires</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="papiers-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="papiers-title" class="title">Quelles autorisations demander ?</h2></div>
+      <div class="size-guide">
+        <p>L’autorisation d’exploitation se demande à la commune du local. Les pièces changent d’une ville à l’autre : demandez la liste à votre commune avant de signer le bail.</p>
+        <p>À Rabat, par exemple, la <a class="ub-link" href="https://rabat.eregulations.org/procedure/112/75?l=fr" target="_blank" rel="noopener">fiche de la procédure<span class="ub-sr"> (nouvelle fenêtre)</span></a> cite notamment le plan d’aménagement approuvé, le contrat de bail ou l’acte de propriété, la liste des équipements et un certificat d’adhésion à la Fédération Royale Marocaine des Sports de Billards et Snooker.</p>
+        <p>Pour la liste des équipements, le devis et les fiches techniques de vos tables donnent les modèles et les dimensions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="budget-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="budget-title" class="title">Quel budget ?</h2></div>
+      <div class="size-guide">
+        <p>Les tables ne sont qu’une partie du budget. Comptez aussi les travaux, l’électricité, l’éclairage, la climatisation, le mobilier, le bar et plusieurs mois de loyer d’avance.</p>
+        <p>Prévoyez aussi l’entretien : dans une salle très fréquentée, le tapis est la première pièce à changer.</p>
+        <p><a class="ub-link" href="/prix-table-billard-maroc">Ce qui fait le prix d’une table</a></p>
+        <p><a class="ub-link" href="/changer-tapis-billard">Changer le tapis d’un billard</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="etapes-title">
+    <div class="container">
+      <div class="section__head"><h2 id="etapes-title" class="title">Dans quel ordre avancer ?</h2></div>
+      <ol class="steps">
+        <li><h3>Le plan</h3><p>Relevez les dimensions du local, les piliers et les portes, puis placez les tables sur le plan.</p></li>
+        <li><h3>Les autorisations</h3><p>Faites valider le local et son aménagement par la commune avant de lancer les travaux.</p></li>
+        <li><h3>Les travaux</h3><p>Le sol, l’électricité et la lumière au-dessus de chaque table, puis la peinture.</p></li>
+        <li><h3>Les tables</h3><p>Elles arrivent en dernier, dans une salle propre et fermée : montage, mise à niveau et réglage sur place.</p></li>
+      </ol>
+      <p class="section__foot"><a class="ub-link" href="/realisations">Voir des clubs que nous avons équipés</a></p>
+    </div>
+  </section>
+
+  <CtaBlock title="Vous avez déjà un local ?" text="Donnez-nous sa surface et sa ville : un conseiller vous rappelle avec un nombre de tables et un devis." href={quoteHref(undefined, 'salle')}
+    secondary={{ label: 'Le billard par établissement', href: '/solutions' }} />
+</Base>

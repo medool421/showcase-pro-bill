@@ -8,12 +8,14 @@ import OnRequestCard from '../../components/OnRequestCard.astro';
 import AllTables from '../../components/AllTables.astro';
 import { getCatalogue, brandHref } from '../../lib/catalogue';
 import { quoteHref } from '../../lib/site';
+import { computePlan, roomSize } from '../../lib/room';
 
 const { products, brandsByType } = await getCatalogue();
 const cards = brandsByType.snooker.map((b) => ({
   id: b.id, name: b.data.name, exclusive: b.data.exclusive, href: brandHref('snooker', b.id),
   models: products.filter((p) => p.data.brand.id === b.id && p.data.type === 'snooker' && !p.data.discontinued).map((p) => p.data.name),
 }));
+const room = computePlan({ format: 'snooker', count: 1, cue: 'standard' });
 const names = cards.map((c) => c.name);
 ---
 <Base title={['Tables de snooker au Maroc', names.join(' et ')].filter(Boolean).join(' : ')} crumbs={[{ label: 'Snooker', href: '/snooker' }]}
@@ -27,7 +29,7 @@ const names = cards.map((c) => c.name);
         </ol>
       </nav>
       <div class="page-head__inner">
-        <h1 class="display">Tables de snooker</h1>
+        <h1 class="display">Tables de snooker au Maroc</h1>
         <p class="lead">{cards.length > 0
           ? `Des tables de snooker ${names.join(' et ')} pour les clubs et les académies, livrées et installées partout au Maroc. Choisissez une marque pour voir ses tables.`
           : 'Tables de snooker professionnelles pour les salles de jeux et les clubs, sur demande. Dites-nous votre salle et votre usage : nous vous proposons les modèles adaptés.'}</p>
@@ -48,5 +50,22 @@ const names = cards.map((c) => c.name);
       </div>
     )}
   </div>
+
+  {cards.length > 0 && (
+    <section class="section section--alt" aria-labelledby="acheter-title">
+      <div class="container split">
+        <div class="split__head">
+          <h2 id="acheter-title" class="title">Avant d’acheter une table de snooker</h2>
+          <p class="lead">Un snooker se choisit avec la salle : c’est la plus grande et la plus lourde des tables.</p>
+        </div>
+        <ul class="offer">
+          <li><h3 class="heading">12FT ou 10FT ?</h3><p>Le 12FT est le format des compétitions. Il demande une salle d’environ {roomSize(room)}. Le 10FT garde le même jeu dans une salle plus petite.</p><a class="ub-link" href="/dimensions-table-billard">Dimensions des tables et des salles</a></li>
+          <li><h3 class="heading">Une ardoise chauffée ?</h3><p>Plusieurs modèles ont un chauffage sous l’ardoise. Il garde le drap sec et la vitesse de bille constante, surtout dans les villes de la côte.</p></li>
+          <li><h3 class="heading">Quel drap ?</h3><p>Le snooker se joue sur un drap de laine à poils, différent de celui du billard. Il se choisit avec la table et se change quand il est usé.</p><a class="ub-link" href="/changer-tapis-billard">Les tapis de snooker et leur pose</a></li>
+          <li><h3 class="heading">L’installation</h3><p>L’ardoise d’un 12FT arrive en plusieurs pièces, assemblées et mises de niveau dans votre salle. Vérifiez les portes, l’escalier et la résistance du sol.</p><a class="ub-link" href="/services">Livraison et installation</a></li>
+        </ul>
+      </div>
+    </section>
+  )}
 </Base>
 

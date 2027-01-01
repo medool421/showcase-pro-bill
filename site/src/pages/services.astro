@@ -6,16 +6,21 @@ import CtaBlock from '../components/CtaBlock.astro';
 import ToProvide from '../components/ToProvide.astro';
 import { quoteHref } from '../lib/site';
 import { SITE_IMAGES } from '../lib/site-images';
+import { absolute, BUSINESS_ID } from '../lib/seo';
 
 const services = [
   { id: 'conseil', title: 'Conseil et implantation', text: 'Le choix des formats et du nombre de tables selon la surface et la clientèle, et la place de chaque table dans la salle.', link: { label: 'Calculer la surface à prévoir', href: '/solutions#surface' } },
   { id: 'installation', title: 'Livraison et installation', text: 'La table est livrée, montée et réglée sur place. L’ardoise est posée et jointée, le drap tendu, la table mise de niveau.' },
   { id: 'reglage', title: 'Mise à niveau', text: 'Après un déplacement, des travaux ou un tassement du sol, la table est remise de niveau pour retrouver un jeu juste.' },
-  { id: 'drap', title: 'Remplacement du drap', text: 'Quand le drap est usé, troué ou lustré, il est remplacé et retendu, avec les bandes si nécessaire.' },
+  { id: 'drap', title: 'Remplacement du drap', text: 'Quand le drap est usé, troué ou lustré, il est remplacé et retendu, avec les bandes si nécessaire.', link: { label: 'Quand changer le tapis, et à quel prix', href: '/changer-tapis-billard' } },
   { id: 'entretien', title: 'Entretien', text: 'Le contrôle régulier des tables d’une salle : niveau, drap, bandes, poches.' },
 ];
+const jsonLd = services.map((s) => ({
+  '@type': 'Service', name: `${s.title} de tables de billard`, description: s.text, url: absolute(`/services#${s.id}`),
+  provider: { '@id': BUSINESS_ID }, areaServed: { '@type': 'Country', name: 'Maroc' },
+}));
 ---
-<Base title="Installation et entretien de billard au Maroc" crumbs={[{ label: 'Services', href: '/services' }]}
+<Base title="Installation et entretien de billard au Maroc" crumbs={[{ label: 'Services', href: '/services' }]} jsonLd={jsonLd}
   description="Livraison, installation, mise à niveau, changement de tapis et entretien de tables de billard, par Pro Billard à Casablanca. Sur devis.">
   <div class="page-head">
     <div class="container">

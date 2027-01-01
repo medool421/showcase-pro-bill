@@ -17,6 +17,8 @@ interface Props { brand: Brand; type: TableType }
 const { brand, type } = Astro.props;
 const name = brand.data.name;
 const kind = type === 'snooker' ? 'snooker' : 'billard';
+/** Joy makes Chinese 8-ball (heyball) tables only: people look for the game more than the brand. */
+const chinese = type === 'pool' && brand.data.categories.every((c) => c === 'Tables de billard chinois') && brand.data.categories.length > 0;
 const heading = type === 'snooker' ? `Snooker ${name}` : `Billard ${name}`;
 
 const { products, brandOf, groups } = await getCatalogue();
@@ -29,8 +31,8 @@ const models = current.map((p) => p.data.name);
 const ownLogo = brand.data.own ? (await getBrandMarks()).find((m) => m.id === brand.id)?.logo : undefined;
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
 ---
-<Base title={`Tables de ${kind} ${name} au Maroc`}
-  description={`Tables de ${kind} ${name} au Maroc${models.length ? ' : ' + list(models) : ''}. ${brand.data.exclusive ? `Pro Billard, à Casablanca, est le distributeur officiel et exclusif de ${name}. ` : brand.data.own ? 'La marque de Pro Billard, fabriquée au Maroc, surface en ardoise du Brésil. Pour clubs, cafés et hôtels. ' : 'Pour clubs, cafés et hôtels. '}Livraison et installation partout au Maroc par Pro Billard.${current.some((t) => t.data.price) ? '' : ' Prix sur devis.'}`}
+<Base title={chinese ? `Billard chinois (heyball) ${name} au Maroc` : `Tables de ${kind} ${name} au Maroc`}
+  description={`Tables de ${chinese ? 'billard chinois (heyball)' : kind} ${name} au Maroc${models.length ? ' : ' + list(models) : ''}. ${brand.data.exclusive ? `Pro Billard, à Casablanca, est le distributeur officiel et exclusif de ${name}. ` : brand.data.own ? 'La marque de Pro Billard, fabriquée au Maroc, surface en ardoise du Brésil. Pour clubs, cafés et hôtels. ' : 'Pour clubs, cafés et hôtels. '}Livraison et installation partout au Maroc par Pro Billard.${current.some((t) => t.data.price) ? '' : ' Prix sur devis.'}`}
   crumbs={[{ label: type === 'snooker' ? 'Snooker' : 'Billard', href: BRAND_PATH[type] }, { label: name, href: brandHref(type, brand.id) }]}>
   <div class="page-head">
     <div class="container">

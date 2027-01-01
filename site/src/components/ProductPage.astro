@@ -45,7 +45,7 @@ const facts = [
 ---
 <Base title={`${name} : ${tableKind(product)} au Maroc`} image={p.images[0]} jsonLd={[tableLd(product, brand)]}
   description={p.summary ? `${name}, ${tableKind(product)} au Maroc. ${p.summary}` : `${name}, ${tableKind(product)}, livrée et installée partout au Maroc. ${priceSentence}`}
-  more={['Livraison et installation partout au Maroc.', priceSentence]}
+  more={p.price ? [priceSentence, 'Livraison et installation partout au Maroc.'] : ['Livraison et installation partout au Maroc.', priceSentence]}
   crumbs={[
     p.type === 'snooker' ? { label: 'Snooker', href: SNOOKER_HREF } : { label: 'Billard', href: '/billard' },
     { label: brand.data.name, href: brandHref(p.type, brand.id) },

@@ -5,18 +5,22 @@ import Base from '../../layouts/Base.astro';
 import BrandCards from '../../components/BrandCards.astro';
 import AllTables from '../../components/AllTables.astro';
 import { getCatalogue } from '../../lib/catalogue';
+import { fromPrice } from '../../lib/offer';
 
 const { products, brandsByType } = await getCatalogue();
 const brands = brandsByType.pool;
 const own = brands.find((b) => b.data.own);
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');
+const from = fromPrice(products.filter((p) => p.data.type === 'pool' && !p.data.discontinued).map((p) => p.data));
+/** The brands with a current table of that size, in the brands' order. */
+const makers = (size: number, except?: string) => brands.filter((b) => b.id !== except && products.some((p) => p.data.brand.id === b.id && p.data.type === 'pool' && p.data.sizeFeet === size && !p.data.discontinued)).map((b) => b.data.name);
 const cards = brands.map((b) => {
   const models = products.filter((p) => p.data.brand.id === b.id && p.data.type === 'pool' && !p.data.discontinued).map((p) => p.data.name);
   return { id: b.id, name: b.data.name, exclusive: b.data.exclusive, own: b.data.own, models, href: `/billard/${b.id}` };
 });
 ---
 <Base title={`Tables de billard au Maroc : ${list(cards.map((c) => c.name))}`} crumbs={[{ label: 'Billard', href: '/billard' }]}
-  description={`Tables de billard professionnelles ${list(cards.map((c) => c.name))} pour clubs, salles de jeux, cafés et hôtels. Livraison et installation partout au Maroc. Prix sur devis.`}>
+  description={`Tables de billard ${list(cards.map((c) => c.name))}, ${from === 'sur devis' ? 'prix sur devis' : from}, pour clubs, salles de jeux, cafés et hôtels. Livraison et installation partout au Maroc.`}>
   <div class="page-head">
     <div class="container">
       <nav class="crumbs" aria-label="Fil d’Ariane">
@@ -26,7 +30,7 @@ const cards = brands.map((b) => {
         </ol>
       </nav>
       <div class="page-head__inner">
-        <h1 class="display">Tables de billard</h1>
+        <h1 class="display">Tables de billard au Maroc</h1>
         <p class="lead">Des tables de pool et de billard chinois {list(cards.map((c) => c.name))}, livrées et installées partout au Maroc.{own && ` ${own.data.name} est notre propre marque, fabriquée au Maroc.`} Choisissez une marque pour voir ses tables.</p>
       </div>
     </div>
@@ -37,4 +41,19 @@ const cards = brands.map((b) => {
     <AllTables type="pool" title="Toutes nos tables de billard" />
     <p class="section__foot">Vous hésitez ? <a class="ub-link" href="/quelle-table-de-billard-choisir">Quelle table choisir</a>, <a class="ub-link" href="/dimensions-table-billard">la place à prévoir</a> et <a class="ub-link" href="/prix-table-billard-maroc">ce qui fait le prix</a>.</p>
   </div>
+
+  <section class="section section--alt" aria-labelledby="jeux-title">
+    <div class="container split">
+      <div class="split__head">
+        <h2 id="jeux-title" class="title">Billard anglais, américain ou chinois ?</h2>
+        <p class="lead">Trois jeux, trois tables différentes : les billes et les poches ne sont pas les mêmes.</p>
+      </div>
+      <ul class="offer">
+        <li><h3 class="heading">Billard anglais (pool 7FT)</h3><p>Le format des cafés et des salles de jeux : petites billes rouges et jaunes, poches étroites. {list(makers(7))} proposent des tables 7FT, avec ou sans monnayeur selon le modèle.</p></li>
+        {makers(9, 'joy').length > 0 && <li><h3 class="heading">Billard américain (pool 9FT)</h3><p>Des billes numérotées plus grosses et des poches larges, pour le 8-ball, le 9-ball et le 10-ball. C’est le format des clubs et des compétitions.</p><a class="ub-link" href="/billard/rasson/ox-ii">Voir la Rasson OX II</a></li>}
+        {brands.some((b) => b.id === 'joy') && <li><h3 class="heading">Billard chinois (heyball)</h3><p>Les billes du billard américain sur une table aux poches arrondies, comme au snooker : un jeu plus exigeant, qui se développe dans les clubs.</p><a class="ub-link" href="/billard/joy">Voir les tables Joy</a></li>}
+        <li><h3 class="heading">Vous ouvrez une salle ?</h3><p>Surface, nombre de tables, autorisations et budget : les points à régler avant de commander.</p><a class="ub-link" href="/ouvrir-salle-de-billard-maroc">Ouvrir une salle de billard au Maroc</a></li>
+      </ul>
+    </div>
+  </section>
 </Base>

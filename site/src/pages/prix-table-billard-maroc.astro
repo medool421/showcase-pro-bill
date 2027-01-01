@@ -1,10 +1,22 @@
 ---
-// /prix-table-billard-maroc: what makes the price of a table, for people who search for a price. No figure is given
-// here: a table with a price shows it on its own page, and the company answers the rest with a quote. What the quote holds is what the PDF of /admin really shows.
+// /prix-table-billard-maroc: what makes the price of a table, for people who search for a price. Every price the
+// site shows is listed (they come from Sanity); the company answers the rest with a quote. What the quote holds is what the PDF of /admin really shows.
 import Base from '../layouts/Base.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import { quoteHref } from '../lib/site';
+import { cardPrice, fromPrice, priceText, tableOffer } from '../lib/offer';
+import { getPricedTables } from '../lib/catalogue';
+import { getBallBrands, ballSetHref } from '../lib/balls';
+import { clothHref, getClothBrands } from '../lib/cloths';
 import '../styles/guide.css';
+
+// The prices the site shows, the lowest first: the tables, then every ball set and cloth.
+const tables = await getPricedTables();
+const lowest = fromPrice(tables.map((t) => t.product.data));
+const priced = [
+  ...(await getBallBrands()).flatMap(({ sets }) => sets.map((s) => ({ name: `Billes ${s.data.name}`, href: ballSetHref(s), offer: s.data }))),
+  ...(await getClothBrands()).flatMap(({ brand, cloths }) => cloths.map((c) => ({ name: `Tapis ${c.fullName}`, href: clothHref(brand.id, c), offer: c }))),
+].filter((x) => x.offer.price).sort((a, b) => a.offer.price! - b.offer.price!);
 
 const factors = [
   { name: 'Le format', text: '7FT, 9FT, 10FT ou 12FT', effect: 'Une grande table demande plus d’ardoise, un châssis plus solide et un transport plus lourd. Un snooker 12FT coûte donc plus cher qu’un pool 7FT.' },
@@ -16,7 +28,7 @@ const factors = [
 ];
 ---
 <Base title="Prix d’une table de billard au Maroc : le guide" crumbs={[{ label: 'Prix d’une table de billard', href: '/prix-table-billard-maroc' }]}
-  description="Quel est le prix d’une table de billard au Maroc ? Format, ardoise, marque, tapis, installation : ce qui change le prix et comment comparer deux devis.">
+  description={`Prix d’une table de billard au Maroc${tables.length ? ` : ${lowest} pour une table professionnelle neuve` : ''}. Format, ardoise, marque, installation : ce qui change le prix.`}>
   <div class="page-head">
     <div class="container">
       <nav class="crumbs" aria-label="Fil d’Ariane">
@@ -27,12 +39,27 @@ const factors = [
       </nav>
       <div class="page-head__inner">
         <h1 class="display">Prix d’une table de billard au Maroc</h1>
-        <p class="lead">Le prix dépend surtout du format, de l’ardoise, du modèle et de ce qui est livré avec la table. Pour le prix exact de votre projet, demandez un devis détaillé.</p>
+        <p class="lead">{tables.length > 0 && `Chez Pro Billard, une table de ${tables[0].kind} professionnelle neuve est disponible ${lowest}. `}Le prix dépend surtout du format, de l’ardoise, du modèle et de ce qui est livré avec la table. Pour le prix exact de votre projet, demandez un devis détaillé.</p>
       </div>
     </div>
   </div>
 
-  <section class="section section--after-head" aria-labelledby="facteurs-title">
+  {tables.length > 0 && (
+    <section class="section section--after-head" aria-labelledby="tables-title">
+      <div class="container split">
+        <div class="split__head"><h2 id="tables-title" class="title">Prix de nos tables</h2><p class="lead">Les autres modèles sont sur devis : leur prix change selon la finition et la quantité.</p></div>
+        <div class="size-guide">
+          <table class="ub-spec__table">
+            <thead><tr><th scope="col">Table</th><th scope="col">Prix</th></tr></thead>
+            <tbody>{tables.map((t) => <tr><th scope="row"><a class="ub-link" href={t.href}>{t.name}</a>, {t.kind} {t.size}</th><td>{cardPrice(tableOffer(t.product.data))}{t.product.data.priceNote && `, ${t.product.data.priceNote}`}</td></tr>)}</tbody>
+          </table>
+          <p><a class="ub-link" href="/billard">Voir toutes les tables</a></p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class:list={['section', tables.length === 0 && 'section--after-head']} aria-labelledby="facteurs-title">
     <div class="container size-guide">
       <h2 id="facteurs-title" class="title">Ce qui fait varier le prix</h2>
       <ul class="offer price-factors">
@@ -56,7 +83,22 @@ const factors = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="devis-title">
+  {priced.length > 0 && (
+    <section class="section" aria-labelledby="accessoires-title">
+      <div class="container split">
+        <div class="split__head"><h2 id="accessoires-title" class="title">Prix des billes et des tapis</h2><p class="lead">Pour une table que vous avez déjà, ou pour prévoir l’entretien.</p></div>
+        <div class="size-guide">
+          <table class="ub-spec__table">
+            <thead><tr><th scope="col">Produit</th><th scope="col">Prix</th></tr></thead>
+            <tbody>{priced.map((x) => <tr><th scope="row"><a class="ub-link" href={x.href}>{x.name}</a></th><td>{priceText(x.offer)}{x.offer.priceFor && `, ${x.offer.priceFor}`}</td></tr>)}</tbody>
+          </table>
+          <p><a class="ub-link" href="/changer-tapis-billard">Changer le tapis d’un billard</a></p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class:list={['section', priced.length > 0 && 'section--alt']} aria-labelledby="devis-title">
     <div class="container split">
       <div class="split__head"><h2 id="devis-title" class="title">Ce que contient notre devis</h2></div>
       <div class="size-guide">

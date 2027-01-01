@@ -1,0 +1,104 @@
+---
+// /changer-tapis-billard: when a cloth is worn, how it is changed, which cloth for which table and what it costs. The
+// cloths and their prices are the catalogue's (/tapis), so they follow Sanity; the fitting is on the quote.
+import Base from '../layouts/Base.astro';
+import CtaBlock from '../components/CtaBlock.astro';
+import { absolute, BUSINESS_ID } from '../lib/seo';
+import { fromPrice, priceText } from '../lib/offer';
+import { clothHref, clothsByTable, getClothBrands, type ClothBrand } from '../lib/cloths';
+import { quoteHref } from '../lib/site';
+import '../styles/guide.css';
+
+const PATH = '/changer-tapis-billard';
+const groups = await getClothBrands();
+const { billard, snooker } = clothsByTable(groups);
+const from = fromPrice(groups.flatMap((g) => g.cloths));
+const spec = (c: ClothBrand['cloths'][number], label: string) => c.specs.find((s) => s.label === label)?.value ?? '-';
+const tables = [
+  { id: 'billard', title: 'Pour une table de billard', groups: billard },
+  { id: 'snooker', title: 'Pour une table de snooker', groups: snooker },
+].filter((t) => t.groups.length > 0);
+const service = {
+  '@type': 'Service', name: 'Remplacement de tapis de billard', serviceType: 'Remplacement de tapis (drap) de billard et de snooker',
+  url: absolute(PATH), provider: { '@id': BUSINESS_ID }, areaServed: { '@type': 'Country', name: 'Maroc' },
+};
+---
+<Base title="Changer le tapis d’un billard au Maroc : prix et conseils" crumbs={[{ label: 'Tapis de billard', href: '/tapis' }, { label: 'Changer le tapis', href: PATH }]} jsonLd={[service]}
+  description={`Changer le tapis d’un billard ou d’un snooker au Maroc : quand le faire, quel drap choisir et à quel prix. Tapis ${from}, pose sur devis par Pro Billard.`}>
+  <div class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          <li><a href="/tapis">Tapis</a></li>
+          <li aria-current="page">Changer le tapis</li>
+        </ol>
+      </nav>
+      <div class="page-head__inner">
+        <h1 class="display">Changer le tapis d’un billard</h1>
+        <p class="lead">Un tapis usé ralentit les billes et fausse les rebonds, même sur une très bonne table. Pro Billard fournit le drap, {from}, et le pose sur votre table. Le prix de la pose est indiqué dans le devis.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--after-head" aria-labelledby="signes-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="signes-title" class="title">Quand faut-il le changer ?</h2><p class="lead">Un seul de ces signes suffit pour s’en occuper.</p></div>
+      <ul class="offer">
+        <li><h3 class="heading">Il brille</h3><p>Les zones lustrées, souvent là où l’on casse, font glisser la bille au lieu de la faire rouler.</p></li>
+        <li><h3 class="heading">Il est troué ou déchiré</h3><p>Une petite déchirure s’agrandit vite et la bille dévie en passant dessus.</p></li>
+        <li><h3 class="heading">Les billes ralentissent</h3><p>Brossez d’abord le tapis. Si la vitesse ne revient pas, il est usé ou chargé d’humidité.</p></li>
+        <li><h3 class="heading">Il fait des plis</h3><p>Il s’est détendu. Selon son état, il peut être retendu ou doit être remplacé.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="drap-title">
+    <div class="container size-guide">
+      <h2 id="drap-title" class="title">Quel tapis, et à quel prix ?</h2>
+      <p>Le drap de billard et le drap de snooker sont différents : choisissez celui de votre jeu et de votre format. Les prix affichés sont ceux du tapis seul, pose non comprise.</p>
+      {tables.map((t) => (
+        <>
+          <h3 id={`drap-${t.id}`} class="heading">{t.title}</h3>
+          <div class="size-guide__scroll" tabindex="0" role="region" aria-labelledby={`drap-${t.id}`}>
+            <table class="ub-spec__table">
+              <thead><tr><th scope="col">Tapis</th><th scope="col">Prix</th><th scope="col">Tables</th><th scope="col">Matière</th><th scope="col">Coloris</th></tr></thead>
+              <tbody>
+                {t.groups.flatMap((g) => g.cloths.map((c) => (
+                  <tr><th scope="row"><a class="ub-link" href={clothHref(g.brand.id, c)}>{c.fullName}</a></th><td>{priceText(c) ? [priceText(c), c.priceFor?.split(',')[0]].filter(Boolean).join(' ') : 'Sur devis'}</td><td>{spec(c, 'Tables')}</td><td>{spec(c, 'Matière')}</td><td>{spec(c, 'Coloris')}</td></tr>
+                )))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pose-title">
+    <div class="container">
+      <div class="section__head"><h2 id="pose-title" class="title">Comment se passe la pose ?</h2></div>
+      <ol class="steps">
+        <li><h3>Le démontage</h3><p>Les bandes sont retirées, puis l’ancien tapis est enlevé.</p></li>
+        <li><h3>L’ardoise</h3><p>Elle est nettoyée et ses joints sont contrôlés : le moindre défaut se sent sous un drap neuf.</p></li>
+        <li><h3>La tension</h3><p>Le nouveau drap est tendu bien droit, sur le plateau puis sur les bandes.</p></li>
+        <li><h3>Le réglage</h3><p>La table est remontée et son niveau vérifié avant la première partie.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="duree-title">
+    <div class="container split">
+      <div class="split__head"><h2 id="duree-title" class="title">Comment le faire durer ?</h2></div>
+      <ul class="offer">
+        <li><h3 class="heading">Brosser</h3><p>Après chaque journée de jeu, toujours dans le même sens, pour enlever la craie et la poussière.</p></li>
+        <li><h3 class="heading">Couvrir</h3><p>Une housse protège du soleil, de la poussière et des verres renversés quand la salle est fermée.</p></li>
+        <li><h3 class="heading">Nettoyer les billes</h3><p>Des billes sales déposent la craie et la graisse sur le drap.</p><a class="ub-link" href="/billes">Voir les billes</a></li>
+        <li><h3 class="heading">Retoucher les procédés</h3><p>Un embout de canne usé ou mal collé est la première cause de déchirure.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <CtaBlock title="Un tapis à changer ?" text="Indiquez la ville, la taille de la table et le nombre de tables : un conseiller vous rappelle avec un devis." href={quoteHref()}
+    secondary={{ label: 'Tous nos tapis', href: '/tapis' }} />
+</Base>

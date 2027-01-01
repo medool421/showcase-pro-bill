@@ -100,6 +100,13 @@ export async function getCatalogue() {
   return { products, brands: usedBrands, brandsByType, brandOf, groups, types };
 }
 
+/** The current tables that show a price, the lowest first. */
+export async function getPricedTables() {
+  const { products, brandOf } = await getCatalogue();
+  return products.filter((p) => p.data.price && !p.data.discontinued).sort((a, b) => a.data.price! - b.data.price!)
+    .map((p) => ({ product: p, name: fullName(p, brandOf(p)), href: productHref(p), kind: p.data.type === 'snooker' ? 'snooker' : 'billard', size: feet(p.data.sizeFeet) }));
+}
+
 /** The full name a visitor knows the table by: "Rasson Apollo". */
 export const fullName = (p: Product, brand: Brand) => `${brand.data.name} ${p.data.name}`;
 

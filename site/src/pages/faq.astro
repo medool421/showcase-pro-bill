@@ -1,12 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
+import { getFaq } from '../lib/faq';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import { DEMO, quoteHref } from '../lib/site';
 
 const GROUPS = ['Billard au Maroc', 'Projet et devis', 'Livraison et installation', 'Entretien'] as const;
-const entries = (await getCollection('faq'))
+const entries = (await getFaq())
   .filter((e) => DEMO || (!e.data.pending && e.data.answer))
   .sort((a, b) => a.data.order - b.data.order);
 const groups = GROUPS.map((g) => ({ title: g, id: 'theme-' + g.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').trim().replace(/ +/g, '-'), items: entries.filter((e) => e.data.group === g) }))
