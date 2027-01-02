@@ -45,7 +45,7 @@ const facts = [
   ...(p.sizeFeet < 8 ? [{ label: 'Monnayeur', value: coinText(p), missing: undefined }] : []),
 ].filter((f) => DEMO || f.value || f.missing);
 ---
-<Base title={`${name} : ${tableKind(product)} au Maroc`} image={p.images[0]} jsonLd={[tableLd(product, brand)]}
+<Base title={`${name} : ${tableKind(product)} au Maroc`} image={p.images[0]} jsonLd={[tableLd(product, brand)]} whatsappAbout={`votre ${tableKind(product)} ${name}`}
   description={p.summary ? `${name}, ${tableKind(product)} au Maroc. ${p.summary}` : `${name}, ${tableKind(product)}, livrée et installée partout au Maroc. ${priceSentence}`}
   more={p.price ? [priceSentence, deliverySentence] : [deliverySentence, priceSentence]}
   crumbs={[

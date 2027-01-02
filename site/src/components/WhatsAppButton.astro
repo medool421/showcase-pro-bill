@@ -2,10 +2,10 @@
 // A round WhatsApp button fixed to the bottom-right corner of every page. It opens a chat with the company's WhatsApp
 // number (company.json), with a first message ready to send. Shown only once the number is confirmed (or in demo mode).
 import { COMPANY, DEMO, whatsappHref } from '../lib/site';
+interface Props { /** What the first message asks about, on a table's page: "votre table de billard 9FT Rasson OX II". */ about?: string }
 const number = COMPANY.whatsapp;
 const show = Boolean(number) && (Boolean(COMPANY.confirmed?.whatsapp) || DEMO);
-const message = 'Bonjour, je souhaite des informations sur vos tables de billard.';
-const href = number ? `${whatsappHref(number)}?text=${encodeURIComponent(message)}` : '';
+const href = number ? whatsappHref(number, `Bonjour, je souhaite des informations sur ${Astro.props.about ?? 'vos tables de billard'}.`) : '';
 ---
 {show && (
   <a class="wa-float" transition:animate="none" href={href} target="_blank" rel="noopener" aria-label={`Nous écrire sur WhatsApp (${number}), nouvelle fenêtre`}>

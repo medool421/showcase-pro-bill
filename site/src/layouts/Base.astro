@@ -27,8 +27,10 @@ interface Props {
   crumbs?: Crumb[];
   /** More structured data for this page (see lib/seo.ts). */
   jsonLd?: JsonLd[];
+  /** What the WhatsApp button's first message asks about. The company's tables by default. */
+  whatsappAbout?: string;
 }
-const { title, image, crumbs, more = [], jsonLd = [] } = Astro.props;
+const { title, image, crumbs, more = [], jsonLd = [], whatsappAbout } = Astro.props;
 const description = fill(Astro.props.description, more);
 // Google cuts titles at about 60 characters: past that the site name goes (Google shows it above the title anyway).
 const fullTitle = title ? (`${title} | ${SITE_NAME}`.length > 60 ? title : `${title} | ${SITE_NAME}`) : `Tables de billard professionnelles au Maroc | ${SITE_NAME}`;
@@ -105,7 +107,7 @@ const structured = canonical
       <slot />
     </main>
     <SiteFooter />
-    <WhatsAppButton />
+    <WhatsAppButton about={whatsappAbout} />
     <script>
       // Sections, card grids and calls to action rise into place as they scroll into view (data-reveal; see Reveal.astro).
       import { onPage } from '../lib/page';
