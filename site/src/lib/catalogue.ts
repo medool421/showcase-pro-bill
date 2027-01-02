@@ -107,8 +107,10 @@ export async function getPricedTables() {
     .map((p) => ({ product: p, name: fullName(p, brandOf(p)), href: productHref(p), kind: p.data.type === 'snooker' ? 'snooker' : 'billard', size: feet(p.data.sizeFeet) }));
 }
 
+/** The model alone, "Apollo", also when Sanity's model name starts with the brand ("Elite Pool Pro" gives "Pro"). */
+export const modelName = (p: Product, brand: Brand) => (p.data.name.toLowerCase().startsWith(`${brand.data.name} `.toLowerCase()) ? p.data.name.slice(brand.data.name.length + 1) : p.data.name);
 /** The full name a visitor knows the table by: "Rasson Apollo". */
-export const fullName = (p: Product, brand: Brand) => `${brand.data.name} ${p.data.name}`;
+export const fullName = (p: Product, brand: Brand) => `${brand.data.name} ${modelName(p, brand)}`;
 
 /** One brand's tables of one type: /billard/rasson (pool), /snooker/rasson (snooker). */
 export const BRAND_PATH: Record<TableType, string> = { pool: '/billard', snooker: '/snooker' };

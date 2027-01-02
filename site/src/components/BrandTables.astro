@@ -9,7 +9,7 @@ import ExclusiveBadge from './ExclusiveBadge.astro';
 import OwnBrandBadge from './OwnBrandBadge.astro';
 import CtaBlock from './CtaBlock.astro';
 import ViewToggle from './ViewToggle.astro';
-import { BRAND_PATH, brandHref, getCatalogue, type Brand, type TableType } from '../lib/catalogue';
+import { BRAND_PATH, brandHref, getCatalogue, modelName, type Brand, type TableType } from '../lib/catalogue';
 import { quoteHref } from '../lib/site';
 import { getBrandMarks } from '../lib/brands';
 
@@ -26,7 +26,7 @@ const mine = groups.filter((g) => g.brand.id === brand.id && g.type === type);
 // Two tables per row on phones to start with; ViewToggle changes it.
 const twoUp = mine.reduce((n, g) => n + g.products.length, 0) > 1;
 const current = products.filter((p) => brandOf(p).id === brand.id && p.data.type === type && !p.data.discontinued);
-const models = current.map((p) => p.data.name);
+const models = current.map((p) => modelName(p, brand));
 // Our own brand opens its page with its logo.
 const ownLogo = brand.data.own ? (await getBrandMarks()).find((m) => m.id === brand.id)?.logo : undefined;
 const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0] ?? '');

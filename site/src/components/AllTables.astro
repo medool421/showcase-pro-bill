@@ -7,7 +7,7 @@ import RangePlan from './RangePlan.astro';
 import ViewToggle from './ViewToggle.astro';
 import { cardPrice, tableOffer } from '../lib/offer';
 import { SIZES } from '../lib/photo-sizes';
-import { getCatalogue, productHref, feet, TYPE_LABELS, BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, type TableType } from '../lib/catalogue';
+import { fullName, getCatalogue, productHref, feet, TYPE_LABELS, BEST_SELLER_LABEL, OUT_OF_STOCK_LABEL, type TableType } from '../lib/catalogue';
 
 interface Props { type: TableType; title: string }
 const { type, title } = Astro.props;
@@ -47,7 +47,7 @@ const plan = type === 'snooker' ? 'snooker' : 'pool';
   <div class="grid grid--3" data-view-grid data-view="2" data-reveal-stagger>
     {tables.map((p) => {
       const brand = brandOf(p);
-      const props = { name: `${brand.data.name} ${p.data.name}`, href: productHref(p), summary: p.data.summary, specs: p.data.keySpecs,
+      const props = { name: fullName(p, brand), href: productHref(p), summary: p.data.summary, specs: p.data.keySpecs,
         range: `${TYPE_LABELS[p.data.type]} ${feet(p.data.sizeFeet)}`, tone: 'neutral' as const, headingLevel: 3 as const,
         priceNote: cardPrice(tableOffer(p.data)), badge: p.data.bestSeller ? BEST_SELLER_LABEL : undefined, stock: p.data.outOfStock ? OUT_OF_STOCK_LABEL : undefined };
       return (

@@ -1,3 +1,5 @@
 # Permanent redirects, read by Cloudflare. The pool catalogue moved from /billards to /billard.
 /billards /billard 301
 /billards/* /billard/:splat 301
+# The table's address in Sanity changed on 2 January 2027; Google already showed the old one.
+/billard/elite-pool/pro /billard/elite-pool/pro-7ft 301
